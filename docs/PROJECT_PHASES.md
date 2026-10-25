@@ -56,7 +56,7 @@ Status: Done (2026-10-26)
 
 ## Phase 1: Public homepage (placeholder data)
 
-Status: In progress (1A done, awaiting owner review)
+Status: Built, awaiting owner approval (1A to 1E done)
 
 Ask the owner at the start: privacy policy and form consent text, and whether testimonials exist. (Answered: consent text waits for Phase 6, testimonials are still to be confirmed so the section hides when empty.)
 
@@ -66,7 +66,7 @@ Ask the owner at the start: privacy policy and form consent text, and whether te
 - [x] 1B First screen and trust (`feat/phase-1b-hero-and-trust`): hero with arched media window, highlights strip (hidden while empty), about. Video plays only on desktop, phones get a small mobile file or the poster, and reduced-motion or data-saver gets the poster. Lint, typecheck, 25 unit tests, build and 6 browser tests pass; checked at 375px and 1280px. Awaiting owner review.
 - [x] 1C Services and people (`feat/phase-1c-services-and-people`, stacked on 1B): treatments cards, branches section with the treatments each branch offers, doctors with a branch filter. Typed placeholder services, doctors and join tables shaped like the future tables; each section hides when empty and the filter shows an empty message. Lint, typecheck, 35 unit tests, build and 9 browser tests pass; checked at 320px, 375px and 1280px. Awaiting owner review.
 - [x] 1D Gallery, testimonials and form (`feat/phase-1d-gallery-and-form`, merged after 1C): gallery with category filter and a native-dialog lightbox (arrow keys, Escape, focus return), testimonials (hidden while empty, none invented), appointment form with a shared Zod schema, accessible errors, focus handling, honeypot and a success state that says nothing has been sent. The treatment dropdown lists the 1C services. Lint, typecheck, 41 unit tests, build and 10 browser tests pass; checked at 320px, 375px and 1280px. Awaiting owner review.
-- [ ] 1E Polish and gate: motion, loading and error states, Playwright flows, Lighthouse, final accessibility pass
+- [x] 1E Polish and gate (`feat/phase-1e-polish-and-gate`): slide-up section motion (CSS only, no fade, off under reduced motion), loading, error and 404 pages, axe accessibility, keyboard, responsive and Lighthouse checks.
 
 **Features**
 
@@ -86,19 +86,19 @@ Ask the owner at the start: privacy policy and form consent text, and whether te
 
 **Actions**
 
-- [ ] Build each section as its own component
-- [ ] Add typed placeholder data
-- [ ] Add form validation with Zod and accessible labels, errors and success state
-- [ ] Add loading, empty and error states
-- [ ] Add restrained motion that respects reduced-motion
-- [ ] Write component tests and Playwright flows
+- [x] Build each section as its own component
+- [x] Add typed placeholder data
+- [x] Add form validation with Zod and accessible labels, errors and success state
+- [x] Add loading, empty and error states
+- [x] Add restrained motion that respects reduced-motion
+- [x] Write component tests and Playwright flows
 
 **Gate**
 
-- [ ] Tests pass
-- [ ] Responsive check (mobile, tablet, desktop)
-- [ ] Keyboard and accessibility check
-- [ ] Lighthouse: mobile performance 90+, accessibility, best practices and SEO 95+
+- [x] Tests pass (54 unit, 24 browser; axe finds no WCAG A/AA violations at 375px and 1280px; no sideways scroll at 320, 375, 768, 1024, 1440px)
+- [x] Responsive check (mobile, tablet, desktop)
+- [x] Keyboard and accessibility check
+- [x] Lighthouse: mobile performance 90+, accessibility, best practices and SEO 95+ (measured 94, 100, 100, 100 on the placeholder page; re-check once the real hero media is added)
 - [ ] Owner approves
 
 ---

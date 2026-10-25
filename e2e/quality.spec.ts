@@ -1,0 +1,88 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+
+const widths = [320, 375, 768, 1024, 1440];
+
+for (const width of widths) {
+  test(`home page has no sideways scroll at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth,
+    );
+    expect(overflow).toBe(false);
+  });
+}
+
+for (const [name, size] of [
+  ["desktop", { width: 1280, height: 900 }],
+  ["phone", { width: 375, height: 800 }],
+] as const) {
+  test(`home page has no automatic accessibility violations on ${name}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(size);
+    await page.goto("/");
+    const results = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+      .analyze();
+    expect(
+      results.violations.map((v) => `${v.id}: ${v.nodes.length} node(s)`),
+    ).toEqual([]);
+  });
+}
+
+test("keyboard: the skip link is first and jumps to the main content", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.keyboard.press("Tab");
+  const skip = page.getByRole("link", { name: "Skip to content" });
+  await expect(skip).toBeFocused();
+  await expect(skip).toBeVisible();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/#main$/);
+});
+
+test("keyboard: every interactive element shows a focus ring", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/");
+  for (let i = 0; i < 12; i++) {
+    await page.keyboard.press("Tab");
+    const outline = await page.evaluate(() => {
+      const el = document.activeElement as HTMLElement | null;
+      return el ? getComputedStyle(el).outlineStyle : "none";
+    });
+    expect(outline).not.toBe("none");
+  }
+});
+
+test("reduced motion switches off the section animation", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const name = await page
+    .locator("#about > .reveal")
+    .evaluate((el) => getComputedStyle(el).animationName);
+  expect(name).toBe("none");
+});
+
+test("unknown pages show a helpful 404 with a way home", async ({ page }) => {
+  const response = await page.goto("/no-such-page");
+  expect(response?.status()).toBe(404);
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Page not found" }),
+  ).toBeVisible();
+  await expect(page.getByRole("link", { name: "Back to home" })).toBeVisible();
+});
+
+test("page has a title, description and language", async ({ page }) => {
+  await page.goto("/");
+  await expect(page).toHaveTitle(/Diligent Dental Studio/);
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+    "content",
+    /.+/,
+  );
+});

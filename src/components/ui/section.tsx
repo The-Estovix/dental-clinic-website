@@ -23,7 +23,7 @@ export function Section({
       className={cn("py-20 sm:py-28", tones[tone], className)}
       {...props}
     >
-      <Container>{children}</Container>
+      <Container className="reveal">{children}</Container>
     </section>
   );
 }
