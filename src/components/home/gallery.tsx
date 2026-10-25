@@ -1,0 +1,88 @@
+"use client";
+
+import Image from "next/image";
+import { useState } from "react";
+import { Section } from "@/components/ui/section";
+import { cn } from "@/lib/cn";
+import type { MediaItem } from "@/data/types";
+import { Lightbox } from "./lightbox";
+
+const ALL = "All";
+
+// Hidden when there is no published media.
+export function Gallery({ items }: { items: MediaItem[] }) {
+  const [category, setCategory] = useState(ALL);
+  const [openId, setOpenId] = useState<string | null>(null);
+
+  if (items.length === 0) return null;
+
+  const categories = [ALL, ...new Set(items.map((item) => item.category))];
+  const visible =
+    category === ALL
+      ? items
+      : items.filter((item) => item.category === category);
+  const openIndex =
+    openId === null ? null : visible.findIndex((item) => item.id === openId);
+
+  return (
+    <Section id="gallery" tone="cloud" className="scroll-mt-16">
+      <h2 className="text-4xl sm:text-5xl">Gallery</h2>
+
+      <div
+        role="group"
+        aria-label="Filter gallery by category"
+        className="mt-8 flex flex-wrap gap-2"
+      >
+        {categories.map((name) => (
+          <button
+            key={name}
+            type="button"
+            aria-pressed={category === name}
+            onClick={() => setCategory(name)}
+            className={cn(
+              "h-11 rounded-full border border-navy px-5 text-sm font-medium transition-colors",
+              category === name ? "bg-navy text-cloud" : "hover:bg-ice",
+            )}
+          >
+            {name}
+          </button>
+        ))}
+      </div>
+
+      <ul className="mt-10 grid grid-cols-2 gap-4 lg:grid-cols-3">
+        {visible.map((item) => (
+          <li key={item.id}>
+            <button
+              type="button"
+              onClick={() => setOpenId(item.id)}
+              aria-label={`Open ${item.caption}`}
+              className="group relative block aspect-[4/3] w-full overflow-hidden rounded-card bg-ice text-left shadow-card"
+            >
+              {item.url ? (
+                <Image
+                  src={item.url}
+                  alt=""
+                  fill
+                  sizes="(min-width: 1024px) 24rem, 45vw"
+                  className="object-cover transition-transform duration-300 group-hover:scale-105"
+                />
+              ) : (
+                <span className="absolute inset-0 bg-gradient-to-br from-ice to-mist" />
+              )}
+              <span className="absolute inset-x-0 bottom-0 bg-ink/70 px-3 py-2 text-sm text-cloud">
+                {item.caption}
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+
+      <Lightbox
+        items={visible}
+        index={openIndex !== null && openIndex >= 0 ? openIndex : null}
+        onClose={() => setOpenId(null)}
+        onChange={(next) => setOpenId(visible[next].id)}
+      />
+    </Section>
+  );
+}

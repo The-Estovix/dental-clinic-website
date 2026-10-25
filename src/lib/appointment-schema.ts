@@ -1,0 +1,59 @@
+import { z } from "zod";
+
+export const timeSlots = [
+  { value: "morning", label: "Morning" },
+  { value: "afternoon", label: "Afternoon" },
+  { value: "evening", label: "Evening" },
+] as const;
+
+// Local calendar date as YYYY-MM-DD, the format a date input produces.
+export function todayISO(now = new Date()) {
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+}
+
+// Shared by the Phase 1 form and, later, the server-side booking handler (Phase 6).
+export const appointmentSchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(2, "Enter your full name")
+    .max(80, "Name is too long"),
+  phone: z
+    .string()
+    .trim()
+    .refine((value) => {
+      const digits = value.replace(/\D/g, "");
+      return (
+        /^[\d\s+()-]+$/.test(value) &&
+        digits.length >= 10 &&
+        digits.length <= 13
+      );
+    }, "Enter a valid phone number, for example +91 98765 43210"),
+  email: z.union([z.literal(""), z.email("Enter a valid email address")]),
+  branchId: z.string().min(1, "Choose a branch"),
+  serviceId: z.string(),
+  preferredDate: z
+    .string()
+    .refine(
+      (value) => value === "" || value >= todayISO(),
+      "Choose today or a later date",
+    ),
+  preferredTime: z.enum(["", ...timeSlots.map((slot) => slot.value)]),
+  message: z.string().trim().max(500, "Keep the message under 500 characters"),
+  // Honeypot: real visitors never see or fill this.
+  website: z.string().max(0),
+});
+
+export type AppointmentInput = z.infer<typeof appointmentSchema>;
+
+export function validateAppointment(values: Record<string, string>) {
+  const result = appointmentSchema.safeParse(values);
+  if (result.success) return { ok: true as const, data: result.data };
+  const fieldErrors = z.flattenError(result.error).fieldErrors;
+  const errors: Record<string, string> = {};
+  for (const [field, messages] of Object.entries(fieldErrors)) {
+    if (messages?.[0]) errors[field] = messages[0];
+  }
+  return { ok: false as const, errors };
+}

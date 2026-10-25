@@ -65,7 +65,7 @@ Ask the owner at the start: privacy policy and form consent text, and whether te
 - [x] 1A Shell and data (`feat/phase-1a-shell-and-data`): typed placeholder data (settings, branches), navbar with mobile menu, contact and footer, sticky call and WhatsApp bar. Lint, typecheck, 16 unit tests, build and 6 browser tests pass; checked at 375px and 1280px.
 - [x] 1B First screen and trust (`feat/phase-1b-hero-and-trust`): hero with arched media window, highlights strip (hidden while empty), about. Video plays only on desktop, phones get a small mobile file or the poster, and reduced-motion or data-saver gets the poster. Lint, typecheck, 25 unit tests, build and 6 browser tests pass; checked at 375px and 1280px. Awaiting owner review.
 - [ ] 1C Services and people: treatments, branches section, doctors with branch filter
-- [ ] 1D Gallery, testimonials and form: gallery with lightbox, testimonials, appointment form
+- [x] 1D Gallery, testimonials and form (`feat/phase-1d-gallery-and-form`, stacked on 1B): gallery with category filter and a native-dialog lightbox (arrow keys, Escape, focus return), testimonials (hidden while empty, none invented), appointment form with a shared Zod schema, accessible errors, focus handling, honeypot and a success state that says nothing has been sent. The treatment dropdown appears once the page passes services (after 1C merges). Lint, typecheck, 41 unit tests, build and 10 browser tests pass; checked at 320px, 375px and 1280px. Awaiting owner review.
 - [ ] 1E Polish and gate: motion, loading and error states, Playwright flows, Lighthouse, final accessibility pass
 
 **Features**
