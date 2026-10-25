@@ -4,11 +4,21 @@ import Home from "../page";
 import DesignSystemPage from "../design-system/page";
 
 describe("Home page", () => {
-  it("renders the clinic name as the main heading", () => {
+  it("renders the hero, about section and hides the empty highlights strip", () => {
     render(<Home />);
     expect(
-      screen.getByRole("heading", { level: 1, name: "Diligent Dental Studio" }),
+      screen.getByRole("heading", {
+        level: 1,
+        name: "Gentle, specialist dental care.",
+      }),
     ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", {
+        level: 2,
+        name: "Care that takes its time",
+      }),
+    ).toBeInTheDocument();
+    expect(screen.queryByLabelText("Highlights")).not.toBeInTheDocument();
   });
 });
 
