@@ -56,9 +56,17 @@ Status: Done (2026-10-26)
 
 ## Phase 1: Public homepage (placeholder data)
 
-Status: Not started
+Status: In progress (1A done, awaiting owner review)
 
-Ask the owner at the start: privacy policy and form consent text, and whether testimonials exist.
+Ask the owner at the start: privacy policy and form consent text, and whether testimonials exist. (Answered: consent text waits for Phase 6, testimonials are still to be confirmed so the section hides when empty.)
+
+**Sub-phases** (one branch each, reviewed before the next starts)
+
+- [x] 1A Shell and data (`feat/phase-1a-shell-and-data`): typed placeholder data (settings, branches), navbar with mobile menu, contact and footer, sticky call and WhatsApp bar. Lint, typecheck, 16 unit tests, build and 6 browser tests pass; checked at 375px and 1280px.
+- [ ] 1B First screen and trust: hero, highlights strip, about
+- [ ] 1C Services and people: treatments, branches section, doctors with branch filter
+- [ ] 1D Gallery, testimonials and form: gallery with lightbox, testimonials, appointment form
+- [ ] 1E Polish and gate: motion, loading and error states, Playwright flows, Lighthouse, final accessibility pass
 
 **Features**
 

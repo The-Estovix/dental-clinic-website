@@ -21,7 +21,7 @@ const colors = [
 
 export default function DesignSystemPage() {
   return (
-    <main>
+    <main id="main">
       <Section tone="white">
         <h1 className="text-5xl sm:text-6xl">Design system</h1>
         <p className="mt-4 max-w-prose text-lg text-navy/80">
