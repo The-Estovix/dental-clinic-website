@@ -9,9 +9,9 @@ const base =
   "inline-flex items-center justify-center gap-2 rounded-full font-medium transition-colors duration-200 disabled:pointer-events-none disabled:opacity-50";
 
 const variants: Record<Variant, string> = {
-  primary: "bg-forest text-pearl hover:bg-sage",
-  outline: "border border-forest text-forest hover:bg-forest hover:text-pearl",
-  soft: "bg-blush text-forest hover:bg-sage-light",
+  primary: "bg-navy text-cloud hover:bg-ink",
+  outline: "border border-navy text-navy hover:bg-navy hover:text-cloud",
+  soft: "bg-ice text-navy hover:bg-mist",
 };
 
 const sizes: Record<Size, string> = {

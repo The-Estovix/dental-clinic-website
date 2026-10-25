@@ -2,7 +2,7 @@ import { useId, type ComponentProps, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
 const control =
-  "w-full rounded-control border border-line bg-surface px-4 py-3 text-base text-forest placeholder:text-forest/70 transition-colors focus-visible:border-sage disabled:opacity-50 aria-[invalid=true]:border-danger";
+  "w-full rounded-control border border-line bg-surface px-4 py-3 text-base text-navy placeholder:text-navy/70 transition-colors focus-visible:border-steel disabled:opacity-50 aria-[invalid=true]:border-danger";
 
 type FieldShellProps = {
   label: string;
@@ -36,7 +36,7 @@ export function Field({
       </label>
       {children({ id, describedBy, invalid: Boolean(error) })}
       {hint && (
-        <p id={hintId} className="text-sm text-forest/70">
+        <p id={hintId} className="text-sm text-navy/70">
           {hint}
         </p>
       )}

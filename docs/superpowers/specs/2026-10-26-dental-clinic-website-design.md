@@ -43,11 +43,11 @@ The most important outcome: **the clinic owner edits everything from an admin da
 - Supabase: PostgreSQL, Auth, Storage, Realtime. Vercel for deployment. Public site, dashboard and API live in one Next.js app on one domain.
 - Added libraries **[My call]**: `motion` (restrained animation), `lucide-react` (icons), `embla-carousel-react` (carousels), `yet-another-react-lightbox` (gallery), `react-hook-form` + `zod` (forms and shared validation), `@supabase/supabase-js` + `@supabase/ssr`, `shadcn/ui` primitives (dashboard only), `@dnd-kit` (reordering), `sonner` (toasts). Not used: template kits, GSAP, Three.js, parallax. Each is installed in the phase that needs it, not upfront.
 
-## 4. Visual design: Direction C, "Sage and pearl" **[Decided]**
+## 4. Visual design: Direction C layout, client blue palette **[Decided]**
 
 Chosen from three mockups (saved in `.superpowers/brainstorm/`, not committed).
 
-- **Palette (starting values, refine in Phase 0):** forest `#1E3A31`, pearl `#F2F2EE`, sage `#4F7463`, light sage `#9FB8A9`, blush `#E8D3CC`. Text on pearl must keep at least 4.5:1 contrast.
+- **Palette [Decided, supplied by the owner]:** ink `#021024`, navy `#052659`, steel `#5483B3`, mist `#7DA0CA`, ice `#C1E8FF`. Cloud `#F4FAFF` is a very light tint of ice, added by the author as the page background **[My call]**. Navy and ink are used for all text and primary buttons (14:1 and 18:1 on cloud). Steel (3.8:1) and mist (2.6:1) are too light for text and are used only for focus rings, borders and decoration.
 - **Type:** DM Serif Display for headings, DM Sans for body.
 - **Hero:** the clinic video plays inside an arch-shaped window. The headline sits to the left and the short text and two buttons to the right. On narrow screens it stacks. The hero is the one memorable element, so the rest of the page stays quiet.
 - **Hero behavior:** muted, looping, inline video with a poster image. The poster replaces the video on mobile, when the browser reports data-saver, and under reduced-motion preference.

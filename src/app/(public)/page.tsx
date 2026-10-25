@@ -6,7 +6,7 @@ export default function Home() {
     <main className="flex flex-1 items-center py-24">
       <Container>
         <h1 className="text-5xl sm:text-6xl">Diligent Dental Studio</h1>
-        <p className="mt-4 max-w-prose text-lg text-forest/80">
+        <p className="mt-4 max-w-prose text-lg text-navy/80">
           Counting smiles ahead.
         </p>
       </Container>

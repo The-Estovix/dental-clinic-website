@@ -11,11 +11,12 @@ export const metadata: Metadata = {
 };
 
 const colors = [
-  { name: "Forest", token: "bg-forest", hex: "#1E3A31", light: false },
-  { name: "Sage", token: "bg-sage", hex: "#4F7463", light: false },
-  { name: "Sage light", token: "bg-sage-light", hex: "#9FB8A9", light: true },
-  { name: "Blush", token: "bg-blush", hex: "#E8D3CC", light: true },
-  { name: "Pearl", token: "bg-pearl", hex: "#F2F2EE", light: true },
+  { name: "Ink", token: "bg-ink", hex: "#021024" },
+  { name: "Navy", token: "bg-navy", hex: "#052659" },
+  { name: "Steel", token: "bg-steel", hex: "#5483B3" },
+  { name: "Mist", token: "bg-mist", hex: "#7DA0CA" },
+  { name: "Ice", token: "bg-ice", hex: "#C1E8FF" },
+  { name: "Cloud", token: "bg-cloud", hex: "#F4FAFF" },
 ];
 
 export default function DesignSystemPage() {
@@ -23,15 +24,15 @@ export default function DesignSystemPage() {
     <main>
       <Section tone="white">
         <h1 className="text-5xl sm:text-6xl">Design system</h1>
-        <p className="mt-4 max-w-prose text-lg text-forest/80">
-          Direction C, sage and pearl. This page is a temporary preview of the
-          building blocks used across the website.
+        <p className="mt-4 max-w-prose text-lg text-navy/80">
+          Direction C layout with the client blue palette. This page is a
+          temporary preview of the building blocks used across the website.
         </p>
       </Section>
 
       <Section>
         <h2 className="text-3xl">Colors</h2>
-        <ul className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-5">
+        <ul className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
           {colors.map((c) => (
             <li key={c.name}>
               <div
@@ -40,7 +41,7 @@ export default function DesignSystemPage() {
                 aria-label={`${c.name} swatch`}
               />
               <p className="mt-2 font-medium">{c.name}</p>
-              <p className="text-sm text-forest/70">{c.hex}</p>
+              <p className="text-sm text-navy/70">{c.hex}</p>
             </li>
           ))}
         </ul>
@@ -59,7 +60,7 @@ export default function DesignSystemPage() {
             patients can read treatment details and branch information easily on
             any screen.
           </p>
-          <p className="max-w-prose text-sm text-forest/70">
+          <p className="max-w-prose text-sm text-navy/70">
             Small text for hints, captions and legal lines.
           </p>
         </div>
@@ -84,10 +85,10 @@ export default function DesignSystemPage() {
       <Section tone="white">
         <h2 className="text-3xl">Cards and form fields</h2>
         <div className="mt-8 grid gap-8 lg:grid-cols-2">
-          <Card className="bg-pearl shadow-none">
+          <Card className="bg-cloud shadow-none">
             <h3 className="text-2xl">Branch card</h3>
-            <p className="mt-3 text-forest/80">
-              Cards group related content. This one uses the pearl tone on a
+            <p className="mt-3 text-navy/80">
+              Cards group related content. This one uses the cloud tone on a
               white section.
             </p>
           </Card>

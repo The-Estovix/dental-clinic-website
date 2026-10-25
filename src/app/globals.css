@@ -1,17 +1,19 @@
 @import "tailwindcss";
 
 /*
- * Design tokens, Direction C "Sage and pearl".
- * Contrast on pearl: forest 11.0:1, sage 4.7:1 (text ok), light sage is decorative only.
+ * Design tokens, Direction C layout with the client blue palette.
+ * Navy and ink are safe for any text (14:1 and 18:1 on cloud). Steel (3.8:1) and mist (2.6:1)
+ * are for focus rings, borders and decoration only, never for text. Cloud is a derived tint of ice.
  */
 @theme {
-  --color-forest: #1e3a31;
-  --color-pearl: #f2f2ee;
-  --color-sage: #4f7463;
-  --color-sage-light: #9fb8a9;
-  --color-blush: #e8d3cc;
+  --color-ink: #021024;
+  --color-navy: #052659;
+  --color-cloud: #f4faff;
+  --color-steel: #5483b3;
+  --color-mist: #7da0ca;
+  --color-ice: #c1e8ff;
   --color-surface: #ffffff;
-  --color-line: #d9dcd5;
+  --color-line: #cddbea;
   --color-danger: #9b2c2c;
 
   --font-serif: var(--font-dm-serif-display), ui-serif, Georgia, serif;
@@ -20,17 +22,15 @@
   --radius-control: 0.75rem;
   --radius-card: 1.5rem;
 
-  --shadow-card:
-    0 1px 2px rgb(30 58 49 / 0.06), 0 8px 24px rgb(30 58 49 / 0.06);
-  --shadow-lift:
-    0 2px 4px rgb(30 58 49 / 0.08), 0 16px 40px rgb(30 58 49 / 0.1);
+  --shadow-card: 0 1px 2px rgb(5 38 89 / 0.06), 0 8px 24px rgb(5 38 89 / 0.06);
+  --shadow-lift: 0 2px 4px rgb(5 38 89 / 0.08), 0 16px 40px rgb(5 38 89 / 0.1);
 
   --container-page: 72rem;
 }
 
 html {
-  background: var(--color-pearl);
-  color: var(--color-forest);
+  background: var(--color-cloud);
+  color: var(--color-navy);
   scroll-behavior: smooth;
 }
 
@@ -50,7 +50,7 @@ h3 {
 }
 
 :focus-visible {
-  outline: 3px solid var(--color-sage);
+  outline: 3px solid var(--color-steel);
   outline-offset: 3px;
 }
 

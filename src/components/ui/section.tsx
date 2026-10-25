@@ -3,17 +3,17 @@ import { cn } from "@/lib/cn";
 import { Container } from "./container";
 
 type SectionProps = ComponentProps<"section"> & {
-  tone?: "pearl" | "white" | "forest";
+  tone?: "cloud" | "white" | "ink";
 };
 
 const tones = {
-  pearl: "bg-pearl text-forest",
-  white: "bg-surface text-forest",
-  forest: "bg-forest text-pearl",
+  cloud: "bg-cloud text-navy",
+  white: "bg-surface text-navy",
+  ink: "bg-ink text-cloud",
 };
 
 export function Section({
-  tone = "pearl",
+  tone = "cloud",
   className,
   children,
   ...props
