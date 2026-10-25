@@ -1,4 +1,30 @@
-// Public website shell. The navbar and footer arrive with the homepage in Phase 1.
+import { Footer } from "@/components/site/footer";
+import { Navbar } from "@/components/site/navbar";
+import { StickyContactBar } from "@/components/site/sticky-contact-bar";
+import { getBranches, getSettings, telHref, whatsappHref } from "@/data";
+
 export default function PublicLayout({ children }: LayoutProps<"/">) {
-  return <div className="flex flex-1 flex-col">{children}</div>;
+  const settings = getSettings();
+  const branches = getBranches();
+  const primaryPhone = branches[0]?.phones[0];
+
+  return (
+    <div className="flex flex-1 flex-col">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-navy focus:px-5 focus:py-3 focus:text-cloud"
+      >
+        Skip to content
+      </a>
+      <Navbar clinicName={settings.clinicName} />
+      {children}
+      <Footer settings={settings} branches={branches} />
+      {primaryPhone && (
+        <StickyContactBar
+          phone={telHref(primaryPhone)}
+          whatsapp={whatsappHref(settings.whatsappNumber)}
+        />
+      )}
+    </div>
+  );
 }
