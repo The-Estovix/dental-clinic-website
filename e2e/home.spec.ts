@@ -3,8 +3,12 @@ import { expect, test } from "@playwright/test";
 test("home page loads", async ({ page }) => {
   await page.goto("/");
   await expect(
-    page.getByRole("heading", { level: 1, name: "Diligent Dental Studio" }),
+    page.getByRole("heading", {
+      level: 1,
+      name: "Gentle, specialist dental care.",
+    }),
   ).toBeVisible();
+  await expect(page.locator("#about")).toBeVisible();
 });
 
 test("design system preview loads and is not indexed", async ({ page }) => {

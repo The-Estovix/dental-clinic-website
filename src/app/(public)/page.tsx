@@ -1,15 +1,16 @@
-import { Container } from "@/components/ui/container";
+import { About } from "@/components/home/about";
+import { Hero } from "@/components/home/hero";
+import { Highlights } from "@/components/home/highlights";
+import { getSettings } from "@/data";
 
-// Temporary placeholder. The real homepage is built in Phase 1.
 export default function Home() {
+  const { hero, highlights, about } = getSettings();
+
   return (
-    <main id="main" className="flex flex-1 items-center py-24">
-      <Container>
-        <h1 className="text-5xl sm:text-6xl">Diligent Dental Studio</h1>
-        <p className="mt-4 max-w-prose text-lg text-navy/80">
-          Counting smiles ahead.
-        </p>
-      </Container>
+    <main id="main" className="flex-1">
+      <Hero hero={hero} />
+      <Highlights highlights={highlights} />
+      <About about={about} />
     </main>
   );
 }

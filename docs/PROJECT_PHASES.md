@@ -63,7 +63,7 @@ Ask the owner at the start: privacy policy and form consent text, and whether te
 **Sub-phases** (one branch each, reviewed before the next starts)
 
 - [x] 1A Shell and data (`feat/phase-1a-shell-and-data`): typed placeholder data (settings, branches), navbar with mobile menu, contact and footer, sticky call and WhatsApp bar. Lint, typecheck, 16 unit tests, build and 6 browser tests pass; checked at 375px and 1280px.
-- [ ] 1B First screen and trust: hero, highlights strip, about
+- [x] 1B First screen and trust (`feat/phase-1b-hero-and-trust`): hero with arched media window, highlights strip (hidden while empty), about. Video plays only on desktop, phones get a small mobile file or the poster, and reduced-motion or data-saver gets the poster. Lint, typecheck, 25 unit tests, build and 6 browser tests pass; checked at 375px and 1280px. Awaiting owner review.
 - [ ] 1C Services and people: treatments, branches section, doctors with branch filter
 - [ ] 1D Gallery, testimonials and form: gallery with lightbox, testimonials, appointment form
 - [ ] 1E Polish and gate: motion, loading and error states, Playwright flows, Lighthouse, final accessibility pass
