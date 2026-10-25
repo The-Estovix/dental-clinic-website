@@ -49,7 +49,7 @@ Status: Done (2026-10-26)
 **Gate**
 
 - [x] Lint, typecheck, tests and build pass (9 unit tests, 3 browser tests)
-- [x] Preview page checked at desktop and phone widths (tablet not checked separately)
+- [x] Preview page checked at 320, 375, 768, 1024 and 1440px widths, no sideways scrolling
 - [x] Owner approves
 
 ---
