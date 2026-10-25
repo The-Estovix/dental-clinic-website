@@ -115,3 +115,46 @@ test("phone: new sections cause no sideways scroll", async ({ page }) => {
   );
   expect(overflow).toBe(false);
 });
+
+test("gallery lightbox opens, steps with arrow keys and closes with Escape", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const tile = page.getByRole("button", { name: "Open Reception area" });
+  await tile.focus();
+  await page.keyboard.press("Enter");
+
+  const dialog = page.getByRole("dialog", { name: "Gallery viewer" });
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toContainText("1 of 6");
+  await page.keyboard.press("ArrowRight");
+  await expect(dialog).toContainText("2 of 6");
+
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+});
+
+test("testimonials section is hidden while there are none", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await expect(page.locator("#testimonials")).toHaveCount(0);
+});
+
+test("appointment form shows errors, then a success state", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const form = page.locator("#appointment");
+  await form.getByRole("button", { name: "Request appointment" }).click();
+  await expect(form.getByText("Enter your full name")).toBeVisible();
+  await expect(form.getByLabel("Full name")).toBeFocused();
+
+  await form.getByLabel("Full name").fill("Asha Nair");
+  await form.getByLabel("Phone").fill("9876543210");
+  await expect(form.getByLabel("Treatment (optional)")).toBeVisible();
+  await form.getByLabel("Branch").selectOption({ label: "Kochi" });
+  await form.getByRole("button", { name: "Request appointment" }).click();
+  await expect(form.getByRole("status")).toContainText("Thank you, Asha Nair");
+  await expect(form.getByRole("status")).toContainText("nothing has been sent");
+});

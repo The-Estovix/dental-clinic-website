@@ -81,3 +81,27 @@ export type DoctorBranch = { doctorId: string; branchId: string };
 
 // A doctor with the branches they work at, as the homepage needs it.
 export type DoctorWithBranches = Doctor & { branchIds: string[] };
+
+export type MediaItem = {
+  id: string;
+  type: "image" | "video";
+  // Null until the client supplies the file; the gallery shows a labelled placeholder tile.
+  url: string | null;
+  category: string;
+  branchId: string | null;
+  caption: string;
+  isPublished: boolean;
+  sortOrder: number;
+  isPlaceholder: boolean;
+};
+
+export type Testimonial = {
+  id: string;
+  patientName: string;
+  text: string;
+  rating: number;
+  source: string;
+  // Only approved rows are shown.
+  isApproved: boolean;
+  sortOrder: number;
+};
