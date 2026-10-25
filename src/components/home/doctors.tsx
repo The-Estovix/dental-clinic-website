@@ -1,0 +1,89 @@
+"use client";
+
+import { useState } from "react";
+import { Section } from "@/components/ui/section";
+import { cn } from "@/lib/cn";
+import type { Branch, DoctorWithBranches } from "@/data/types";
+
+type DoctorsProps = { doctors: DoctorWithBranches[]; branches: Branch[] };
+
+const ALL = "all";
+
+// Hidden when there are no published doctors.
+export function Doctors({ doctors, branches }: DoctorsProps) {
+  const [selected, setSelected] = useState(ALL);
+
+  if (doctors.length === 0) return null;
+
+  const visible =
+    selected === ALL
+      ? doctors
+      : doctors.filter((doctor) => doctor.branchIds.includes(selected));
+  const branchName = (id: string) =>
+    branches.find((branch) => branch.id === id)?.name;
+
+  return (
+    <Section id="doctors" tone="cloud" className="scroll-mt-16">
+      <h2 className="text-4xl sm:text-5xl">Our doctors</h2>
+
+      <div
+        role="group"
+        aria-label="Filter doctors by branch"
+        className="mt-8 flex flex-wrap gap-2"
+      >
+        {[{ id: ALL, name: "All branches" }, ...branches].map((option) => (
+          <button
+            key={option.id}
+            type="button"
+            aria-pressed={selected === option.id}
+            onClick={() => setSelected(option.id)}
+            className={cn(
+              "h-11 rounded-full border border-navy px-5 text-sm font-medium transition-colors",
+              selected === option.id ? "bg-navy text-cloud" : "hover:bg-ice",
+            )}
+          >
+            {option.name}
+          </button>
+        ))}
+      </div>
+
+      <p aria-live="polite" className="sr-only">
+        Showing {visible.length} {visible.length === 1 ? "doctor" : "doctors"}
+      </p>
+
+      {visible.length === 0 ? (
+        <p className="mt-10 text-lg text-navy/80">
+          No doctors are listed for this branch yet.
+        </p>
+      ) : (
+        <ul className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          {visible.map((doctor) => (
+            <li key={doctor.id}>
+              <div className="h-full overflow-hidden rounded-card bg-surface shadow-card">
+                <div
+                  aria-hidden="true"
+                  className="flex aspect-[4/5] items-end justify-center bg-gradient-to-b from-ice to-mist p-4 text-xs text-navy"
+                >
+                  Photo placeholder
+                </div>
+                <div className="p-6">
+                  <h3 className="text-2xl">{doctor.name}</h3>
+                  <p className="mt-1 text-sm text-navy/80">
+                    {doctor.qualifications}
+                  </p>
+                  <p className="mt-2">{doctor.specialization}</p>
+                  <p className="mt-3 text-sm text-navy/80">
+                    {doctor.branchIds
+                      .map(branchName)
+                      .filter(Boolean)
+                      .join(", ")}
+                  </p>
+                </div>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Section>
+  );
+}
