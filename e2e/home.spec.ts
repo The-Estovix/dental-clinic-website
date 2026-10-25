@@ -76,3 +76,42 @@ test("footer lists both branches and flags placeholder content", async ({
   await expect(footer.getByRole("heading", { name: "Kochi" })).toBeVisible();
   await expect(footer.getByText(/Placeholder content/)).toBeVisible();
 });
+
+test("doctors filter narrows the list by branch, by keyboard", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const doctors = page.locator("#doctors");
+  const all = await doctors.getByRole("heading", { level: 3 }).count();
+  expect(all).toBeGreaterThan(1);
+
+  const kochi = doctors.getByRole("button", { name: "Kochi" });
+  await kochi.focus();
+  await page.keyboard.press("Enter");
+  await expect(kochi).toHaveAttribute("aria-pressed", "true");
+  const filtered = await doctors.getByRole("heading", { level: 3 }).count();
+  expect(filtered).toBeLessThan(all);
+});
+
+test("treatments, branches and doctors sections are reachable from the nav", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/");
+  await page
+    .getByRole("navigation", { name: "Main" })
+    .getByRole("link", { name: "Treatments" })
+    .click();
+  await expect(page).toHaveURL(/#treatments$/);
+  await expect(page.locator("#treatments")).toBeInViewport();
+  await expect(page.locator("#branches")).toBeAttached();
+});
+
+test("phone: new sections cause no sideways scroll", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto("/");
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth > window.innerWidth,
+  );
+  expect(overflow).toBe(false);
+});

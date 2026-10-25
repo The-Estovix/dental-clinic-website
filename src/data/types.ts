@@ -48,3 +48,36 @@ export type Branch = {
   sortOrder: number;
   isPlaceholder: boolean;
 };
+
+export type Service = {
+  id: string;
+  title: string;
+  slug: string;
+  shortDescription: string;
+  imageUrl: string | null;
+  isPublished: boolean;
+  sortOrder: number;
+  isPlaceholder: boolean;
+};
+
+// Row of the future branch_services table.
+export type BranchService = { branchId: string; serviceId: string };
+
+export type Doctor = {
+  id: string;
+  name: string;
+  qualifications: string;
+  specialization: string;
+  photoUrl: string | null;
+  // Staff share the table but are not shown on the homepage.
+  type: "doctor" | "staff";
+  isPublished: boolean;
+  sortOrder: number;
+  isPlaceholder: boolean;
+};
+
+// Row of the future doctor_branches table.
+export type DoctorBranch = { doctorId: string; branchId: string };
+
+// A doctor with the branches they work at, as the homepage needs it.
+export type DoctorWithBranches = Doctor & { branchIds: string[] };
