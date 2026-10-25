@@ -1,0 +1,270 @@
+# Project phases: features, actions and status
+
+Living tracker for the Diligent Dental Studio website. Details and reasoning are in [the design spec](superpowers/specs/2026-10-26-dental-clinic-website-design.md).
+
+**Rule:** update this file when each phase is finished, tick the boxes, set the status and date, and note what changed from the plan.
+
+Status values: Not started, In progress, Done (gate passed and owner approved).
+
+| Phase | Name                                   | Status      | Finished |
+| ----- | -------------------------------------- | ----------- | -------- |
+| 0     | Foundation                             | Not started |          |
+| 1     | Public homepage (placeholder data)     | Not started |          |
+| 2     | Database and storage                   | Not started |          |
+| 3     | Login and dashboard shell              | Not started |          |
+| 4     | Content management                     | Not started |          |
+| 5     | Public site on live data               | Not started |          |
+| 6     | Appointments, enquiries, notifications | Not started |          |
+| 7     | Hardening and launch                   | Not started |          |
+
+Design direction: C, sage and pearl (forest `#1E3A31`, pearl `#F2F2EE`, sage `#4F7463`, light sage `#9FB8A9`, blush `#E8D3CC`; DM Serif Display and DM Sans).
+
+---
+
+## Phase 0: Foundation
+
+Status: Not started
+
+**Features**
+
+- Design tokens (colors, type scale, spacing, radius, shadows)
+- Fonts loaded with `next/font`
+- Base components: button, link, card, input, textarea, select, section wrapper, container
+- Project structure with `(public)` and `dashboard` route groups, `components/`, `lib/`
+- Supabase connection and environment variable handling
+
+**Actions**
+
+- [ ] Read the relevant Next.js guides in `node_modules/next/dist/docs/`
+- [ ] Set up Tailwind theme from the palette and fonts
+- [ ] Build the base components
+- [ ] Create the route groups and folder structure
+- [ ] Create the Supabase project and add environment variables (no secrets committed)
+- [ ] Build a design-system preview page
+
+**Gate**
+
+- [ ] Lint, typecheck, tests and build pass
+- [ ] Preview page checked at mobile, tablet and desktop widths
+- [ ] Owner approves
+
+---
+
+## Phase 1: Public homepage (placeholder data)
+
+Status: Not started
+
+Ask the owner at the start: privacy policy and form consent text, and whether testimonials exist.
+
+**Features**
+
+- Navbar with logo, Home, About, Treatments, Doctors, Gallery, Contact, Book Appointment button, mobile menu
+- Hero with arched video window, heading, short text, two buttons, poster and mobile fallback
+- Highlights strip (verified facts only, or hidden)
+- About section
+- Treatments cards
+- Branches section
+- Doctors section with branch filter
+- Gallery with categories and lightbox
+- Testimonials section
+- Appointment form (UI and validation only)
+- Contact and footer
+- Sticky call and WhatsApp button on mobile
+- Placeholder data files shaped like the future tables, clearly marked as placeholders
+
+**Actions**
+
+- [ ] Build each section as its own component
+- [ ] Add typed placeholder data
+- [ ] Add form validation with Zod and accessible labels, errors and success state
+- [ ] Add loading, empty and error states
+- [ ] Add restrained motion that respects reduced-motion
+- [ ] Write component tests and Playwright flows
+
+**Gate**
+
+- [ ] Tests pass
+- [ ] Responsive check (mobile, tablet, desktop)
+- [ ] Keyboard and accessibility check
+- [ ] Lighthouse: mobile performance 90+, accessibility, best practices and SEO 95+
+- [ ] Owner approves
+
+---
+
+## Phase 2: Database and storage
+
+Status: Not started
+
+Ask the owner at the start: who approves content, and whether old-site data may be loaded as provisional.
+
+**Features**
+
+- Tables: `website_settings`, `branches`, `services`, `branch_services`, `doctors`, `doctor_branches`, `website_media`, `testimonials`, `appointments`, `enquiries`, `admins`
+- Every content table has `is_published`, `sort_order`, timestamps
+- Storage buckets for images and videos
+- Row Level Security policies
+- Seed data from the current site, flagged unconfirmed
+
+**Actions**
+
+- [ ] Write migrations
+- [ ] Create storage buckets with size and type rules
+- [ ] Write RLS policies (public reads published only, forms insert only, admin writes)
+- [ ] Write seed script
+- [ ] Write automated security tests
+
+**Gate**
+
+- [ ] Migrations apply cleanly to a fresh database
+- [ ] Security tests prove public read limits, insert-only forms, admin-only writes
+- [ ] Owner approves
+
+---
+
+## Phase 3: Login and dashboard shell
+
+Status: Not started
+
+**Features**
+
+- `/dashboard/login` with email and password
+- Route protection for all dashboard pages
+- Admin check on the server for every admin route, API and server action
+- Sidebar layout, page headings, summary cards
+- Empty and loading states
+- Password reset by email
+- First owner account created by seed script or Supabase dashboard
+
+**Actions**
+
+- [ ] Build login and logout
+- [ ] Add route protection and the admin check
+- [ ] Build dashboard layout and placeholder pages: appointments, enquiries, website content, doctors, staff, gallery, settings
+- [ ] Write authorization tests
+
+**Gate**
+
+- [ ] Every dashboard route, API route and server action rejects unauthenticated and non-admin requests (tested)
+- [ ] Owner approves
+
+---
+
+## Phase 4: Content management
+
+Status: Not started
+
+Ask the owner at the start: video hosting choice, based on real file sizes.
+
+**Features (each with add, edit, delete, reorder, show or hide unless noted)**
+
+- Hero and settings: change video or image, poster, optional mobile video, heading, description, button text and links, contact details, social links
+- Branches: address, phones, hours, map link, photos
+- Services: details, images, sub-treatments, and which branches offer each one
+- Doctors and staff: photo upload, qualifications, bio, which branches
+- Gallery: image and video upload or hosted link, categories, reorder
+- Testimonials: add, edit, delete, approve, hide
+- Draft versus published, and preview where practical
+
+**Actions**
+
+- [ ] Build forms and tables for each entity
+- [ ] Build upload with type and size validation on the server
+- [ ] Build drag-to-reorder
+- [ ] Add success, error and confirm-delete states
+- [ ] Write tests for each create, edit, delete and reorder
+
+**Gate**
+
+- [ ] Every entity works end to end
+- [ ] Invalid and oversize files are rejected on the server
+- [ ] Owner approves
+
+---
+
+## Phase 5: Public site on live data
+
+Status: Not started
+
+**Features**
+
+- Homepage reads from the database
+- Branch pages at `/branches/[slug]`
+- Treatment pages at `/treatments/[slug]`
+- Dashboard saves update the public site without a rebuild
+- Hidden items never appear
+
+**Actions**
+
+- [ ] Replace placeholder data with database reads
+- [ ] Build branch and treatment pages
+- [ ] Add cache revalidation on dashboard saves
+- [ ] Write end-to-end tests: edit in the dashboard, see it on the site
+
+**Gate**
+
+- [ ] Edits appear on the site with no redeploy
+- [ ] Hidden items stay hidden
+- [ ] Owner approves
+
+---
+
+## Phase 6: Appointments, enquiries, notifications
+
+Status: Not started
+
+Ask the owner again: privacy and consent handling for these forms.
+
+**Features**
+
+- Booking form: name, phone, email, branch, service, preferred date and time, message
+- Contact enquiry form
+- Dashboard appointments table: search, filter by branch and status, view details, change status (new, confirmed, completed, cancelled), internal notes
+- Dashboard enquiries table: search, filter, status
+- Realtime notification in the dashboard, unread badge, nothing lost if the dashboard was closed
+- Spam protection: honeypot and per-IP rate limit
+
+**Actions**
+
+- [ ] Save form submissions to the database through server actions
+- [ ] Build the dashboard tables and detail views
+- [ ] Add realtime notifications and unread count
+- [ ] Add spam protection
+- [ ] Write tests for validation, rate limit and RLS
+
+**Gate**
+
+- [ ] Submit a booking and see it in the dashboard immediately
+- [ ] Status changes work
+- [ ] Validation, spam and security tests pass
+- [ ] Owner approves
+
+---
+
+## Phase 7: Hardening and launch
+
+Status: Not started
+
+Ask the owner: domain and accounts.
+
+**Features**
+
+- Security review
+- Performance tuning of images and video
+- SEO: metadata, sitemap, local business data for each branch
+- Vercel deployment on the clinic's domain
+- Owner handover guide and training
+
+**Actions**
+
+- [ ] Run security review and fix findings
+- [ ] Tune performance, check Lighthouse targets
+- [ ] Add sitemap and structured data
+- [ ] Deploy to Vercel with environment variables
+- [ ] Run a full end-to-end test on the deployed site
+- [ ] Write the handover guide and train the owner
+
+**Gate**
+
+- [ ] Security checklist signed off
+- [ ] Performance and accessibility targets met
+- [ ] Owner approves launch
