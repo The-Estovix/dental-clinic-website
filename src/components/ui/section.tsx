@@ -1,0 +1,29 @@
+import type { ComponentProps } from "react";
+import { cn } from "@/lib/cn";
+import { Container } from "./container";
+
+type SectionProps = ComponentProps<"section"> & {
+  tone?: "cloud" | "white" | "ink";
+};
+
+const tones = {
+  cloud: "bg-cloud text-navy",
+  white: "bg-surface text-navy",
+  ink: "bg-ink text-cloud",
+};
+
+export function Section({
+  tone = "cloud",
+  className,
+  children,
+  ...props
+}: SectionProps) {
+  return (
+    <section
+      className={cn("py-20 sm:py-28", tones[tone], className)}
+      {...props}
+    >
+      <Container>{children}</Container>
+    </section>
+  );
+}

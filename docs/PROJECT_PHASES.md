@@ -6,24 +6,30 @@ Living tracker for the Diligent Dental Studio website. Details and reasoning are
 
 Status values: Not started, In progress, Done (gate passed and owner approved).
 
-| Phase | Name                                   | Status      | Finished |
-| ----- | -------------------------------------- | ----------- | -------- |
-| 0     | Foundation                             | Not started |          |
-| 1     | Public homepage (placeholder data)     | Not started |          |
-| 2     | Database and storage                   | Not started |          |
-| 3     | Login and dashboard shell              | Not started |          |
-| 4     | Content management                     | Not started |          |
-| 5     | Public site on live data               | Not started |          |
-| 6     | Appointments, enquiries, notifications | Not started |          |
-| 7     | Hardening and launch                   | Not started |          |
+| Phase | Name                                   | Status      | Finished   |
+| ----- | -------------------------------------- | ----------- | ---------- |
+| 0     | Foundation                             | Done        | 2026-10-26 |
+| 1     | Public homepage (placeholder data)     | Not started |            |
+| 2     | Database and storage                   | Not started |            |
+| 3     | Login and dashboard shell              | Not started |            |
+| 4     | Content management                     | Not started |            |
+| 5     | Public site on live data               | Not started |            |
+| 6     | Appointments, enquiries, notifications | Not started |            |
+| 7     | Hardening and launch                   | Not started |            |
 
-Design direction: C, sage and pearl (forest `#1E3A31`, pearl `#F2F2EE`, sage `#4F7463`, light sage `#9FB8A9`, blush `#E8D3CC`; DM Serif Display and DM Sans).
+Design direction: C layout (arched video hero) with the client blue palette: ink `#021024`, navy `#052659`, steel `#5483B3`, mist `#7DA0CA`, ice `#C1E8FF`, plus derived cloud `#F4FAFF` for page backgrounds. Fonts: DM Serif Display and DM Sans.
 
 ---
 
 ## Phase 0: Foundation
 
-Status: Not started
+Status: Done (2026-10-26)
+
+**Changes from the plan**
+
+- The Supabase connection moved to Phase 2, by the owner's decision.
+- The owner supplied a blue palette, which replaced the sage and pearl one. Page background `#F4FAFF` is a derived tint of ice.
+- Steel and mist are too light for text (3.8:1 and 2.6:1), so they are used only for focus rings, borders and decoration.
 
 **Features**
 
@@ -31,22 +37,20 @@ Status: Not started
 - Fonts loaded with `next/font`
 - Base components: button, link, card, input, textarea, select, section wrapper, container
 - Project structure with `(public)` and `dashboard` route groups, `components/`, `lib/`
-- Supabase connection and environment variable handling
 
 **Actions**
 
-- [ ] Read the relevant Next.js guides in `node_modules/next/dist/docs/`
-- [ ] Set up Tailwind theme from the palette and fonts
-- [ ] Build the base components
-- [ ] Create the route groups and folder structure
-- [ ] Create the Supabase project and add environment variables (no secrets committed)
-- [ ] Build a design-system preview page
+- [x] Read the relevant Next.js guides in `node_modules/next/dist/docs/`
+- [x] Set up Tailwind theme from the palette and fonts
+- [x] Build the base components
+- [x] Create the route groups and folder structure
+- [x] Build a design-system preview page at `/design-system` (temporary, hidden from search engines, remove before launch)
 
 **Gate**
 
-- [ ] Lint, typecheck, tests and build pass
-- [ ] Preview page checked at mobile, tablet and desktop widths
-- [ ] Owner approves
+- [x] Lint, typecheck, tests and build pass (9 unit tests, 3 browser tests)
+- [x] Preview page checked at 320, 375, 768, 1024 and 1440px widths, no sideways scrolling
+- [x] Owner approves
 
 ---
 
@@ -107,6 +111,7 @@ Ask the owner at the start: who approves content, and whether old-site data may 
 
 **Actions**
 
+- [ ] Create the Supabase project (client's account), add environment variables with no secrets committed, and add the Supabase client helpers for browser and server (moved here from Phase 0)
 - [ ] Write migrations
 - [ ] Create storage buckets with size and type rules
 - [ ] Write RLS policies (public reads published only, forms insert only, admin writes)

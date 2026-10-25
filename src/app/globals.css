@@ -1,26 +1,69 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/*
+ * Design tokens, Direction C layout with the client blue palette.
+ * Navy and ink are safe for any text (14:1 and 18:1 on cloud). Steel (3.8:1) and mist (2.6:1)
+ * are for focus rings, borders and decoration only, never for text. Cloud is a derived tint of ice.
+ */
+@theme {
+  --color-ink: #021024;
+  --color-navy: #052659;
+  --color-cloud: #f4faff;
+  --color-steel: #5483b3;
+  --color-mist: #7da0ca;
+  --color-ice: #c1e8ff;
+  --color-surface: #ffffff;
+  --color-line: #cddbea;
+  --color-danger: #9b2c2c;
+
+  --font-serif: var(--font-dm-serif-display), ui-serif, Georgia, serif;
+  --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+
+  --radius-control: 0.75rem;
+  --radius-card: 1.5rem;
+
+  --shadow-card: 0 1px 2px rgb(5 38 89 / 0.06), 0 8px 24px rgb(5 38 89 / 0.06);
+  --shadow-lift: 0 2px 4px rgb(5 38 89 / 0.08), 0 16px 40px rgb(5 38 89 / 0.1);
+
+  --container-page: 72rem;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background: var(--color-cloud);
+  color: var(--color-navy);
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+  line-height: 1.65;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-steel);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

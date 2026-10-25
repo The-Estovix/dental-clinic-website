@@ -43,3 +43,6 @@ next-env.d.ts
 # testing
 /playwright-report/
 /test-results/
+
+# visual brainstorming mockups (throwaway)
+/.superpowers/
