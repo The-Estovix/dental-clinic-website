@@ -9,7 +9,7 @@ Status values: Not started, In progress, Done (gate passed and owner approved).
 | Phase | Name                                   | Status      | Finished   |
 | ----- | -------------------------------------- | ----------- | ---------- |
 | 0     | Foundation                             | Done        | 2026-10-26 |
-| 1     | Public homepage (placeholder data)     | Not started |            |
+| 1     | Public homepage (placeholder data)     | Done        | 2026-10-27 |
 | 2     | Database and storage                   | Not started |            |
 | 3     | Login and dashboard shell              | Not started |            |
 | 4     | Content management                     | Not started |            |
@@ -56,7 +56,7 @@ Status: Done (2026-10-26)
 
 ## Phase 1: Public homepage (placeholder data)
 
-Status: Built, awaiting owner approval (1A to 1E done)
+Status: Done (2026-10-27; 1A to 1E complete and owner approved)
 
 Ask the owner at the start: privacy policy and form consent text, and whether testimonials exist. (Answered: consent text waits for Phase 6, testimonials are still to be confirmed so the section hides when empty.)
 
@@ -99,7 +99,7 @@ Ask the owner at the start: privacy policy and form consent text, and whether te
 - [x] Responsive check (mobile, tablet, desktop)
 - [x] Keyboard and accessibility check
 - [x] Lighthouse: mobile performance 90+, accessibility, best practices and SEO 95+ (measured 94, 100, 100, 100 on the placeholder page; re-check once the real hero media is added)
-- [ ] Owner approves
+- [x] Owner approves (2026-10-27)
 
 ---
 
