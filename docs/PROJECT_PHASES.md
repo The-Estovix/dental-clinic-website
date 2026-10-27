@@ -11,7 +11,7 @@ Status values: Not started, In progress, Done (gate passed and owner approved).
 | 0     | Foundation                             | Done        | 2026-10-26 |
 | 1     | Public homepage (placeholder data)     | Done        | 2026-10-27 |
 | 1F    | Phase 1 follow-ups                     | Not started |            |
-| 2     | Database and storage                   | Not started |            |
+| 2     | Database and storage                   | In progress |            |
 | 3     | Login and dashboard shell              | Not started |            |
 | 4     | Content management                     | Not started |            |
 | 5     | Public site on live data               | Not started |            |
@@ -126,13 +126,15 @@ Open items found in the Phase 1 review that must be closed before Phase 1 counts
 
 ## Phase 2: Database and storage
 
-Status: Not started
+Status: In progress (2A done, awaiting review)
 
-Ask the owner at the start: who approves content, and whether old-site data may be loaded as provisional.
+Content is approved by the owner (answered at the start of Phase 2). Still to ask before 2E: whether old-site data may be loaded as provisional.
+
+Development runs on the local Supabase stack (Docker, `npm run db:start`). The client's hosted project is created at approval and receives the same migrations with `supabase link` and `supabase db push`.
 
 **Sub-phases** (one branch each, reviewed before the next starts)
 
-- [ ] 2A Supabase project and clients (`feat/phase-2a-supabase-setup`): create the project in the client's account, add environment variables with no secrets committed (`.env.example` only), add browser and server Supabase client helpers, set up the local Supabase CLI and migrations folder.
+- [x] 2A Supabase local setup and clients (`feat/phase-2a-supabase-setup`): run Supabase locally in Docker (the client's hosted project comes at approval), add environment variables with no secrets committed (`.env.example` only), add browser and server Supabase client helpers, set up the local Supabase CLI and migrations folder.
 - [ ] 2B Schema migrations (`feat/phase-2b-schema`): content tables (`website_settings`, `branches`, `services`, `branch_services`, `doctors`, `doctor_branches`, `website_media`, `testimonials`) with `is_published`, `sort_order` and timestamps, plus form tables (`appointments`, `enquiries`) and `admins`. Shaped to match the Phase 1 placeholder data types. Migrations apply cleanly to a fresh database.
 - [ ] 2C Storage buckets (`feat/phase-2c-storage`): buckets for images and videos with size and type rules, public read for published media, admin-only write.
 - [ ] 2D Row Level Security and security tests (`feat/phase-2d-rls`): public reads published rows only, forms are insert-only, admin writes via the `admins` table; automated tests that prove each rule, including that anonymous users cannot read appointments or enquiries.
