@@ -127,11 +127,11 @@ Open items found in the Phase 1 review that must be closed before Phase 1 counts
 
 ## Phase 2: Database and storage
 
-Status: In progress (2A to 2D done, 2D awaiting review)
+Status: In progress (2A to 2E done, 2E awaiting review)
 
-Pending sub-phases: 2E Seed data and gate.
+Pending sub-phases: none. Owner approval of the Phase 2 gate remains.
 
-Content is approved by the owner (answered at the start of Phase 2). Still to ask before 2E: whether old-site data may be loaded as provisional.
+Content is approved by the owner (answered at the start of Phase 2). 2E seeded from the repo's placeholder data (current-site name, tagline and addresses), all flagged `is_placeholder`. Loading further old-site content as provisional is still the owner's call.
 
 Development runs on the local Supabase stack (Docker, `npm run db:start`). The client's hosted project is created at approval and receives the same migrations with `supabase link` and `supabase db push`.
 
@@ -141,7 +141,7 @@ Development runs on the local Supabase stack (Docker, `npm run db:start`). The c
 - [x] 2B Schema migrations (`feat/phase-2b-schema`): content tables (`website_settings`, `branches`, `services`, `branch_services`, `doctors`, `doctor_branches`, `website_media`, `testimonials`) with `is_published`, `sort_order` and timestamps, plus form tables (`appointments`, `enquiries`) and `admins`. Shaped to match the Phase 1 placeholder data types. Migrations apply cleanly to a fresh database.
 - [x] 2C Storage buckets (`feat/phase-2c-storage`): public `images` (5 MB; JPEG, PNG, WebP) and `videos` (50 MB; MP4, WebM) buckets, admin-only list, upload, replace and delete through `public.is_admin()`, no anonymous listing. Tests in `supabase/tests/storage.test.sql`.
 - [x] 2D Row Level Security and security tests (`feat/phase-2d-rls`): public reads published rows only, forms are insert-only, admin writes via the `admins` table; automated tests that prove each rule, including that anonymous users cannot read appointments or enquiries. Policies in `20261027000400_rls_policies.sql`, tests in `supabase/tests/rls.test.sql`.
-- [ ] 2E Seed data and gate (`feat/phase-2e-seed-and-gate`): seed script loading current-site data flagged unconfirmed, fresh-database run of migrations plus seed, gate checks and owner review.
+- [x] 2E Seed data and gate (`feat/phase-2e-seed-and-gate`): seed script loading current-site data flagged unconfirmed, fresh-database run of migrations plus seed, gate checks and owner review. Seed in `supabase/seed.sql`, tests in `supabase/tests/seed.test.sql`; `db:reset` then `db:test` passes (66 tests). No testimonials seeded.
 
 **Features**
 
@@ -157,7 +157,7 @@ Development runs on the local Supabase stack (Docker, `npm run db:start`). The c
 - [ ] Write migrations
 - [ ] Create storage buckets with size and type rules
 - [ ] Write RLS policies (public reads published only, forms insert only, admin writes)
-- [ ] Write seed script
+- [x] Write seed script
 - [ ] Write automated security tests
 
 **Gate**
