@@ -3,6 +3,13 @@ begin;
 select plan(32);
 
 -- Fixtures, created as the postgres owner (bypasses RLS).
+-- Clear the seed first so the counts below only see these fixtures (rolled back at the end).
+delete from public.website_settings;
+delete from public.branches;
+delete from public.services;
+delete from public.doctors;
+delete from public.website_media;
+delete from public.testimonials;
 insert into auth.users (id, aud, role, email)
 values ('00000000-0000-0000-0000-0000000000a1', 'authenticated', 'authenticated', 'admin@test.local'),
        ('00000000-0000-0000-0000-0000000000b2', 'authenticated', 'authenticated', 'user@test.local');
