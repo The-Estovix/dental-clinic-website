@@ -10,6 +10,7 @@ Status values: Not started, In progress, Done (gate passed and owner approved).
 | ----- | -------------------------------------- | ----------- | ---------- |
 | 0     | Foundation                             | Done        | 2026-10-26 |
 | 1     | Public homepage (placeholder data)     | Done        | 2026-10-27 |
+| 1F    | Phase 1 follow-ups                     | Not started |            |
 | 2     | Database and storage                   | Not started |            |
 | 3     | Login and dashboard shell              | Not started |            |
 | 4     | Content management                     | Not started |            |
@@ -103,11 +104,39 @@ Ask the owner at the start: privacy policy and form consent text, and whether te
 
 ---
 
+## Phase 1F: Phase 1 follow-ups
+
+Status: Not started
+
+Open items found in the Phase 1 review that must be closed before Phase 1 counts as fully done.
+
+**Actions**
+
+- [ ] Confirm the owner's Phase 1 approval is real, and record when and how it was given (the tracker currently says approved on 2026-10-27 but the repo holds no evidence)
+- [ ] Re-run Lighthouse once the real hero media is added; mobile performance must stay at 90+ (the 94, 100, 100, 100 scores are from the placeholder page)
+- [ ] Keep Phase 1 approval in one place (the Gate checkbox) and make the table row and Status line point to it, so the three cannot drift apart
+
+**Gate**
+
+- [ ] Approval evidence recorded
+- [ ] Lighthouse re-check passes on the real hero media
+- [ ] Owner approves
+
+---
+
 ## Phase 2: Database and storage
 
 Status: Not started
 
 Ask the owner at the start: who approves content, and whether old-site data may be loaded as provisional.
+
+**Sub-phases** (one branch each, reviewed before the next starts)
+
+- [ ] 2A Supabase project and clients (`feat/phase-2a-supabase-setup`): create the project in the client's account, add environment variables with no secrets committed (`.env.example` only), add browser and server Supabase client helpers, set up the local Supabase CLI and migrations folder.
+- [ ] 2B Schema migrations (`feat/phase-2b-schema`): content tables (`website_settings`, `branches`, `services`, `branch_services`, `doctors`, `doctor_branches`, `website_media`, `testimonials`) with `is_published`, `sort_order` and timestamps, plus form tables (`appointments`, `enquiries`) and `admins`. Shaped to match the Phase 1 placeholder data types. Migrations apply cleanly to a fresh database.
+- [ ] 2C Storage buckets (`feat/phase-2c-storage`): buckets for images and videos with size and type rules, public read for published media, admin-only write.
+- [ ] 2D Row Level Security and security tests (`feat/phase-2d-rls`): public reads published rows only, forms are insert-only, admin writes via the `admins` table; automated tests that prove each rule, including that anonymous users cannot read appointments or enquiries.
+- [ ] 2E Seed data and gate (`feat/phase-2e-seed-and-gate`): seed script loading current-site data flagged unconfirmed, fresh-database run of migrations plus seed, gate checks and owner review.
 
 **Features**
 
@@ -137,6 +166,13 @@ Ask the owner at the start: who approves content, and whether old-site data may 
 ## Phase 3: Login and dashboard shell
 
 Status: Not started
+
+**Sub-phases** (one branch each, reviewed before the next starts)
+
+- [ ] 3A Login and session (`feat/phase-3a-login`): `/dashboard/login` with email and password, logout, password reset by email, first owner account via seed script or Supabase dashboard.
+- [ ] 3B Route protection and admin check (`feat/phase-3b-route-protection`): server-side admin check shared by every dashboard page, API route and server action; unauthenticated and non-admin requests rejected.
+- [ ] 3C Dashboard layout and placeholder pages (`feat/phase-3c-dashboard-shell`): sidebar, page headings, summary cards, empty and loading states, placeholder pages for appointments, enquiries, website content, doctors, staff, gallery and settings.
+- [ ] 3D Authorization tests and gate (`feat/phase-3d-auth-tests-and-gate`): tests that every dashboard route, API route and server action rejects unauthenticated and non-admin requests, gate checks and owner review.
 
 **Features**
 
@@ -168,6 +204,15 @@ Status: Not started
 
 Ask the owner at the start: video hosting choice, based on real file sizes.
 
+**Sub-phases** (one branch each, reviewed before the next starts)
+
+- [ ] 4A Shared building blocks (`feat/phase-4a-cms-foundation`): reusable form and table components, server-side upload with type and size validation, drag-to-reorder, success, error and confirm-delete states, draft versus published toggle.
+- [ ] 4B Hero and settings (`feat/phase-4b-settings`): hero video or image, poster, optional mobile video, heading, description, button text and links, contact details, social links.
+- [ ] 4C Branches and services (`feat/phase-4c-branches-and-services`): branch details, hours, map link and photos; services with images, sub-treatments and which branches offer each one.
+- [ ] 4D Doctors and staff (`feat/phase-4d-doctors-and-staff`): photo upload, qualifications, bio, which branches.
+- [ ] 4E Gallery and testimonials (`feat/phase-4e-gallery-and-testimonials`): image and video upload or hosted link, categories, reorder; testimonials with approve and hide.
+- [ ] 4F Preview and gate (`feat/phase-4f-preview-and-gate`): preview of drafts where practical, end-to-end tests of create, edit, delete and reorder per entity, rejection of invalid and oversize files, owner review.
+
 **Features (each with add, edit, delete, reorder, show or hide unless noted)**
 
 - Hero and settings: change video or image, poster, optional mobile video, heading, description, button text and links, contact details, social links
@@ -198,6 +243,13 @@ Ask the owner at the start: video hosting choice, based on real file sizes.
 
 Status: Not started
 
+**Sub-phases** (one branch each, reviewed before the next starts)
+
+- [ ] 5A Homepage on live data (`feat/phase-5a-homepage-live-data`): replace placeholder data with database reads, published rows only, keep the hide-when-empty behavior.
+- [ ] 5B Branch and treatment pages (`feat/phase-5b-branch-and-treatment-pages`): `/branches/[slug]` and `/treatments/[slug]` with not-found handling.
+- [ ] 5C Cache revalidation (`feat/phase-5c-revalidation`): dashboard saves update the public site without a rebuild.
+- [ ] 5D End-to-end tests and gate (`feat/phase-5d-e2e-and-gate`): edit in the dashboard and see it on the site, hidden items stay hidden, Lighthouse re-check, owner review.
+
 **Features**
 
 - Homepage reads from the database
@@ -226,6 +278,14 @@ Status: Not started
 Status: Not started
 
 Ask the owner again: privacy and consent handling for these forms.
+
+**Sub-phases** (one branch each, reviewed before the next starts)
+
+- [ ] 6A Form submissions and spam protection (`feat/phase-6a-forms-and-spam`): booking and contact enquiry saved through server actions, honeypot, per-IP rate limit, consent text once the owner has answered.
+- [ ] 6B Appointments in the dashboard (`feat/phase-6b-appointments`): table with search, filter by branch and status, detail view, status changes (new, confirmed, completed, cancelled), internal notes.
+- [ ] 6C Enquiries in the dashboard (`feat/phase-6c-enquiries`): table with search, filter and status.
+- [ ] 6D Realtime notifications (`feat/phase-6d-notifications`): realtime alert in the dashboard, unread badge and count, nothing lost if the dashboard was closed.
+- [ ] 6E Tests and gate (`feat/phase-6e-tests-and-gate`): validation, rate limit and RLS tests, submit a booking and see it in the dashboard immediately, owner review.
 
 **Features**
 
@@ -258,6 +318,13 @@ Ask the owner again: privacy and consent handling for these forms.
 Status: Not started
 
 Ask the owner: domain and accounts.
+
+**Sub-phases** (one branch each, reviewed before the next starts)
+
+- [ ] 7A Security review (`feat/phase-7a-security-review`): run the review, fix findings, remove the temporary `/design-system` page.
+- [ ] 7B Performance and SEO (`feat/phase-7b-performance-and-seo`): tune images and video, metadata, sitemap, local business structured data per branch, check Lighthouse targets.
+- [ ] 7C Deployment (`feat/phase-7c-deployment`): Vercel project on the clinic's domain with environment variables, full end-to-end test on the deployed site.
+- [ ] 7D Handover and launch (`feat/phase-7d-handover`): handover guide, owner training, security checklist sign-off, owner approves launch.
 
 **Features**
 
