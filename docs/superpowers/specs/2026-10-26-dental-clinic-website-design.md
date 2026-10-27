@@ -130,8 +130,13 @@ Gate: submit a booking, see it appear in the dashboard immediately, change statu
 
 ### Phase 7: Hardening and launch
 
-Build: security review, performance and image/video tuning, SEO (metadata, sitemap, local business data per branch), Vercel deployment, short owner handover guide.
+Build: security review, performance and image/video tuning, Vercel deployment, short owner handover guide.
 Gate: full end-to-end run on the deployed site, security checklist signed off, performance and accessibility targets met.
+
+### Phase 8: SEO
+
+Build: metadata and Open Graph per page, sitemap and robots, local business structured data per branch, Search Console and Google Business Profile setup, analytics.
+Gate: structured data validates, every public page is indexed, Lighthouse SEO 95 or higher on every page type.
 
 ## 9. Known real content (from the current site)
 

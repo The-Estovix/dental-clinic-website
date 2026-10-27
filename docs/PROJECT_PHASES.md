@@ -17,6 +17,7 @@ Status values: Not started, In progress, Done (gate passed and owner approved).
 | 5     | Public site on live data               | Not started |            |
 | 6     | Appointments, enquiries, notifications | Not started |            |
 | 7     | Hardening and launch                   | Not started |            |
+| 8     | SEO                                    | Not started |            |
 
 Design direction: C layout (arched video hero) with the client blue palette: ink `#021024`, navy `#052659`, steel `#5483B3`, mist `#7DA0CA`, ice `#C1E8FF`, plus derived cloud `#F4FAFF` for page backgrounds. Fonts: DM Serif Display and DM Sans.
 
@@ -126,7 +127,7 @@ Open items found in the Phase 1 review that must be closed before Phase 1 counts
 
 ## Phase 2: Database and storage
 
-Status: In progress (2A done, awaiting review)
+Status: In progress (2A and 2B done, 2B awaiting review)
 
 Content is approved by the owner (answered at the start of Phase 2). Still to ask before 2E: whether old-site data may be loaded as provisional.
 
@@ -135,7 +136,7 @@ Development runs on the local Supabase stack (Docker, `npm run db:start`). The c
 **Sub-phases** (one branch each, reviewed before the next starts)
 
 - [x] 2A Supabase local setup and clients (`feat/phase-2a-supabase-setup`): run Supabase locally in Docker (the client's hosted project comes at approval), add environment variables with no secrets committed (`.env.example` only), add browser and server Supabase client helpers, set up the local Supabase CLI and migrations folder.
-- [ ] 2B Schema migrations (`feat/phase-2b-schema`): content tables (`website_settings`, `branches`, `services`, `branch_services`, `doctors`, `doctor_branches`, `website_media`, `testimonials`) with `is_published`, `sort_order` and timestamps, plus form tables (`appointments`, `enquiries`) and `admins`. Shaped to match the Phase 1 placeholder data types. Migrations apply cleanly to a fresh database.
+- [x] 2B Schema migrations (`feat/phase-2b-schema`): content tables (`website_settings`, `branches`, `services`, `branch_services`, `doctors`, `doctor_branches`, `website_media`, `testimonials`) with `is_published`, `sort_order` and timestamps, plus form tables (`appointments`, `enquiries`) and `admins`. Shaped to match the Phase 1 placeholder data types. Migrations apply cleanly to a fresh database.
 - [ ] 2C Storage buckets (`feat/phase-2c-storage`): buckets for images and videos with size and type rules, public read for published media, admin-only write.
 - [ ] 2D Row Level Security and security tests (`feat/phase-2d-rls`): public reads published rows only, forms are insert-only, admin writes via the `admins` table; automated tests that prove each rule, including that anonymous users cannot read appointments or enquiries.
 - [ ] 2E Seed data and gate (`feat/phase-2e-seed-and-gate`): seed script loading current-site data flagged unconfirmed, fresh-database run of migrations plus seed, gate checks and owner review.
@@ -324,7 +325,7 @@ Ask the owner: domain and accounts.
 **Sub-phases** (one branch each, reviewed before the next starts)
 
 - [ ] 7A Security review (`feat/phase-7a-security-review`): run the review, fix findings, remove the temporary `/design-system` page.
-- [ ] 7B Performance and SEO (`feat/phase-7b-performance-and-seo`): tune images and video, metadata, sitemap, local business structured data per branch, check Lighthouse targets.
+- [ ] 7B Performance (`feat/phase-7b-performance`): tune images and video, check Lighthouse targets. SEO work moved to Phase 8.
 - [ ] 7C Deployment (`feat/phase-7c-deployment`): Vercel project on the clinic's domain with environment variables, full end-to-end test on the deployed site.
 - [ ] 7D Handover and launch (`feat/phase-7d-handover`): handover guide, owner training, security checklist sign-off, owner approves launch.
 
@@ -332,7 +333,6 @@ Ask the owner: domain and accounts.
 
 - Security review
 - Performance tuning of images and video
-- SEO: metadata, sitemap, local business data for each branch
 - Vercel deployment on the clinic's domain
 - Owner handover guide and training
 
@@ -340,7 +340,6 @@ Ask the owner: domain and accounts.
 
 - [ ] Run security review and fix findings
 - [ ] Tune performance, check Lighthouse targets
-- [ ] Add sitemap and structured data
 - [ ] Deploy to Vercel with environment variables
 - [ ] Run a full end-to-end test on the deployed site
 - [ ] Write the handover guide and train the owner
@@ -350,3 +349,26 @@ Ask the owner: domain and accounts.
 - [ ] Security checklist signed off
 - [ ] Performance and accessibility targets met
 - [ ] Owner approves launch
+
+---
+
+## Phase 8: SEO
+
+Status: Not started
+
+Runs after all other phases, on the deployed site with real content. Basic page metadata and Lighthouse SEO 95+ are already covered earlier; this phase is the full search work.
+
+Ask the owner: Google Business Profile access, Search Console access, target keywords and areas (Kottayam, Kochi and later branches).
+
+**Sub-phases** (one branch each, reviewed before the next starts)
+
+- [ ] 8A Technical SEO (`feat/phase-8a-technical-seo`): metadata and Open Graph per page (using `seo_*` settings), `sitemap.xml`, `robots.txt`, canonical URLs, clean slugs, image alt text.
+- [ ] 8B Local SEO (`feat/phase-8b-local-seo`): `Dentist` / `LocalBusiness` structured data per branch, consistent name, address and phone, per-branch pages tuned for local search.
+- [ ] 8C Launch and tracking (`feat/phase-8c-search-console`): submit sitemap to Google Search Console, set up the Google Business Profile for each branch, add analytics, check indexing and Core Web Vitals.
+
+**Gate**
+
+- [ ] Structured data validates with no errors
+- [ ] Every public page is indexed and in the sitemap
+- [ ] Lighthouse SEO 95+ on every page type
+- [ ] Owner approves
