@@ -1,0 +1,82 @@
+import { render, screen } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+
+let pathname = "/dashboard";
+vi.mock("next/navigation", () => ({ usePathname: () => pathname }));
+
+import { EmptyState } from "../empty-state";
+import { PlaceholderPage } from "../placeholder-page";
+import { Sidebar } from "../sidebar";
+import { SummaryCard } from "../summary-card";
+
+describe("Sidebar", () => {
+  it("lists every dashboard section and marks only the current one", () => {
+    pathname = "/dashboard/doctors";
+    render(<Sidebar />);
+    const links = screen.getAllByRole("link");
+    expect(links.map((l) => l.textContent)).toEqual([
+      "Overview",
+      "Appointments",
+      "Enquiries",
+      "Website content",
+      "Doctors",
+      "Staff",
+      "Gallery",
+      "Settings",
+    ]);
+    expect(screen.getByRole("link", { name: "Doctors" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    expect(screen.getByRole("link", { name: "Overview" })).not.toHaveAttribute(
+      "aria-current",
+    );
+  });
+
+  it("marks Overview only on the dashboard root", () => {
+    pathname = "/dashboard";
+    render(<Sidebar />);
+    expect(screen.getByRole("link", { name: "Overview" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+  });
+});
+
+describe("SummaryCard", () => {
+  it("shows the count, or a dash when the count is unavailable", () => {
+    const { rerender } = render(
+      <SummaryCard label="Doctors" value={4} href="/dashboard/doctors" />,
+    );
+    expect(screen.getByRole("link")).toHaveAttribute(
+      "href",
+      "/dashboard/doctors",
+    );
+    expect(screen.getByText("4")).toBeInTheDocument();
+    rerender(
+      <SummaryCard label="Doctors" value={null} href="/dashboard/doctors" />,
+    );
+    expect(screen.getByText("–")).toBeInTheDocument();
+  });
+});
+
+describe("empty and placeholder states", () => {
+  it("renders an empty state", () => {
+    render(<EmptyState title="Nothing here" description="Add something." />);
+    expect(
+      screen.getByRole("heading", { name: "Nothing here" }),
+    ).toBeInTheDocument();
+  });
+
+  it("names the phase that builds a placeholder section", () => {
+    render(
+      <PlaceholderPage title="Gallery" description="Photos." phase="Phase 4" />,
+    );
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Gallery" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("This section is built in Phase 4."),
+    ).toBeInTheDocument();
+  });
+});
