@@ -170,14 +170,14 @@ Development runs on the local Supabase stack (Docker, `npm run db:start`). The c
 
 ## Phase 3: Login and dashboard shell
 
-Status: Not started
+Status: In progress
 
-**Sub-phases** (one branch each, reviewed before the next starts)
+**Sub-phases** (one shared branch `feat/phase-3-login-and-dashboard`, one commit per sub-phase)
 
-- [ ] 3A Login and session (`feat/phase-3a-login`): `/dashboard/login` with email and password, logout, password reset by email, first owner account via seed script or Supabase dashboard.
-- [ ] 3B Route protection and admin check (`feat/phase-3b-route-protection`): server-side admin check shared by every dashboard page, API route and server action; unauthenticated and non-admin requests rejected.
-- [ ] 3C Dashboard layout and placeholder pages (`feat/phase-3c-dashboard-shell`): sidebar, page headings, summary cards, empty and loading states, placeholder pages for appointments, enquiries, website content, doctors, staff, gallery and settings.
-- [ ] 3D Authorization tests and gate (`feat/phase-3d-auth-tests-and-gate`): tests that every dashboard route, API route and server action rejects unauthenticated and non-admin requests, gate checks and owner review.
+- [x] 3A Login and session: `/dashboard/login` with email and password, logout, password reset by email, first owner account via seed script or Supabase dashboard.
+- [ ] 3B Route protection and admin check: server-side admin check shared by every dashboard page, API route and server action; unauthenticated and non-admin requests rejected.
+- [ ] 3C Dashboard layout and placeholder pages: sidebar, page headings, summary cards, empty and loading states, placeholder pages for appointments, enquiries, website content, doctors, staff, gallery and settings.
+- [ ] 3D Authorization tests and gate: tests that every dashboard route, API route and server action rejects unauthenticated and non-admin requests, gate checks and owner review.
 
 **Features**
 
@@ -191,7 +191,7 @@ Status: Not started
 
 **Actions**
 
-- [ ] Build login and logout
+- [x] Build login and logout
 - [ ] Add route protection and the admin check
 - [ ] Build dashboard layout and placeholder pages: appointments, enquiries, website content, doctors, staff, gallery, settings
 - [ ] Write authorization tests
