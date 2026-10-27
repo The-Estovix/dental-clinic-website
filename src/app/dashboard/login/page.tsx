@@ -10,14 +10,16 @@ export const metadata: Metadata = {
 export default async function LoginPage({
   searchParams,
 }: PageProps<"/dashboard/login">) {
-  const { reset } = await searchParams;
+  const { reset, error } = await searchParams;
   return (
     <AuthCard
       title="Dashboard sign in"
       description={
-        reset
-          ? "Password updated. Sign in with your new password."
-          : "Sign in to manage the clinic website."
+        error === "forbidden"
+          ? "This account does not have dashboard access."
+          : reset
+            ? "Password updated. Sign in with your new password."
+            : "Sign in to manage the clinic website."
       }
     >
       <LoginForm />

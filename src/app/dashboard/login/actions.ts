@@ -3,6 +3,7 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { emailSchema, loginSchema, newPasswordSchema } from "@/lib/auth-schema";
+import { checkAdmin } from "@/lib/auth/admin";
 import { createClient } from "@/lib/supabase/server";
 
 export type FormState = {
@@ -25,6 +26,12 @@ export async function login(
   const { error } = await supabase.auth.signInWithPassword(parsed.data);
   // One message for every failure so the form never reveals which emails exist.
   if (error) return { error: "Incorrect email or password." };
+
+  // A valid account that is not an admin gets no session at all.
+  if (!(await checkAdmin()).ok) {
+    await supabase.auth.signOut();
+    return { error: "This account does not have dashboard access." };
+  }
 
   redirect("/dashboard");
 }

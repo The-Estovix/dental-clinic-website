@@ -175,7 +175,7 @@ Status: In progress
 **Sub-phases** (one shared branch `feat/phase-3-login-and-dashboard`, one commit per sub-phase)
 
 - [x] 3A Login and session: `/dashboard/login` with email and password, logout, password reset by email, first owner account via seed script or Supabase dashboard.
-- [ ] 3B Route protection and admin check: server-side admin check shared by every dashboard page, API route and server action; unauthenticated and non-admin requests rejected.
+- [x] 3B Route protection and admin check: server-side admin check shared by every dashboard page, API route and server action; unauthenticated and non-admin requests rejected.
 - [ ] 3C Dashboard layout and placeholder pages: sidebar, page headings, summary cards, empty and loading states, placeholder pages for appointments, enquiries, website content, doctors, staff, gallery and settings.
 - [ ] 3D Authorization tests and gate: tests that every dashboard route, API route and server action rejects unauthenticated and non-admin requests, gate checks and owner review.
 
@@ -192,7 +192,7 @@ Status: In progress
 **Actions**
 
 - [x] Build login and logout
-- [ ] Add route protection and the admin check
+- [x] Add route protection and the admin check
 - [ ] Build dashboard layout and placeholder pages: appointments, enquiries, website content, doctors, staff, gallery, settings
 - [ ] Write authorization tests
 
