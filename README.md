@@ -115,5 +115,5 @@ The public homepage works without Supabase; only the dashboard needs it.
 - Phase 4: content management in the dashboard
 - Phase 5: public site reading live data
 - Phase 6: saving appointments and enquiries, notifications
-- Phase 7: hardening and launch (remove the temporary `/design-system` page)
+- Phase 7: hardening and launch (security review done, see [docs/SECURITY_CHECKLIST.md](docs/SECURITY_CHECKLIST.md); deployment and handover wait on the owner's domain and accounts)
 - Phase 8: SEO

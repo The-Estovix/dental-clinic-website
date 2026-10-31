@@ -17,7 +17,7 @@ Status values: Not started, In progress, Done (gate passed and owner approved).
 | 4R    | Design refresh and motion              | In progress |            |
 | 5     | Public site on live data               | In progress |            |
 | 6     | Appointments, enquiries, notifications | In progress |            |
-| 7     | Hardening and launch                   | Not started |            |
+| 7     | Hardening and launch                   | In progress |            |
 | 8     | SEO                                    | Not started |            |
 
 Design direction: C layout (arched video hero) with the client blue palette: ink `#021024`, navy `#052659`, steel `#5483B3`, mist `#7DA0CA`, ice `#C1E8FF`, plus derived cloud `#F4FAFF` for page backgrounds. Fonts: DM Serif Display and DM Sans.
@@ -32,7 +32,7 @@ Checked against the code in the repo. Lint, typecheck and 109 unit tests pass. B
 | ----- | ----------------------------------------------------------------------------------------------- | ----- | ------------------------------------------------------------------------------------------------- |
 | 0     | Design tokens, DM Serif Display and DM Sans fonts                                               | Yes   |                                                                                                   |
 | 0     | Base components (button, link, card, input, textarea, select, section, container)               | Yes   | Link is `ButtonLink`; no separate text-link component                                             |
-| 0     | `(public)` and `dashboard` route groups, `/design-system` preview                               | Yes   | `/design-system` is temporary, remove in Phase 7A                                                 |
+| 0     | `(public)` and `dashboard` route groups, `/design-system` preview                               | Yes   | `/design-system` was removed in Phase 7A                                                          |
 | 1     | Navbar with mobile menu, footer, sticky call and WhatsApp bar                                   | Yes   |                                                                                                   |
 | 1     | Hero, highlights, about, treatments, branches, doctors with filter                              | Yes   | Running on placeholder data until Phase 5                                                         |
 | 1     | Gallery with lightbox, testimonials (hidden while empty)                                        | Yes   | Placeholder data until Phase 5                                                                    |
@@ -435,16 +435,23 @@ The owner was asked about privacy and consent at the start and did not choose an
 
 ## Phase 7: Hardening and launch
 
-Status: Not started
+Status: In progress (7A done and 7B started on `feat/phase-7-hardening-and-launch`, uncommitted; 7C and 7D are blocked on the owner's domain and accounts)
 
-Ask the owner: domain and accounts.
+Ask the owner: domain and accounts. Not answered yet. Needed before 7C: the clinic's domain, a Vercel account, a hosted Supabase project (client's account) and a sender for reset emails.
 
-**Sub-phases** (one branch each, reviewed before the next starts)
+**Changes from the plan**
 
-- [ ] 7A Security review (`feat/phase-7a-security-review`): run the review, fix findings, remove the temporary `/design-system` page.
-- [ ] 7B Performance (`feat/phase-7b-performance`): tune images and video, check Lighthouse targets. SEO work moved to Phase 8.
-- [ ] 7C Deployment (`feat/phase-7c-deployment`): Vercel project on the clinic's domain with environment variables, full end-to-end test on the deployed site.
-- [ ] 7D Handover and launch (`feat/phase-7d-handover`): handover guide, owner training, security checklist sign-off, owner approves launch.
+- One branch for the whole phase, branched from `main`, one commit per sub-phase and one PR, instead of one branch per sub-phase (the owner's rule for every phase from Phase 6).
+- 7A findings and the open launch checks are in [SECURITY_CHECKLIST.md](SECURITY_CHECKLIST.md).
+- A nonce-based Content Security Policy was not used: it makes every page render per request and loses the static public site. The policy sent blocks framing, plugins, base-tag injection and cross-site form posts only.
+- Tried loading the animation code lazily (`LazyMotion` with `m` components). It saved 8 KiB of 244 KiB of script and added requests, so it was reverted.
+
+**Sub-phases** (one branch, one commit per sub-phase, as in Phases 3 to 6)
+
+- [x] 7A Security review: reviewed auth, forms, uploads, policies and dependencies; added security headers, stopped the reset link trusting the Host header, switched off public sign-up and raised the minimum password length in `supabase/config.toml`, turned off `X-Powered-By`, removed the `/design-system` page. Lint, typecheck, format check, build and 337 unit tests pass.
+- [ ] 7B Performance (started): Lighthouse on a local production build gave performance 85 (LCP 3.4 s, total blocking time 310 ms), accessibility, best practices and SEO 100 on one run. Repeat runs of the same build ranged from 56 to 85, so local scores are too noisy to decide on. The 90+ target must be re-checked on the deployed site with the real hero media. Script weight is 244 KiB transferred.
+- [ ] 7C Deployment: Vercel project on the clinic's domain with environment variables, full end-to-end test on the deployed site. Blocked on the owner's domain and accounts.
+- [ ] 7D Handover and launch: handover guide, owner training, security checklist sign-off, owner approves launch.
 
 **Features**
 
@@ -455,7 +462,7 @@ Ask the owner: domain and accounts.
 
 **Actions**
 
-- [ ] Run security review and fix findings
+- [x] Run security review and fix findings
 - [ ] Tune performance, check Lighthouse targets
 - [ ] Deploy to Vercel with environment variables
 - [ ] Run a full end-to-end test on the deployed site
