@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { revalidateSite } from "@/lib/site/revalidate";
 import { redirect } from "next/navigation";
 import { assertAdmin } from "@/lib/auth/admin";
 import {
@@ -141,6 +142,7 @@ export async function saveBranch(
   );
   await removeMedia(supabase, removed);
   revalidatePath("/dashboard", "layout");
+  revalidateSite();
   if (!linked) {
     return failure(
       formData,
