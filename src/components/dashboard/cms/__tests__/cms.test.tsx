@@ -1,0 +1,173 @@
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const reorderRows = vi.fn();
+const deleteRow = vi.fn();
+const setVisibility = vi.fn();
+vi.mock("@/app/dashboard/(shell)/actions", () => ({
+  reorderRows: (...a: unknown[]) => reorderRows(...a),
+  deleteRow: (...a: unknown[]) => deleteRow(...a),
+  setVisibility: (...a: unknown[]) => setVisibility(...a),
+}));
+
+import { MediaField } from "../media-field";
+import { DeleteButton, VisibilityToggle } from "../row-actions";
+import { moveItem, SortableList } from "../sortable-list";
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  reorderRows.mockResolvedValue({ ok: true });
+  deleteRow.mockResolvedValue({ ok: true });
+  setVisibility.mockResolvedValue({ ok: true });
+  HTMLDialogElement.prototype.showModal = vi.fn(function (
+    this: HTMLDialogElement,
+  ) {
+    this.setAttribute("open", "");
+  });
+  HTMLDialogElement.prototype.close = vi.fn(function (this: HTMLDialogElement) {
+    this.removeAttribute("open");
+  });
+});
+
+describe("moveItem", () => {
+  it("moves within bounds and ignores moves outside", () => {
+    const list = ["a", "b", "c"];
+    expect(moveItem(list, 0, 1)).toEqual(["b", "a", "c"]);
+    expect(moveItem(list, 2, 0)).toEqual(["c", "a", "b"]);
+    expect(moveItem(list, 0, -1)).toBe(list);
+    expect(moveItem(list, 2, 3)).toBe(list);
+  });
+});
+
+const items = ["a", "b", "c"].map((id) => ({
+  id: `id-${id}`,
+  label: id.toUpperCase(),
+  content: <span>Row {id}</span>,
+}));
+
+describe("SortableList", () => {
+  it("reorders with the move buttons and saves the new order", async () => {
+    render(<SortableList table="services" items={items} />);
+    await userEvent.click(screen.getByRole("button", { name: "Move A down" }));
+    expect(reorderRows).toHaveBeenCalledWith("services", [
+      "id-b",
+      "id-a",
+      "id-c",
+    ]);
+    const rows = screen.getAllByText(/^Row /).map((n) => n.textContent);
+    expect(rows).toEqual(["Row b", "Row a", "Row c"]);
+  });
+
+  it("disables moves past either end", () => {
+    render(<SortableList table="services" items={items} />);
+    expect(screen.getByRole("button", { name: "Move A up" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Move C down" })).toBeDisabled();
+  });
+
+  it("reorders by drag and drop", () => {
+    render(<SortableList table="services" items={items} />);
+    const rows = screen.getAllByRole("listitem");
+    fireEvent.dragStart(rows[0]);
+    fireEvent.drop(rows[2]);
+    expect(reorderRows).toHaveBeenCalledWith("services", [
+      "id-b",
+      "id-c",
+      "id-a",
+    ]);
+  });
+
+  it("puts the order back and shows an error when saving fails", async () => {
+    reorderRows.mockResolvedValue({ ok: false, error: "Could not save." });
+    render(<SortableList table="services" items={items} />);
+    await userEvent.click(screen.getByRole("button", { name: "Move A down" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Could not save.",
+    );
+    const rows = screen.getAllByText(/^Row /).map((n) => n.textContent);
+    expect(rows).toEqual(["Row a", "Row b", "Row c"]);
+  });
+});
+
+describe("VisibilityToggle", () => {
+  it("flips the state and names the item", async () => {
+    render(
+      <VisibilityToggle
+        table="branches"
+        id="x"
+        visible={false}
+        title="Kochi"
+      />,
+    );
+    await userEvent.click(
+      screen.getByRole("button", { name: "Publish Kochi" }),
+    );
+    expect(setVisibility).toHaveBeenCalledWith("branches", "x", true);
+  });
+
+  it("shows the error when the update fails", async () => {
+    setVisibility.mockResolvedValue({ ok: false, error: "Nope" });
+    render(<VisibilityToggle table="branches" id="x" visible title="Kochi" />);
+    await userEvent.click(screen.getByRole("button", { name: "Hide Kochi" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Nope");
+  });
+});
+
+describe("DeleteButton", () => {
+  it("asks first and deletes only after confirming", async () => {
+    render(<DeleteButton table="doctors" id="d1" title="Dr Rao" />);
+    await userEvent.click(
+      screen.getByRole("button", { name: "Delete Dr Rao" }),
+    );
+    expect(deleteRow).not.toHaveBeenCalled();
+    expect(HTMLDialogElement.prototype.showModal).toHaveBeenCalled();
+    await userEvent.click(
+      screen.getByRole("button", { name: "Confirm delete", hidden: true }),
+    );
+    await waitFor(() =>
+      expect(deleteRow).toHaveBeenCalledWith("doctors", "d1"),
+    );
+  });
+
+  it("cancelling deletes nothing", async () => {
+    render(<DeleteButton table="doctors" id="d1" title="Dr Rao" />);
+    await userEvent.click(
+      screen.getByRole("button", { name: "Delete Dr Rao" }),
+    );
+    await userEvent.click(
+      screen.getByRole("button", { name: "Cancel", hidden: true }),
+    );
+    expect(deleteRow).not.toHaveBeenCalled();
+  });
+});
+
+describe("MediaField", () => {
+  it("states the rules and rejects an oversize file in the browser", async () => {
+    render(<MediaField name="photo" label="Photo" kind="image" />);
+    expect(
+      screen.getByText("JPEG, PNG or WebP, up to 5 MB."),
+    ).toBeInTheDocument();
+    const input = screen.getByLabelText("Photo", { selector: "input" });
+    const big = new File(["x"], "big.jpg", { type: "image/jpeg" });
+    Object.defineProperty(big, "size", { value: 6 * 1024 * 1024 });
+    fireEvent.change(input, { target: { files: [big] } });
+    expect(await screen.findByRole("alert")).toHaveTextContent(/too large/);
+  });
+
+  it("offers remove for a current file and a link box only when allowed", () => {
+    const { rerender } = render(
+      <MediaField
+        name="photo"
+        label="Photo"
+        kind="image"
+        currentUrl="https://x/a.jpg"
+      />,
+    );
+    expect(screen.getByLabelText("Remove current image")).toBeInTheDocument();
+    expect(screen.queryByLabelText(/paste a link/i)).toBeNull();
+    rerender(<MediaField name="v" label="Video" kind="video" allowLink />);
+    expect(
+      screen.getByLabelText(/paste a link to a hosted video/i),
+    ).toBeInTheDocument();
+  });
+});

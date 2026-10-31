@@ -13,7 +13,7 @@ Status values: Not started, In progress, Done (gate passed and owner approved).
 | 1F    | Phase 1 follow-ups                     | Not started |            |
 | 2     | Database and storage                   | In progress |            |
 | 3     | Login and dashboard shell              | Done        | 2026-10-28 |
-| 4     | Content management                     | Not started |            |
+| 4     | Content management                     | In progress |            |
 | 5     | Public site on live data               | Not started |            |
 | 6     | Appointments, enquiries, notifications | Not started |            |
 | 7     | Hardening and launch                   | Not started |            |
@@ -236,18 +236,27 @@ Status: Done (2026-10-28; 3A to 3D complete and owner approved)
 
 ## Phase 4: Content management
 
-Status: Not started
+Status: In progress (4A to 4F built on `feat/phase-4-content-management`, one commit per sub-phase; waiting on a browser run against the local database and owner approval)
 
-Ask the owner at the start: video hosting choice, based on real file sizes.
+Ask the owner at the start: video hosting choice, based on real file sizes. Not answered yet, so both are supported: upload to the `videos` bucket (50 MB) or paste an https link to a hosted video.
+
+**Changes from the plan**
+
+- One branch for the whole phase instead of one per sub-phase, following the Phase 3 way of working.
+- Added dashboard pages for Branches, Treatments and Testimonials (the Phase 3 shells had no page for them). Doctors and Staff share the `doctors` table.
+- Hero, highlights and about are on Website content; clinic name, contact, social links and search defaults are on Settings.
+- Draft preview is a dashboard page (`/dashboard/preview`) that renders the real homepage sections from the database with or without drafts, because the public site stays on placeholder data until Phase 5.
+- Uploads are checked on the server by file signature as well as size, not by the browser-sent type. Server actions accept bodies up to 55 MB. `next/image` is allowed to load from the Supabase storage host.
+- Browser tests need an admin account and the local database, so they skip unless `E2E_ADMIN_EMAIL` and `E2E_ADMIN_PASSWORD` are set.
 
 **Sub-phases** (one branch each, reviewed before the next starts)
 
-- [ ] 4A Shared building blocks (`feat/phase-4a-cms-foundation`): reusable form and table components, server-side upload with type and size validation, drag-to-reorder, success, error and confirm-delete states, draft versus published toggle.
-- [ ] 4B Hero and settings (`feat/phase-4b-settings`): hero video or image, poster, optional mobile video, heading, description, button text and links, contact details, social links.
-- [ ] 4C Branches and services (`feat/phase-4c-branches-and-services`): branch details, hours, map link and photos; services with images, sub-treatments and which branches offer each one.
-- [ ] 4D Doctors and staff (`feat/phase-4d-doctors-and-staff`): photo upload, qualifications, bio, which branches.
-- [ ] 4E Gallery and testimonials (`feat/phase-4e-gallery-and-testimonials`): image and video upload or hosted link, categories, reorder; testimonials with approve and hide.
-- [ ] 4F Preview and gate (`feat/phase-4f-preview-and-gate`): preview of drafts where practical, end-to-end tests of create, edit, delete and reorder per entity, rejection of invalid and oversize files, owner review.
+- [x] 4A Shared building blocks (`feat/phase-4a-cms-foundation`): reusable form and table components, server-side upload with type and size validation, drag-to-reorder, success, error and confirm-delete states, draft versus published toggle.
+- [x] 4B Hero and settings (`feat/phase-4b-settings`): hero video or image, poster, optional mobile video, heading, description, button text and links, contact details, social links.
+- [x] 4C Branches and services (`feat/phase-4c-branches-and-services`): branch details, hours, map link and photos; services with images, sub-treatments and which branches offer each one.
+- [x] 4D Doctors and staff (`feat/phase-4d-doctors-and-staff`): photo upload, qualifications, bio, which branches.
+- [x] 4E Gallery and testimonials (`feat/phase-4e-gallery-and-testimonials`): image and video upload or hosted link, categories, reorder; testimonials with approve and hide.
+- [x] 4F Preview and gate (`feat/phase-4f-preview-and-gate`): preview of drafts where practical, end-to-end tests of create, edit, delete and reorder per entity, rejection of invalid and oversize files. Owner review is still to do.
 
 **Features (each with add, edit, delete, reorder, show or hide unless noted)**
 
@@ -261,16 +270,16 @@ Ask the owner at the start: video hosting choice, based on real file sizes.
 
 **Actions**
 
-- [ ] Build forms and tables for each entity
-- [ ] Build upload with type and size validation on the server
-- [ ] Build drag-to-reorder
-- [ ] Add success, error and confirm-delete states
-- [ ] Write tests for each create, edit, delete and reorder
+- [x] Build forms and tables for each entity
+- [x] Build upload with type and size validation on the server
+- [x] Build drag-to-reorder (drag, or Move up and Move down buttons)
+- [x] Add success, error and confirm-delete states
+- [x] Write tests for each create, edit, delete and reorder (272 unit tests; browser tests in `e2e/dashboard-cms.spec.ts`, not yet run)
 
 **Gate**
 
-- [ ] Every entity works end to end
-- [ ] Invalid and oversize files are rejected on the server
+- [ ] Every entity works end to end (unit tests with a faked database pass; the browser run against local Supabase is still to do)
+- [x] Invalid and oversize files are rejected on the server (tested: oversize, wrong type, disguised files, non-https links)
 - [ ] Owner approves
 
 ---
