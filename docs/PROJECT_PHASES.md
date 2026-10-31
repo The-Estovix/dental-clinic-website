@@ -12,7 +12,7 @@ Status values: Not started, In progress, Done (gate passed and owner approved).
 | 1     | Public homepage (placeholder data)     | Done        | 2026-10-27 |
 | 1F    | Phase 1 follow-ups                     | Not started |            |
 | 2     | Database and storage                   | In progress |            |
-| 3     | Login and dashboard shell              | Not started |            |
+| 3     | Login and dashboard shell              | Done        | 2026-10-28 |
 | 4     | Content management                     | Not started |            |
 | 5     | Public site on live data               | Not started |            |
 | 6     | Appointments, enquiries, notifications | Not started |            |
@@ -127,9 +127,9 @@ Open items found in the Phase 1 review that must be closed before Phase 1 counts
 
 ## Phase 2: Database and storage
 
-Status: In progress (2A to 2E done, 2E awaiting review)
+Status: In progress (2A to 2E done; waiting on owner approval and the hosted Supabase project)
 
-Pending sub-phases: none. Owner approval of the Phase 2 gate remains.
+Pending sub-phases: none. Remaining: owner approval of the Phase 2 gate, then creating the hosted project and pushing the migrations.
 
 Content is approved by the owner (answered at the start of Phase 2). 2E seeded from the repo's placeholder data (current-site name, tagline and addresses), all flagged `is_placeholder`. Loading further old-site content as provisional is still the owner's call.
 
@@ -153,24 +153,24 @@ Development runs on the local Supabase stack (Docker, `npm run db:start`). The c
 
 **Actions**
 
-- [ ] Create the Supabase project (client's account), add environment variables with no secrets committed, and add the Supabase client helpers for browser and server (moved here from Phase 0)
-- [ ] Write migrations
-- [ ] Create storage buckets with size and type rules
-- [ ] Write RLS policies (public reads published only, forms insert only, admin writes)
+- [ ] Create the hosted Supabase project (client's account) at approval; the local stack, environment variables and browser and server client helpers are done (2A)
+- [x] Write migrations
+- [x] Create storage buckets with size and type rules
+- [x] Write RLS policies (public reads published only, forms insert only, admin writes)
 - [x] Write seed script
-- [ ] Write automated security tests
+- [x] Write automated security tests
 
 **Gate**
 
-- [ ] Migrations apply cleanly to a fresh database
-- [ ] Security tests prove public read limits, insert-only forms, admin-only writes
+- [x] Migrations apply cleanly to a fresh database (`db:reset`, recorded in 2E)
+- [x] Security tests prove public read limits, insert-only forms, admin-only writes (`db:test`, 66 tests, recorded in 2E)
 - [ ] Owner approves
 
 ---
 
 ## Phase 3: Login and dashboard shell
 
-Status: Awaiting owner approval
+Status: Done (2026-10-28; 3A to 3D complete and owner approved)
 
 **Sub-phases** (one shared branch `feat/phase-3-login-and-dashboard`, one commit per sub-phase)
 
@@ -199,7 +199,7 @@ Status: Awaiting owner approval
 **Gate**
 
 - [x] Every dashboard route, API route and server action rejects unauthenticated and non-admin requests (tested)
-- [ ] Owner approves
+- [x] Owner approves (2026-10-28)
 
 ---
 
