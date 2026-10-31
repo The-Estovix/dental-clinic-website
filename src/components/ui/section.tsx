@@ -1,5 +1,6 @@
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/cn";
+import { Reveal } from "@/components/motion/reveal";
 import { Container } from "./container";
 
 type SectionProps = ComponentProps<"section"> & {
@@ -23,7 +24,9 @@ export function Section({
       className={cn("py-20 sm:py-28", tones[tone], className)}
       {...props}
     >
-      <Container className="reveal">{children}</Container>
+      <Container>
+        <Reveal>{children}</Reveal>
+      </Container>
     </section>
   );
 }

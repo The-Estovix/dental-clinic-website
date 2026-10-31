@@ -1,3 +1,4 @@
+import { CountUp } from "@/components/motion/count-up";
 import { Container } from "@/components/ui/container";
 import type { Highlight } from "@/data/types";
 
@@ -15,7 +16,9 @@ export function Highlights({ highlights }: { highlights: Highlight[] }) {
           {highlights.map((item) => (
             <div key={item.label} className="flex flex-col-reverse">
               <dt className="text-sm text-navy/80">{item.label}</dt>
-              <dd className="font-serif text-4xl">{item.value}</dd>
+              <dd className="font-serif text-4xl">
+                <CountUp value={item.value} />
+              </dd>
             </div>
           ))}
         </dl>

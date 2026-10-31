@@ -59,13 +59,18 @@ test("keyboard: every interactive element shows a focus ring", async ({
   }
 });
 
-test("reduced motion switches off the section animation", async ({ page }) => {
+test("reduced motion shows sections in place, not sliding", async ({
+  page,
+}) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  const name = await page
-    .locator("#about > .reveal")
-    .evaluate((el) => getComputedStyle(el).animationName);
-  expect(name).toBe("none");
+  const section = page.locator("#about");
+  await section.scrollIntoViewIfNeeded();
+  const transform = await section
+    .locator("[data-reveal]")
+    .first()
+    .evaluate((el) => getComputedStyle(el).transform);
+  expect(transform).toBe("none");
 });
 
 test("unknown pages show a helpful 404 with a way home", async ({ page }) => {

@@ -1,3 +1,5 @@
+import { Sparkles } from "lucide-react";
+import { Stagger, StaggerItem } from "@/components/motion/stagger";
 import { Section } from "@/components/ui/section";
 import type { Service } from "@/data/types";
 
@@ -12,22 +14,24 @@ export function Treatments({ services }: { services: Service[] }) {
         Everything we offer, in one place. Your branch can tell you which
         treatments it provides.
       </p>
-      <ul className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <Stagger className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {services.map((service) => (
-          <li key={service.id}>
-            <div className="h-full overflow-hidden rounded-card bg-surface shadow-card">
+          <StaggerItem key={service.id}>
+            <div className="group h-full overflow-hidden rounded-card bg-surface shadow-card transition duration-300 hover:-translate-y-1 hover:shadow-lift motion-reduce:transform-none">
               <div
                 aria-hidden="true"
-                className="aspect-[3/2] bg-gradient-to-br from-ice to-mist"
-              />
+                className="flex aspect-[3/2] items-center justify-center bg-gradient-to-br from-ice to-mist"
+              >
+                <Sparkles className="size-10 text-navy/40 transition-transform duration-300 group-hover:scale-110 motion-reduce:transform-none" />
+              </div>
               <div className="p-6">
                 <h3 className="text-2xl">{service.title}</h3>
                 <p className="mt-2 text-navy/80">{service.shortDescription}</p>
               </div>
             </div>
-          </li>
+          </StaggerItem>
         ))}
-      </ul>
+      </Stagger>
     </Section>
   );
 }
