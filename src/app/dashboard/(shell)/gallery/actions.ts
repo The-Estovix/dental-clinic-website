@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { revalidateSite } from "@/lib/site/revalidate";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { assertAdmin } from "@/lib/auth/admin";
@@ -95,6 +96,7 @@ export async function saveMedia(
 
   await removeMedia(supabase, [file.stale]);
   revalidatePath("/dashboard", "layout");
+  revalidateSite();
   if (!id) redirect("/dashboard/gallery");
   return { ok: true, message: "Saved." };
 }

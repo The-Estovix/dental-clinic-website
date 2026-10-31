@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { revalidateSite } from "@/lib/site/revalidate";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { assertAdmin } from "@/lib/auth/admin";
@@ -67,6 +68,7 @@ export async function saveTestimonial(
   }
 
   revalidatePath("/dashboard", "layout");
+  revalidateSite();
   if (!id) redirect("/dashboard/testimonials");
   return { ok: true, message: "Saved." };
 }

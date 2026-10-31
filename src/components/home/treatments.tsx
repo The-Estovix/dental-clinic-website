@@ -1,4 +1,5 @@
 import { Sparkles } from "lucide-react";
+import Link from "next/link";
 import { Stagger, StaggerItem } from "@/components/motion/stagger";
 import { Section } from "@/components/ui/section";
 import type { Service } from "@/data/types";
@@ -25,7 +26,14 @@ export function Treatments({ services }: { services: Service[] }) {
                 <Sparkles className="size-10 text-navy/40 transition-transform duration-300 group-hover:scale-110 motion-reduce:transform-none" />
               </div>
               <div className="p-6">
-                <h3 className="text-2xl">{service.title}</h3>
+                <h3 className="text-2xl">
+                  <Link
+                    href={`/treatments/${service.slug}`}
+                    className="underline-offset-4 hover:underline"
+                  >
+                    {service.title}
+                  </Link>
+                </h3>
                 <p className="mt-2 text-navy/80">{service.shortDescription}</p>
               </div>
             </div>

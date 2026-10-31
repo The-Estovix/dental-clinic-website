@@ -1,0 +1,155 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("next/cache", () => ({
+  // Run the wrapped function directly, so each test sees fresh data.
+  unstable_cache: (fn: () => unknown) => fn,
+}));
+
+const tables: Record<string, unknown> = {};
+let failTable: string | null = null;
+
+vi.mock("@/lib/supabase/public", () => ({
+  hasSupabaseEnv: () => true,
+  createPublicClient: () => ({
+    from: (table: string) => {
+      const result =
+        failTable === table
+          ? { data: null, error: { message: "boom" } }
+          : { data: tables[table] ?? [], error: null };
+      const p = Promise.resolve(result) as Promise<typeof result> & {
+        maybeSingle: () => Promise<typeof result>;
+      };
+      p.maybeSingle = () =>
+        Promise.resolve({
+          data: Array.isArray(result.data)
+            ? (result.data[0] ?? null)
+            : result.data,
+          error: result.error,
+        });
+      return { select: () => p };
+    },
+  }),
+}));
+
+import { settings as placeholder } from "@/data/placeholder/settings";
+import { getBranchBySlug, getServiceBySlug, getSiteData } from "../queries";
+
+const now = "2026-01-01T00:00:00Z";
+const settingsRow = {
+  clinic_name: "Live Clinic",
+  tagline: "t",
+  hero_heading: "h",
+  hero_description: "d",
+  hero_primary_cta_label: "a",
+  hero_primary_cta_href: "/",
+  hero_secondary_cta_label: "b",
+  hero_secondary_cta_href: "/",
+  hero_video_url: null,
+  hero_mobile_video_url: null,
+  hero_poster_url: null,
+  hero_poster_alt: "",
+  highlights: [],
+  about_heading: "about",
+  about_paragraphs: [],
+  email: "e@x.com",
+  whatsapp_number: "1",
+  instagram_url: "",
+  facebook_url: "",
+  is_placeholder: false,
+};
+const branch = (id: string, published: boolean) => ({
+  id,
+  name: `Branch ${id}`,
+  slug: `branch-${id}`,
+  address: "a",
+  phones: [],
+  email: "",
+  map_url: "",
+  opening_hours: [],
+  photo_urls: [],
+  is_published: published,
+  sort_order: 0,
+  is_placeholder: false,
+  created_at: now,
+  updated_at: now,
+});
+const service = (id: string, published: boolean) => ({
+  id,
+  title: `Service ${id}`,
+  slug: `service-${id}`,
+  short_description: "s",
+  long_description: "long text",
+  sub_treatments: [{ title: "Sub", description: "d" }],
+  image_url: null,
+  is_published: published,
+  sort_order: 0,
+  is_placeholder: false,
+  created_at: now,
+  updated_at: now,
+});
+
+beforeEach(() => {
+  failTable = null;
+  for (const k of Object.keys(tables)) delete tables[k];
+  tables.website_settings = [settingsRow];
+  tables.branches = [branch("1", true), branch("2", false)];
+  tables.services = [service("1", true), service("2", false)];
+  tables.branch_services = [
+    { branch_id: "1", service_id: "1" },
+    { branch_id: "1", service_id: "2" },
+  ];
+});
+afterEach(() => vi.clearAllMocks());
+
+describe("getSiteData", () => {
+  it("reads settings and returns published rows only", async () => {
+    const site = await getSiteData();
+    expect(site.settings.clinicName).toBe("Live Clinic");
+    expect(site.branches.map((b) => b.id)).toEqual(["1"]);
+    expect(site.services.map((s) => s.id)).toEqual(["1"]);
+    expect(site.servicesByBranch["1"].map((s) => s.id)).toEqual(["1"]);
+  });
+
+  it("returns empty lists, not placeholders, when the database has no rows", async () => {
+    tables.branches = [];
+    tables.services = [];
+    const site = await getSiteData();
+    expect(site.branches).toEqual([]);
+    expect(site.services).toEqual([]);
+    expect(site.testimonials).toEqual([]);
+  });
+
+  it("falls back to placeholder content when settings are not seeded", async () => {
+    tables.website_settings = [];
+    const site = await getSiteData();
+    expect(site.settings.clinicName).toBe(placeholder.clinicName);
+  });
+
+  it("throws when a read fails so the failure is not cached", async () => {
+    failTable = "branches";
+    await expect(getSiteData()).rejects.toThrow("Could not load site content");
+  });
+});
+
+describe("branch and treatment lookups", () => {
+  it("finds a published branch with its treatments", async () => {
+    const found = await getBranchBySlug("branch-1");
+    expect(found?.services.map((s) => s.slug)).toEqual(["service-1"]);
+  });
+
+  it("returns null for a hidden or unknown branch", async () => {
+    expect(await getBranchBySlug("branch-2")).toBeNull();
+    expect(await getBranchBySlug("nope")).toBeNull();
+  });
+
+  it("finds a published treatment with details and the branches offering it", async () => {
+    const found = await getServiceBySlug("service-1");
+    expect(found?.details.longDescription).toBe("long text");
+    expect(found?.details.subTreatments).toHaveLength(1);
+    expect(found?.branches.map((b) => b.slug)).toEqual(["branch-1"]);
+  });
+
+  it("returns null for a hidden treatment", async () => {
+    expect(await getServiceBySlug("service-2")).toBeNull();
+  });
+});

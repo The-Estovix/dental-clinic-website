@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { revalidateSite } from "@/lib/site/revalidate";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { assertAdmin } from "@/lib/auth/admin";
@@ -105,6 +106,7 @@ export async function savePerson(
   );
   await removeMedia(supabase, [photo.stale]);
   revalidatePath("/dashboard", "layout");
+  revalidateSite();
   if (!linked) {
     return failure(
       formData,

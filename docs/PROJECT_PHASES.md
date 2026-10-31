@@ -15,7 +15,7 @@ Status values: Not started, In progress, Done (gate passed and owner approved).
 | 3     | Login and dashboard shell              | Done        | 2026-10-28 |
 | 4     | Content management                     | In progress |            |
 | 4R    | Design refresh and motion              | In progress |            |
-| 5     | Public site on live data               | Not started |            |
+| 5     | Public site on live data               | In progress |            |
 | 6     | Appointments, enquiries, notifications | Not started |            |
 | 7     | Hardening and launch                   | Not started |            |
 | 8     | SEO                                    | Not started |            |
@@ -344,14 +344,22 @@ Ask the owner at the start: a reference site or two they like, and whether the b
 
 ## Phase 5: Public site on live data
 
-Status: Not started
+Status: In progress (5A to 5D built on `feat/phase-5-public-site-live-data`, one commit per sub-phase; waiting on a browser run with an admin account, a Lighthouse re-check and owner approval)
 
-**Sub-phases** (one branch each, reviewed before the next starts)
+Decisions
 
-- [ ] 5A Homepage on live data (`feat/phase-5a-homepage-live-data`): replace placeholder data with database reads, published rows only, keep the hide-when-empty behavior.
-- [ ] 5B Branch and treatment pages (`feat/phase-5b-branch-and-treatment-pages`): `/branches/[slug]` and `/treatments/[slug]` with not-found handling.
-- [ ] 5C Cache revalidation (`feat/phase-5c-revalidation`): dashboard saves update the public site without a rebuild.
-- [ ] 5D End-to-end tests and gate (`feat/phase-5d-e2e-and-gate`): edit in the dashboard and see it on the site, hidden items stay hidden, Lighthouse re-check, owner review.
+- One branch for the whole phase, one commit per sub-phase, following Phases 3 and 4.
+- Public reads use a cookie-free Supabase client (`src/lib/supabase/public.ts`) wrapped in `unstable_cache` with one tag, `site-content`. Every dashboard save calls `updateTag` on it, so edits show at once and no rebuild is needed. A one-hour timer is only a safety net.
+- Same published-only rules as the dashboard preview (`buildPreview`), so the preview and the site agree.
+- Without Supabase environment variables (fresh clone, CI) the site falls back to the typed placeholder content. A failed database read throws and is never cached as "no content".
+- Branch and treatment pages use `generateStaticParams` returning nothing, so they build on first visit and unknown or hidden slugs return a real 404 status.
+
+**Sub-phases**
+
+- [x] 5A Homepage on live data: database reads for settings, branches, treatments, doctors, gallery and testimonials, published rows only, hide-when-empty kept, unit tests for the read layer.
+- [x] 5B Branch and treatment pages: `/branches/[slug]` and `/treatments/[slug]` with details, related treatments or branches, metadata and not-found handling; homepage cards link to them.
+- [x] 5C Cache revalidation: every dashboard save, show or hide, delete and reorder expires the site cache tag.
+- [x] 5D End-to-end tests and gate (partly): `e2e/live-site.spec.ts` (publish, hide, 404, not-found page; needs an admin account). Checked by hand against the local database on a production build: pages return 200, unknown slugs return 404. Lighthouse re-check and owner review still to do.
 
 **Features**
 
@@ -363,15 +371,16 @@ Status: Not started
 
 **Actions**
 
-- [ ] Replace placeholder data with database reads
-- [ ] Build branch and treatment pages
-- [ ] Add cache revalidation on dashboard saves
-- [ ] Write end-to-end tests: edit in the dashboard, see it on the site
+- [x] Replace placeholder data with database reads
+- [x] Build branch and treatment pages
+- [x] Add cache revalidation on dashboard saves
+- [x] Write end-to-end tests: edit in the dashboard, see it on the site (written, not yet run with an admin account)
 
 **Gate**
 
-- [ ] Edits appear on the site with no redeploy
-- [ ] Hidden items stay hidden
+- [ ] Edits appear on the site with no redeploy (built; the browser run with an admin account is still to do)
+- [x] Hidden items stay hidden (unit tests for the read layer; unknown slugs return 404)
+- [ ] Lighthouse mobile performance 90+ re-check on live data
 - [ ] Owner approves
 
 ---

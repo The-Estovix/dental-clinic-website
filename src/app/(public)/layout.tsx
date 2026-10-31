@@ -1,11 +1,11 @@
 import { Footer } from "@/components/site/footer";
 import { Navbar } from "@/components/site/navbar";
 import { StickyContactBar } from "@/components/site/sticky-contact-bar";
-import { getBranches, getSettings, telHref, whatsappHref } from "@/data";
+import { telHref, whatsappHref } from "@/data";
+import { getSiteData } from "@/lib/site/queries";
 
-export default function PublicLayout({ children }: LayoutProps<"/">) {
-  const settings = getSettings();
-  const branches = getBranches();
+export default async function PublicLayout({ children }: LayoutProps<"/">) {
+  const { settings, branches } = await getSiteData();
   const primaryPhone = branches[0]?.phones[0];
 
   return (

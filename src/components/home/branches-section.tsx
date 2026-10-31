@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Section } from "@/components/ui/section";
@@ -25,7 +26,14 @@ export function BranchesSection({
           return (
             <li key={branch.id}>
               <Card className="h-full bg-cloud">
-                <h3 className="text-3xl">{branch.name}</h3>
+                <h3 className="text-3xl">
+                  <Link
+                    href={`/branches/${branch.slug}`}
+                    className="underline-offset-4 hover:underline"
+                  >
+                    {branch.name}
+                  </Link>
+                </h3>
                 <p className="mt-3 text-navy/80">{branch.address}</p>
                 <p className="mt-2">
                   {branch.phones.map((phone) => (

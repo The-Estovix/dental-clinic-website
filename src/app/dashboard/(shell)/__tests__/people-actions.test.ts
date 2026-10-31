@@ -10,7 +10,10 @@ import {
 
 const assertAdmin = vi.fn();
 vi.mock("@/lib/auth/admin", () => ({ assertAdmin: () => assertAdmin() }));
-vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+vi.mock("next/cache", () => ({
+  revalidatePath: vi.fn(),
+  updateTag: vi.fn(),
+}));
 vi.mock("next/navigation", () => ({
   redirect: (to: string) => {
     throw new Error(`REDIRECT:${to}`);

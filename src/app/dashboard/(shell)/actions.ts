@@ -2,6 +2,7 @@
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { revalidatePath } from "next/cache";
+import { revalidateSite } from "@/lib/site/revalidate";
 import { z } from "zod";
 import { assertAdmin } from "@/lib/auth/admin";
 import {
@@ -35,6 +36,7 @@ const failed = (error: string): ActionResult => ({ ok: false, error });
 
 function refresh() {
   revalidatePath("/dashboard", "layout");
+  revalidateSite();
 }
 
 /** Publish or hide a row (approve or hide, for testimonials). */

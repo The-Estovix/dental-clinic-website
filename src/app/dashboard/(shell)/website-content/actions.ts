@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { revalidateSite } from "@/lib/site/revalidate";
 import { assertAdmin } from "@/lib/auth/admin";
 import { failure, invalid, lines, text } from "@/lib/cms/form";
 import {
@@ -104,5 +105,6 @@ export async function saveWebsiteContent(
 
   await removeMedia(supabase, [video.stale, mobile.stale, poster.stale]);
   revalidatePath("/dashboard", "layout");
+  revalidateSite();
   return { ok: true, message: "Saved." };
 }

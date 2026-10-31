@@ -3,7 +3,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const assertAdmin = vi.fn();
 vi.mock("@/lib/auth/admin", () => ({ assertAdmin: () => assertAdmin() }));
-vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+vi.mock("next/cache", () => ({
+  revalidatePath: vi.fn(),
+  updateTag: vi.fn(),
+}));
 
 let current: Record<string, unknown> | null;
 let updateError: unknown;
