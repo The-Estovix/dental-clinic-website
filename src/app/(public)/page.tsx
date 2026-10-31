@@ -7,37 +7,32 @@ import { Hero } from "@/components/home/hero";
 import { Highlights } from "@/components/home/highlights";
 import { Testimonials } from "@/components/home/testimonials";
 import { Treatments } from "@/components/home/treatments";
-import {
-  getBranches,
-  getDoctors,
-  getMedia,
-  getServices,
-  getServicesForBranch,
-  getSettings,
-  getTestimonials,
-} from "@/data";
+import { getSiteData } from "@/lib/site/queries";
 
-export default function Home() {
-  const { hero, highlights, about } = getSettings();
-  const branches = getBranches();
-  const services = getServices();
-  const servicesByBranch = Object.fromEntries(
-    branches.map((branch) => [branch.id, getServicesForBranch(branch.id)]),
-  );
+export default async function Home() {
+  const {
+    settings,
+    branches,
+    services,
+    servicesByBranch,
+    doctors,
+    media,
+    testimonials,
+  } = await getSiteData();
 
   return (
     <main id="main" className="flex-1">
-      <Hero hero={hero} />
-      <Highlights highlights={highlights} />
-      <About about={about} />
+      <Hero hero={settings.hero} />
+      <Highlights highlights={settings.highlights} />
+      <About about={settings.about} />
       <Treatments services={services} />
       <BranchesSection
         branches={branches}
         servicesByBranch={servicesByBranch}
       />
-      <Doctors doctors={getDoctors()} branches={branches} />
-      <Gallery items={getMedia()} />
-      <Testimonials items={getTestimonials()} />
+      <Doctors doctors={doctors} branches={branches} />
+      <Gallery items={media} />
+      <Testimonials items={testimonials} />
       <AppointmentForm branches={branches} services={services} />
     </main>
   );

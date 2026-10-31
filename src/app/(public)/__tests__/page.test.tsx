@@ -4,8 +4,8 @@ import Home from "../page";
 import DesignSystemPage from "../design-system/page";
 
 describe("Home page", () => {
-  it("renders the hero, about section and hides the empty highlights strip", () => {
-    render(<Home />);
+  it("renders the hero, about section and hides the empty highlights strip", async () => {
+    render(await Home());
     expect(
       screen.getByRole("heading", {
         level: 1,
