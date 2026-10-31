@@ -8,5 +8,6 @@ export const DASHBOARD_NAV = [
   { href: "/dashboard/doctors", label: "Doctors" },
   { href: "/dashboard/staff", label: "Staff" },
   { href: "/dashboard/gallery", label: "Gallery" },
+  { href: "/dashboard/testimonials", label: "Testimonials" },
   { href: "/dashboard/settings", label: "Settings" },
 ] as const;
