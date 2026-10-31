@@ -1,15 +1,23 @@
 "use client";
 
+import { motion } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/cn";
 import { DASHBOARD_NAV } from "./nav-items";
 
-export function Sidebar() {
+/** `collapsed` shows icons only; the labels stay in the DOM for screen readers. */
+export function Sidebar({
+  collapsed = false,
+  onNavigate,
+}: {
+  collapsed?: boolean;
+  onNavigate?: () => void;
+}) {
   const pathname = usePathname();
   return (
     <nav aria-label="Dashboard" className="flex flex-col gap-1">
-      {DASHBOARD_NAV.map(({ href, label }) => {
+      {DASHBOARD_NAV.map(({ href, label, icon: Icon }) => {
         const active =
           href === "/dashboard"
             ? pathname === href
@@ -18,13 +26,27 @@ export function Sidebar() {
           <Link
             key={href}
             href={href}
+            onClick={onNavigate}
             aria-current={active ? "page" : undefined}
+            title={collapsed ? label : undefined}
             className={cn(
-              "rounded-control px-4 py-2.5 text-sm font-medium transition-colors",
-              active ? "bg-navy text-cloud" : "text-navy hover:bg-ice",
+              "relative flex items-center gap-3 rounded-control px-4 py-2.5 text-sm font-medium transition-colors",
+              active ? "text-cloud" : "text-navy hover:bg-ice",
+              collapsed && "justify-center px-0",
             )}
           >
-            {label}
+            {active && (
+              <motion.span
+                layoutId="sidebar-active"
+                aria-hidden="true"
+                className="absolute inset-0 rounded-control bg-navy"
+                transition={{ type: "spring", stiffness: 500, damping: 40 }}
+              />
+            )}
+            <Icon aria-hidden="true" className="relative size-5 shrink-0" />
+            <span className={cn("relative", collapsed && "sr-only")}>
+              {label}
+            </span>
           </Link>
         );
       })}

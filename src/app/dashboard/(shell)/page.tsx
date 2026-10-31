@@ -1,3 +1,9 @@
+import {
+  CalendarCheck,
+  Image as ImageIcon,
+  MessageSquare,
+  Stethoscope,
+} from "lucide-react";
 import type { Metadata } from "next";
 import { EmptyState } from "@/components/dashboard/empty-state";
 import { PageHeader } from "@/components/dashboard/page-header";
@@ -49,21 +55,25 @@ export default async function DashboardPage() {
           label="New appointments"
           value={appointments}
           href="/dashboard/appointments"
+          icon={CalendarCheck}
         />
         <SummaryCard
           label="New enquiries"
           value={enquiries}
           href="/dashboard/enquiries"
+          icon={MessageSquare}
         />
         <SummaryCard
           label="Doctors"
           value={doctors}
           href="/dashboard/doctors"
+          icon={Stethoscope}
         />
         <SummaryCard
           label="Gallery items"
           value={gallery}
           href="/dashboard/gallery"
+          icon={ImageIcon}
         />
       </div>
       {appointments === 0 && enquiries === 0 && (

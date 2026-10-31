@@ -162,7 +162,7 @@ export function BranchForm({
         />
       </Card>
 
-      <div className="flex flex-wrap items-center gap-4">
+      <div className="sticky bottom-0 z-10 -mx-4 flex flex-wrap items-center gap-4 border-t border-line bg-cloud/90 px-4 py-3 backdrop-blur sm:-mx-8 sm:px-8">
         <SubmitButton>{saved.id ? "Save changes" : "Add branch"}</SubmitButton>
         <Link
           href="/dashboard/branches"

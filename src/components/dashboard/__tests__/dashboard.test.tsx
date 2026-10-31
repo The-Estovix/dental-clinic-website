@@ -84,3 +84,27 @@ describe("empty and placeholder states", () => {
     ).toBeInTheDocument();
   });
 });
+
+describe("ShellFrame", () => {
+  it("toggles the mobile menu and collapses the sidebar", async () => {
+    const { ShellFrame } = await import("../shell-frame");
+    const { default: userEvent } = await import("@testing-library/user-event");
+    render(
+      <ShellFrame email="owner@example.com" signOut={<button>Sign out</button>}>
+        <p>Body</p>
+      </ShellFrame>,
+    );
+    const user = userEvent.setup();
+    const menu = screen.getByRole("button", { name: "Open menu" });
+    expect(menu).toHaveAttribute("aria-expanded", "false");
+    await user.click(menu);
+    expect(screen.getByRole("button", { name: "Close menu" })).toHaveAttribute(
+      "aria-expanded",
+      "true",
+    );
+    const collapse = screen.getByRole("button", { name: "Collapse sidebar" });
+    await user.click(collapse);
+    expect(collapse).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByText("Body")).toBeInTheDocument();
+  });
+});
