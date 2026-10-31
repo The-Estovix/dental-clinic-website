@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
+import { ScrollHeader } from "./scroll-header";
 import { MobileMenu } from "./mobile-menu";
 import { bookingHref, navLinks } from "./nav-links";
 
 export function Navbar({ clinicName }: { clinicName: string }) {
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-cloud/95 backdrop-blur">
+    <ScrollHeader>
       <Container className="relative flex h-16 items-center justify-between gap-4">
         <Link href="/" className="font-serif text-xl sm:text-2xl">
           {clinicName}
@@ -27,6 +28,6 @@ export function Navbar({ clinicName }: { clinicName: string }) {
         </div>
         <MobileMenu />
       </Container>
-    </header>
+    </ScrollHeader>
   );
 }

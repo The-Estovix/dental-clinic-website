@@ -32,7 +32,7 @@ export function Stagger({ children, className }: Props) {
 
 export function StaggerItem({ children, className }: Props) {
   return (
-    <motion.li className={className} variants={item}>
+    <motion.li data-reveal className={className} variants={item}>
       {children}
     </motion.li>
   );

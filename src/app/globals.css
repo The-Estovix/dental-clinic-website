@@ -78,34 +78,14 @@ h3 {
   outline-offset: 3px;
 }
 
-/*
- * Sections slide up a little as they enter the viewport. Pure CSS and only where scroll-driven
- * animation is supported. It moves but never fades, so text keeps full contrast throughout.
- */
-@keyframes reveal-in {
-  from {
-    transform: translateY(1.5rem);
-  }
-  to {
-    transform: none;
-  }
-}
-
-@supports (animation-timeline: view()) {
-  .reveal {
-    animation: reveal-in linear both;
-    animation-timeline: view();
-    animation-range: entry 0% entry 35%;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
+  /* Reveal and Stagger start offset; reduced-motion visitors see everything in place. */
+  [data-reveal] {
+    transform: none !important;
+  }
+
   html {
     scroll-behavior: auto;
-  }
-
-  .reveal {
-    animation: none;
   }
 
   *,
