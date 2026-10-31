@@ -14,7 +14,7 @@ Status values: Not started, In progress, Done (gate passed and owner approved).
 | 2     | Database and storage                   | In progress |            |
 | 3     | Login and dashboard shell              | Done        | 2026-10-28 |
 | 4     | Content management                     | In progress |            |
-| 4R    | Design refresh and motion              | Not started |            |
+| 4R    | Design refresh and motion              | In progress |            |
 | 5     | Public site on live data               | Not started |            |
 | 6     | Appointments, enquiries, notifications | Not started |            |
 | 7     | Hardening and launch                   | Not started |            |
@@ -287,7 +287,7 @@ Ask the owner at the start: video hosting choice, based on real file sizes. Not 
 
 ## Phase 4R: Design refresh and motion
 
-Status: Not started
+Status: In progress (4R-A to 4R-D built on `feat/phase-4r-design-refresh`, one commit per sub-phase; waiting on Lighthouse, a browser run of the dashboard and owner approval)
 
 Runs after Phase 4 and before Phase 5, so the live-data work lands on the final look. Goal: the public site and the dashboard should feel modern and polished, not like a basic template. No content or database changes.
 
@@ -303,10 +303,19 @@ Ask the owner at the start: a reference site or two they like, and whether the b
 
 **Sub-phases** (one branch, one commit per sub-phase, as in Phases 3 and 4)
 
-- [ ] 4R-A Foundation: refined design tokens (type scale, shadows, gradients, radius, richer blue tones), motion primitives (`Reveal`, `Stagger`, page transition wrapper, count-up), icon set, reduced-motion handling, motion tests.
-- [ ] 4R-B Public site: hero with scroll-linked media and text reveal, navbar that changes on scroll, staggered section reveals, treatment cards with hover depth, animated highlight counters, doctors and branches layout polish, gallery lightbox with shared-element transition, better empty-image treatment while photos are placeholders.
-- [ ] 4R-C Dashboard: collapsible sidebar with icons and active indicator, animated page transitions, overview cards with count-up and shortcuts, animated list rows and smooth drag-reorder (Motion `Reorder`), toast messages, form sections with a sticky save bar, skeleton loading states, mobile navigation.
-- [ ] 4R-D Gate: reduced-motion check, keyboard and axe accessibility checks, Lighthouse mobile performance 90+ with animation on, bundle size check, tests for the motion primitives, owner review of the new look.
+- [x] 4R-A Foundation: refined design tokens (type scale, shadows, gradients, radius, richer blue tones), motion primitives (`Reveal`, `Stagger`, page transition wrapper, count-up), icon set, reduced-motion handling, motion tests.
+- [x] 4R-B Public site: hero with scroll-linked media and text reveal, navbar that changes on scroll, staggered section reveals, treatment cards with hover depth, animated highlight counters, doctors and branches layout polish, gallery lightbox with shared-element transition, better empty-image treatment while photos are placeholders.
+- [x] 4R-C Dashboard: collapsible sidebar with icons and active indicator, animated page transitions, overview cards with count-up and shortcuts, animated list rows and smooth drag-reorder (Motion `Reorder`), toast messages, form sections with a sticky save bar, skeleton loading states, mobile navigation.
+- [x] 4R-D Gate (partly): reduced-motion check, keyboard and axe accessibility checks, Lighthouse mobile performance 90+ with animation on, bundle size check, tests for the motion primitives, owner review of the new look.
+
+**Built, and what changed from the plan**
+
+- Added `motion` and `lucide-react`. Motion primitives live in `src/components/motion/` (`MotionProvider`, `Reveal`, `Stagger`, `CountUp`, `PageTransition`). Reveals slide but never fade, so text keeps full contrast.
+- Reduced motion: `MotionProvider` plus a CSS rule that removes the reveal offset. Checked by a browser test.
+- Public site: staggered treatment cards with hover lift, count-up highlights, hero text reveal, navbar that gains a shadow on scroll. The old CSS-only `.reveal` was replaced by `Reveal`.
+- Dashboard: icon sidebar with a sliding active indicator, collapse to icons, phone menu button, page transitions, count-up overview cards, toast for saves, sticky save bar, pulsing skeleton.
+- Not done, moved out of 4R: View Transitions page transitions, scroll-linked hero media, gallery shared-element lightbox, Motion `Reorder` for drag-reorder (the existing drag and Move buttons are unchanged), richer palette (two extra tones were added, `deep` and `sky`, pending the owner's view).
+- Gate evidence so far: lint, typecheck, format, build, 278 unit tests and 24 browser tests pass (axe clean at 375px and 1280px on the public page). Not yet run: Lighthouse, bundle size comparison, dashboard axe and browser tests (need the local database and admin account).
 
 **Features**
 
