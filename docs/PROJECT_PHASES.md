@@ -23,6 +23,37 @@ Design direction: C layout (arched video hero) with the client blue palette: ink
 
 ---
 
+## Completion check: Phases 0 to 3 (feature by feature, 2026-10-31)
+
+Checked against the code in the repo. Lint, typecheck and 109 unit tests pass. Browser tests and database tests were not re-run on this date (the database tests need Docker, which was off); their last recorded results are in each phase below.
+
+| Phase | Feature                                                                                         | Built | Note                                                                                              |
+| ----- | ----------------------------------------------------------------------------------------------- | ----- | ------------------------------------------------------------------------------------------------- |
+| 0     | Design tokens, DM Serif Display and DM Sans fonts                                               | Yes   |                                                                                                   |
+| 0     | Base components (button, link, card, input, textarea, select, section, container)               | Yes   | Link is `ButtonLink`; no separate text-link component                                             |
+| 0     | `(public)` and `dashboard` route groups, `/design-system` preview                               | Yes   | `/design-system` is temporary, remove in Phase 7A                                                 |
+| 1     | Navbar with mobile menu, footer, sticky call and WhatsApp bar                                   | Yes   |                                                                                                   |
+| 1     | Hero, highlights, about, treatments, branches, doctors with filter                              | Yes   | Running on placeholder data until Phase 5                                                         |
+| 1     | Gallery with lightbox, testimonials (hidden while empty)                                        | Yes   | Placeholder data until Phase 5                                                                    |
+| 1     | Appointment form                                                                                | UI    | Validation and success state only; saving to the database is Phase 6                              |
+| 1     | Loading, error and 404 pages, motion, accessibility and responsive tests                        | Yes   | 1F still open: approval evidence and Lighthouse on real hero media                                |
+| 2     | 11 tables, RLS policies, storage buckets, seed data                                             | Yes   | Local Supabase only; hosted project and migration push come at approval                           |
+| 2     | Security tests (RLS, storage, seed, schema)                                                     | Yes   | Last recorded result: 66 passing                                                                  |
+| 3     | Login, logout, password reset by email                                                          | Yes   | Pages, server actions and auth callback present                                                   |
+| 3     | Route protection and server-side admin check                                                    | Yes   | `requireAdmin`, `assertAdmin` and the session proxy                                               |
+| 3     | Sidebar, summary cards, empty and loading states                                                | Yes   |                                                                                                   |
+| 3     | Placeholder pages (appointments, enquiries, website content, doctors, staff, gallery, settings) | Yes   | Empty shells by design; real tables and forms arrive in Phases 4 and 6                            |
+| 3     | First owner account                                                                             | Tool  | `scripts/create-owner.mjs` exists; creating the real account on the hosted project is still to do |
+| 3     | Authorization tests                                                                             | Yes   | Cover every page, route handler and server action                                                 |
+
+**Open before Phases 0 to 3 are fully closed**
+
+- Phase 1F (approval evidence for Phase 1, Lighthouse on real hero media)
+- Phase 2 owner approval, then the hosted Supabase project and migration push
+- The real owner account on the hosted project
+
+---
+
 ## Phase 0: Foundation
 
 Status: Done (2026-10-26)
@@ -37,7 +68,7 @@ Status: Done (2026-10-26)
 
 - Design tokens (colors, type scale, spacing, radius, shadows)
 - Fonts loaded with `next/font`
-- Base components: button, link, card, input, textarea, select, section wrapper, container
+- Base components: button, link (`ButtonLink`), card, input, textarea, select, section wrapper, container
 - Project structure with `(public)` and `dashboard` route groups, `components/`, `lib/`
 
 **Actions**
