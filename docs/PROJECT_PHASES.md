@@ -14,6 +14,7 @@ Status values: Not started, In progress, Done (gate passed and owner approved).
 | 2     | Database and storage                   | In progress |            |
 | 3     | Login and dashboard shell              | Done        | 2026-10-28 |
 | 4     | Content management                     | In progress |            |
+| 4R    | Design refresh and motion              | Not started |            |
 | 5     | Public site on live data               | Not started |            |
 | 6     | Appointments, enquiries, notifications | Not started |            |
 | 7     | Hardening and launch                   | Not started |            |
@@ -281,6 +282,54 @@ Ask the owner at the start: video hosting choice, based on real file sizes. Not 
 - [ ] Every entity works end to end (unit tests with a faked database pass; the browser run against local Supabase is still to do)
 - [x] Invalid and oversize files are rejected on the server (tested: oversize, wrong type, disguised files, non-https links)
 - [ ] Owner approves
+
+---
+
+## Phase 4R: Design refresh and motion
+
+Status: Not started
+
+Runs after Phase 4 and before Phase 5, so the live-data work lands on the final look. Goal: the public site and the dashboard should feel modern and polished, not like a basic template. No content or database changes.
+
+Ask the owner at the start: a reference site or two they like, and whether the blue palette stays as it is or can get richer tones.
+
+**Tools (chosen to match what is already in the project)**
+
+- Motion for React (`motion`) for JavaScript-driven transitions: scroll-linked effects, staggered reveals, layout animation, drag-reorder.
+- The View Transitions API for page-to-page transitions (Next.js has a guide in `node_modules/next/dist/docs/01-app/02-guides/view-transitions.md`).
+- Tailwind CSS v4 features already in use: `@theme` tokens, container queries, `@starting-style`, modern colour functions.
+- `lucide-react` for icons.
+- Every animation switches off or simplifies under `prefers-reduced-motion`.
+
+**Sub-phases** (one branch, one commit per sub-phase, as in Phases 3 and 4)
+
+- [ ] 4R-A Foundation: refined design tokens (type scale, shadows, gradients, radius, richer blue tones), motion primitives (`Reveal`, `Stagger`, page transition wrapper, count-up), icon set, reduced-motion handling, motion tests.
+- [ ] 4R-B Public site: hero with scroll-linked media and text reveal, navbar that changes on scroll, staggered section reveals, treatment cards with hover depth, animated highlight counters, doctors and branches layout polish, gallery lightbox with shared-element transition, better empty-image treatment while photos are placeholders.
+- [ ] 4R-C Dashboard: collapsible sidebar with icons and active indicator, animated page transitions, overview cards with count-up and shortcuts, animated list rows and smooth drag-reorder (Motion `Reorder`), toast messages, form sections with a sticky save bar, skeleton loading states, mobile navigation.
+- [ ] 4R-D Gate: reduced-motion check, keyboard and axe accessibility checks, Lighthouse mobile performance 90+ with animation on, bundle size check, tests for the motion primitives, owner review of the new look.
+
+**Features**
+
+- Modern typography, spacing, depth and colour across the public site and dashboard
+- JavaScript transitions: scroll reveals, staggered lists, layout and shared-element animation, page transitions
+- Icons in the dashboard sidebar and on summary cards
+- Toasts, skeletons and sticky save bar in the dashboard
+- Everything respects reduced motion
+
+**Actions**
+
+- [ ] Agree the look with the owner (reference sites, palette)
+- [ ] Build tokens and motion primitives
+- [ ] Restyle the public sections
+- [ ] Restyle the dashboard
+- [ ] Re-run accessibility, performance and responsive checks
+
+**Gate**
+
+- [ ] No accessibility regressions (axe clean at 375px and 1280px, full keyboard use)
+- [ ] Lighthouse mobile performance 90+, accessibility 95+
+- [ ] Reduced-motion users get a calm, working site
+- [ ] Owner approves the new look
 
 ---
 
