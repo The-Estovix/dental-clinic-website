@@ -19,6 +19,8 @@ describe("Sidebar", () => {
       "Appointments",
       "Enquiries",
       "Website content",
+      "Branches",
+      "Treatments",
       "Doctors",
       "Staff",
       "Gallery",
