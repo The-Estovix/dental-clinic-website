@@ -25,6 +25,7 @@ describe("Sidebar", () => {
       "Staff",
       "Gallery",
       "Testimonials",
+      "Preview",
       "Settings",
     ]);
     expect(screen.getByRole("link", { name: "Doctors" })).toHaveAttribute(
