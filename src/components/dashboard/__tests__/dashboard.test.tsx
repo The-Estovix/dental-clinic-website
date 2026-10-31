@@ -3,6 +3,19 @@ import { describe, expect, it, vi } from "vitest";
 
 let pathname = "/dashboard";
 vi.mock("next/navigation", () => ({ usePathname: () => pathname }));
+vi.mock("@/lib/supabase/client", () => ({
+  createClient: () => {
+    const channel = {
+      on: () => channel,
+      subscribe: () => channel,
+    };
+    return {
+      channel: () => channel,
+      removeChannel: async () => "ok",
+      from: () => ({}),
+    };
+  },
+}));
 
 import { EmptyState } from "../empty-state";
 import { PlaceholderPage } from "../placeholder-page";
@@ -90,7 +103,11 @@ describe("ShellFrame", () => {
     const { ShellFrame } = await import("../shell-frame");
     const { default: userEvent } = await import("@testing-library/user-event");
     render(
-      <ShellFrame email="owner@example.com" signOut={<button>Sign out</button>}>
+      <ShellFrame
+        email="owner@example.com"
+        signOut={<button>Sign out</button>}
+        unread={{ appointments: 0, enquiries: 0 }}
+      >
         <p>Body</p>
       </ShellFrame>,
     );

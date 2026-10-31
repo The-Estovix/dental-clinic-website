@@ -103,7 +103,11 @@ describe("server actions", () => {
   );
 
   // Sign-in and password flows run before a session exists, so they cannot require admin.
-  const PUBLIC_ACTIONS = ["app/dashboard/login/actions.ts"];
+  // The booking and enquiry forms are for visitors; they only insert, within the RLS policies.
+  const PUBLIC_ACTIONS = [
+    "app/dashboard/login/actions.ts",
+    "app/(public)/actions.ts",
+  ];
 
   it("every action file asserts admin or is explicitly public", () => {
     for (const f of actionFiles) {

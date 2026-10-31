@@ -1,0 +1,67 @@
+"use client";
+
+import Link from "next/link";
+import { useActionState } from "react";
+import { updateAppointment } from "@/app/dashboard/(shell)/appointments/actions";
+import { FormMessages } from "@/components/dashboard/cms/form-messages";
+import { SubmitButton } from "@/components/dashboard/cms/submit-button";
+import { valueOf } from "@/components/dashboard/cms/values";
+import { buttonStyles } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Select, Textarea } from "@/components/ui/field";
+import type { CmsState } from "@/lib/cms/types";
+import { APPOINTMENT_STATUSES } from "@/lib/inbox/query";
+
+export function AppointmentForm({
+  id,
+  status,
+  internalNotes,
+}: {
+  id: string;
+  status: string;
+  internalNotes: string;
+}) {
+  const [state, action] = useActionState<CmsState, FormData>(
+    updateAppointment,
+    {},
+  );
+  const e = state.fieldErrors ?? {};
+
+  return (
+    <form action={action} className="flex flex-col gap-6" noValidate>
+      <input type="hidden" name="id" value={id} />
+      <Card className="flex flex-col gap-5">
+        <Select
+          label="Status"
+          name="status"
+          defaultValue={valueOf(state, "status", status)}
+          error={e.status}
+        >
+          {APPOINTMENT_STATUSES.map((s) => (
+            <option key={s.value} value={s.value}>
+              {s.label}
+            </option>
+          ))}
+        </Select>
+        <Textarea
+          label="Internal notes"
+          name="internalNotes"
+          rows={5}
+          defaultValue={valueOf(state, "internalNotes", internalNotes)}
+          error={e.internalNotes}
+          hint="Only the clinic team sees these."
+        />
+      </Card>
+      <div className="sticky bottom-0 z-10 -mx-4 flex flex-wrap items-center gap-4 border-t border-line bg-cloud/90 px-4 py-3 backdrop-blur sm:-mx-8 sm:px-8">
+        <SubmitButton>Save changes</SubmitButton>
+        <Link
+          href="/dashboard/appointments"
+          className={buttonStyles({ variant: "outline" })}
+        >
+          Back to appointments
+        </Link>
+        <FormMessages state={state} />
+      </div>
+    </form>
+  );
+}

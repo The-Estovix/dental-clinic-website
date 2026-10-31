@@ -53,6 +53,7 @@ export type Database = {
       appointments: {
         Row: {
           branch_id: string;
+          consented_at: string | null;
           created_at: string;
           email: string;
           id: string;
@@ -69,6 +70,7 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           branch_id: string;
+          consented_at?: string | null;
           created_at?: string;
           email?: string;
           id?: string;
@@ -84,6 +86,7 @@ export type Database = {
         };
         Update: {
           branch_id?: string;
+          consented_at?: string | null;
           created_at?: string;
           email?: string;
           id?: string;
@@ -277,6 +280,7 @@ export type Database = {
       enquiries: {
         Row: {
           branch_id: string | null;
+          consented_at: string | null;
           created_at: string;
           email: string;
           id: string;
@@ -289,6 +293,7 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           branch_id?: string | null;
+          consented_at?: string | null;
           created_at?: string;
           email?: string;
           id?: string;
@@ -300,6 +305,7 @@ export type Database = {
         };
         Update: {
           branch_id?: string | null;
+          consented_at?: string | null;
           created_at?: string;
           email?: string;
           id?: string;
@@ -318,6 +324,25 @@ export type Database = {
             referencedColumns: ["id"];
           },
         ];
+      };
+      form_rate_limits: {
+        Row: {
+          created_at: string;
+          id: number;
+          key: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: never;
+          key: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: never;
+          key?: string;
+        };
+        Relationships: [];
       };
       services: {
         Row: {
@@ -553,6 +578,10 @@ export type Database = {
     };
     Functions: {
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
+      take_form_slot: {
+        Args: { p_key: string; p_limit: number; p_window: string };
+        Returns: boolean;
+      };
     };
     Enums: {
       [_ in never]: never;

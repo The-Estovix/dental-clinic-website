@@ -16,7 +16,7 @@ Status values: Not started, In progress, Done (gate passed and owner approved).
 | 4     | Content management                     | In progress |            |
 | 4R    | Design refresh and motion              | In progress |            |
 | 5     | Public site on live data               | In progress |            |
-| 6     | Appointments, enquiries, notifications | Not started |            |
+| 6     | Appointments, enquiries, notifications | In progress |            |
 | 7     | Hardening and launch                   | Not started |            |
 | 8     | SEO                                    | Not started |            |
 
@@ -387,41 +387,49 @@ Decisions
 
 ## Phase 6: Appointments, enquiries, notifications
 
-Status: Not started
+Status: In progress (6A to 6E built on `feat/phase-6-appointments-and-enquiries`, one commit per sub-phase; waiting on the browser run with an admin account and owner approval)
 
-Ask the owner again: privacy and consent handling for these forms.
+The owner was asked about privacy and consent at the start and did not choose an option, so the default was built: a required consent tick with placeholder wording (`CONSENT_TEXT` in `src/lib/appointment-schema.ts`) and the time it was given stored on each request. The owner still needs to supply the real wording and a privacy page.
 
-**Sub-phases** (one branch each, reviewed before the next starts)
+**Changes from the plan**
 
-- [ ] 6A Form submissions and spam protection (`feat/phase-6a-forms-and-spam`): booking and contact enquiry saved through server actions, honeypot, per-IP rate limit, consent text once the owner has answered.
-- [ ] 6B Appointments in the dashboard (`feat/phase-6b-appointments`): table with search, filter by branch and status, detail view, status changes (new, confirmed, completed, cancelled), internal notes.
-- [ ] 6C Enquiries in the dashboard (`feat/phase-6c-enquiries`): table with search, filter and status.
-- [ ] 6D Realtime notifications (`feat/phase-6d-notifications`): realtime alert in the dashboard, unread badge and count, nothing lost if the dashboard was closed.
-- [ ] 6E Tests and gate (`feat/phase-6e-tests-and-gate`): validation, rate limit and RLS tests, submit a booking and see it in the dashboard immediately, owner review.
+- One branch for the whole phase, branched from `main`, one commit per sub-phase and one PR, instead of one branch per sub-phase (the owner's rule for every phase from here on).
+- Added a contact enquiry form on the homepage (`#enquiry`), since the page only had contact details.
+- The per-visitor rate limit lives in the database (`form_rate_limits` and `take_form_slot`), because the project has no Redis or service key. Keys are hashed addresses. It limits the website's forms (5 an hour per visitor per form); the insert-only RLS policies still allow a direct API insert with the public key, which is spam-limited only by the honeypot and the field length checks. A stronger fix needs a server-only key and belongs in Phase 7A.
+- A filled honeypot fails validation, so bots get no success message and nothing is stored.
+- "Nothing lost if the dashboard was closed": the unread count is the number of rows with status `new`, so it is read from the database on every page load, on reconnect and when the tab becomes visible again. Realtime only makes it instant.
+
+**Sub-phases** (one branch, one commit per sub-phase, as in Phases 3 to 5)
+
+- [x] 6A Form submissions and spam protection: booking and enquiry saved through server actions (`src/app/(public)/actions.ts`), honeypot, per-visitor rate limit, consent tick and consent time. Migration `20261101000000_form_protection.sql`, tests in `supabase/tests/forms.test.sql`.
+- [x] 6B Appointments in the dashboard: table with search, filter by branch and status, detail view, status changes (new, confirmed, completed, cancelled) and internal notes.
+- [x] 6C Enquiries in the dashboard: table with search, filter by branch and status, detail view, status changes (new, replied, closed).
+- [x] 6D Realtime notifications: toast for each new request, unread badge in the sidebar. Migration `20261101000100_realtime.sql` adds the two tables to the realtime publication (admins only receive events, through RLS).
+- [x] 6E Tests and gate (partly): `e2e/requests.spec.ts` (booking appears and its status changes, an open dashboard is told at once, enquiry flow, signed-out redirect). Written, not yet run: the server on port 3000 was a stale build and could not be restarted from this session.
 
 **Features**
 
-- Booking form: name, phone, email, branch, service, preferred date and time, message
+- Booking form: name, phone, email, branch, service, preferred date and time, message, consent
 - Contact enquiry form
-- Dashboard appointments table: search, filter by branch and status, view details, change status (new, confirmed, completed, cancelled), internal notes
+- Dashboard appointments table: search, filter by branch and status, view details, change status, internal notes
 - Dashboard enquiries table: search, filter, status
 - Realtime notification in the dashboard, unread badge, nothing lost if the dashboard was closed
-- Spam protection: honeypot and per-IP rate limit
+- Spam protection: honeypot and per-visitor rate limit
 
 **Actions**
 
-- [ ] Save form submissions to the database through server actions
-- [ ] Build the dashboard tables and detail views
-- [ ] Add realtime notifications and unread count
-- [ ] Add spam protection
-- [ ] Write tests for validation, rate limit and RLS
+- [x] Save form submissions to the database through server actions
+- [x] Build the dashboard tables and detail views
+- [x] Add realtime notifications and unread count
+- [x] Add spam protection
+- [x] Write tests for validation, rate limit and RLS (unit tests with a faked database, 76 database tests including the rate limit and the realtime publication)
 
 **Gate**
 
-- [ ] Submit a booking and see it in the dashboard immediately
-- [ ] Status changes work
-- [ ] Validation, spam and security tests pass
-- [ ] Owner approves
+- [ ] Submit a booking and see it in the dashboard immediately (built, tested with fakes; the browser run is still to do)
+- [ ] Status changes work (same)
+- [x] Validation, spam and security tests pass (333 unit tests, 76 database tests, lint, typecheck)
+- [ ] Owner approves, and gives the real consent wording
 
 ---
 
