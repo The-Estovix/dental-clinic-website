@@ -12,7 +12,16 @@ export function todayISO(now = new Date()) {
   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 }
 
-// Shared by the Phase 1 form and, later, the server-side booking handler (Phase 6).
+export const CONSENT_TEXT =
+  "I agree that Diligent Dental Studio may contact me about this request using the details I have given.";
+
+// An unticked checkbox is missing from the submission, so the field is optional here.
+export const consentField = z
+  .string()
+  .default("")
+  .refine((value) => value === "on", "Please tick the box to continue");
+
+// Shared by the booking form and the server-side booking handler.
 export const appointmentSchema = z.object({
   name: z
     .string()
@@ -41,19 +50,31 @@ export const appointmentSchema = z.object({
     ),
   preferredTime: z.enum(["", ...timeSlots.map((slot) => slot.value)]),
   message: z.string().trim().max(500, "Keep the message under 500 characters"),
+  consent: consentField,
   // Honeypot: real visitors never see or fill this.
   website: z.string().max(0),
 });
 
 export type AppointmentInput = z.infer<typeof appointmentSchema>;
 
-export function validateAppointment(values: Record<string, string>) {
-  const result = appointmentSchema.safeParse(values);
+/** First message per field, or the parsed data. Shared by the booking and enquiry forms. */
+export function validateWith<T extends z.ZodType>(
+  schema: T,
+  values: Record<string, string>,
+) {
+  const result = schema.safeParse(values);
   if (result.success) return { ok: true as const, data: result.data };
-  const fieldErrors = z.flattenError(result.error).fieldErrors;
+  const fieldErrors = z.flattenError(result.error).fieldErrors as Record<
+    string,
+    string[] | undefined
+  >;
   const errors: Record<string, string> = {};
   for (const [field, messages] of Object.entries(fieldErrors)) {
     if (messages?.[0]) errors[field] = messages[0];
   }
   return { ok: false as const, errors };
+}
+
+export function validateAppointment(values: Record<string, string>) {
+  return validateWith(appointmentSchema, values);
 }

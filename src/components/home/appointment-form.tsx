@@ -1,12 +1,21 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  useTransition,
+  type FormEvent,
+} from "react";
+import { submitAppointment } from "@/app/(public)/actions";
 import { Button } from "@/components/ui/button";
 import { Input, Select, Textarea } from "@/components/ui/field";
+import { ConsentCheckbox } from "@/components/home/consent-checkbox";
 import { Section } from "@/components/ui/section";
 import { telHref } from "@/data";
 import type { Branch } from "@/data/types";
 import {
+  CONSENT_TEXT,
   timeSlots,
   todayISO,
   validateAppointment,
@@ -31,7 +40,9 @@ export function AppointmentForm({
   const successRef = useRef<HTMLDivElement>(null);
   const [errors, setErrors] = useState<Errors>({});
   const [submittedName, setSubmittedName] = useState<string | null>(null);
+  const [serverError, setServerError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
+  const [pending, startTransition] = useTransition();
 
   // Move focus to the first invalid field, or to the success message.
   useEffect(() => {
@@ -58,7 +69,19 @@ export function AppointmentForm({
       return;
     }
     setErrors({});
-    setSubmittedName(result.data.name);
+    setServerError(null);
+    const formData = new FormData(event.currentTarget);
+    startTransition(async () => {
+      const response = await submitAppointment({}, formData);
+      setAttempt((count) => count + 1);
+      if (response.ok) {
+        setSubmittedName(response.name ?? result.data.name);
+        return;
+      }
+      setErrors(response.fieldErrors ?? {});
+      setServerError(response.error ?? null);
+      setSubmittedName(null);
+    });
   }
 
   const fallbackPhone = branches[0]?.phones[0];
@@ -82,8 +105,8 @@ export function AppointmentForm({
           >
             <h3 className="text-3xl">Thank you, {submittedName}</h3>
             <p className="mt-3 text-navy/80">
-              Your details look good. Online booking is not switched on yet, so
-              nothing has been sent. Please call us to confirm your visit.
+              We have received your request and will call you to confirm your
+              visit.
             </p>
             {fallbackPhone && (
               <p className="mt-3">
@@ -100,6 +123,7 @@ export function AppointmentForm({
               className="mt-6"
               onClick={() => {
                 setSubmittedName(null);
+                setServerError(null);
                 setAttempt(0);
               }}
             >
@@ -205,9 +229,30 @@ export function AppointmentForm({
                 />
               </label>
             </div>
+            <ConsentCheckbox
+              text={CONSENT_TEXT}
+              error={errors.consent}
+              className="sm:col-span-2"
+            />
+            {serverError && (
+              <p role="alert" className="text-danger sm:col-span-2">
+                {serverError}
+                {fallbackPhone && (
+                  <>
+                    {" "}
+                    <a
+                      href={telHref(fallbackPhone)}
+                      className="underline underline-offset-4"
+                    >
+                      {fallbackPhone}
+                    </a>
+                  </>
+                )}
+              </p>
+            )}
             <div className="sm:col-span-2">
-              <Button type="submit" size="lg">
-                Request appointment
+              <Button type="submit" size="lg" disabled={pending}>
+                {pending ? "Sending�" : "Request appointment"}
               </Button>
             </div>
           </form>

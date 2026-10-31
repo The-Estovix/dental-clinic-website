@@ -141,7 +141,7 @@ test("testimonials section is hidden while there are none", async ({
   await expect(page.locator("#testimonials")).toHaveCount(0);
 });
 
-test("appointment form shows errors, then a success state", async ({
+test("appointment form shows errors, including the consent tick", async ({
   page,
 }) => {
   await page.goto("/");
@@ -155,6 +155,16 @@ test("appointment form shows errors, then a success state", async ({
   await expect(form.getByLabel("Treatment (optional)")).toBeVisible();
   await form.getByLabel("Branch").selectOption({ label: "Kochi" });
   await form.getByRole("button", { name: "Request appointment" }).click();
-  await expect(form.getByRole("status")).toContainText("Thank you, Asha Nair");
-  await expect(form.getByRole("status")).toContainText("nothing has been sent");
+  await expect(form.getByText("Please tick the box to continue")).toBeVisible();
+});
+
+test("enquiry form needs a phone or email and a message", async ({ page }) => {
+  await page.goto("/");
+  const form = page.locator("#enquiry");
+  await form.getByLabel("Your name").fill("Asha Nair");
+  await form.getByRole("button", { name: "Send message" }).click();
+  await expect(
+    form.getByText("Give a phone number or an email so we can reply"),
+  ).toBeVisible();
+  await expect(form.getByText("Write a message")).toBeVisible();
 });

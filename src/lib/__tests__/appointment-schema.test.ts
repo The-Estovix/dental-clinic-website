@@ -10,6 +10,7 @@ const valid = {
   preferredDate: "",
   preferredTime: "",
   message: "",
+  consent: "on",
   website: "",
 };
 

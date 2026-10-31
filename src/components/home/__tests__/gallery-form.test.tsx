@@ -1,11 +1,17 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import { getBranches, getMedia, getTestimonials } from "@/data";
 import type { Testimonial } from "@/data/types";
 import { AppointmentForm } from "../appointment-form";
 import { Gallery } from "../gallery";
 import { Testimonials } from "../testimonials";
+
+const submitAppointment = vi.fn();
+vi.mock("@/app/(public)/actions", () => ({
+  submitAppointment: (...args: unknown[]) => submitAppointment(...args),
+  submitEnquiry: vi.fn(),
+}));
 
 // jsdom does not implement the dialog methods.
 beforeAll(() => {
@@ -124,25 +130,61 @@ describe("AppointmentForm", () => {
     expect(screen.getByLabelText("Full name")).toHaveFocus();
   });
 
-  it("shows a success state without claiming the request was sent", async () => {
-    const user = userEvent.setup();
-    render(<AppointmentForm branches={branches} />);
+  const fillValid = async (user: ReturnType<typeof userEvent.setup>) => {
     await user.type(screen.getByLabelText("Full name"), "Asha Nair");
     await user.type(screen.getByLabelText("Phone"), "9876543210");
     await user.selectOptions(screen.getByLabelText("Branch"), branches[0].id);
-    await user.click(
-      screen.getByRole("button", { name: "Request appointment" }),
-    );
+  };
+  const submit = (user: ReturnType<typeof userEvent.setup>) =>
+    user.click(screen.getByRole("button", { name: "Request appointment" }));
 
-    const status = screen.getByRole("status");
+  it("shows a success state once the request is saved", async () => {
+    submitAppointment.mockResolvedValue({ ok: true, name: "Asha Nair" });
+    const user = userEvent.setup();
+    render(<AppointmentForm branches={branches} />);
+    await fillValid(user);
+    await user.click(screen.getByRole("checkbox"));
+    await submit(user);
+
+    const status = await screen.findByRole("status");
+    expect(submitAppointment).toHaveBeenCalledTimes(1);
     expect(status).toHaveTextContent("Thank you, Asha Nair");
-    expect(status).toHaveTextContent("nothing has been sent");
+    expect(status).toHaveTextContent("received your request");
     expect(status).toHaveFocus();
 
     await user.click(
       screen.getByRole("button", { name: "Fill in another request" }),
     );
     expect(screen.getByLabelText("Full name")).toHaveValue("");
+  });
+
+  it("asks for consent before sending anything", async () => {
+    submitAppointment.mockClear();
+    const user = userEvent.setup();
+    render(<AppointmentForm branches={branches} />);
+    await fillValid(user);
+    await submit(user);
+    expect(
+      screen.getByText("Please tick the box to continue"),
+    ).toBeInTheDocument();
+    expect(submitAppointment).not.toHaveBeenCalled();
+  });
+
+  it("shows the server's error when saving fails", async () => {
+    submitAppointment.mockResolvedValue({
+      ok: false,
+      error:
+        "We could not send your request right now. Please call us instead.",
+    });
+    const user = userEvent.setup();
+    render(<AppointmentForm branches={branches} />);
+    await fillValid(user);
+    await user.click(screen.getByRole("checkbox"));
+    await submit(user);
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Please call us instead.",
+    );
+    expect(screen.queryByRole("status")).toBeNull();
   });
 
   it("shows the treatment field only when services are supplied", () => {

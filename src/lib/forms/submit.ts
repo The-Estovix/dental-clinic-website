@@ -1,0 +1,41 @@
+import { createHash } from "node:crypto";
+import { headers } from "next/headers";
+import { createPublicClient, hasSupabaseEnv } from "@/lib/supabase/public";
+
+/** What a public form action hands back to the form. */
+export type SubmitState = {
+  ok?: boolean;
+  name?: string;
+  error?: string;
+  fieldErrors?: Record<string, string>;
+};
+
+export const RATE_LIMIT = { max: 5, window: "1 hour" } as const;
+
+export const UNAVAILABLE =
+  "We could not send your request right now. Please call us instead.";
+
+export const text = (formData: FormData, name: string) => {
+  const value = formData.get(name);
+  return typeof value === "string" ? value.trim() : "";
+};
+
+export function formValues(formData: FormData) {
+  const values: Record<string, string> = {};
+  for (const [key, value] of formData.entries()) {
+    if (typeof value === "string") values[key] = value;
+  }
+  return values;
+}
+
+/** A hash of the caller's address, so the rate limit table never holds a raw IP. */
+export async function visitorKey(form: string) {
+  const h = await headers();
+  const ip =
+    h.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+    h.get("x-real-ip") ||
+    "unknown";
+  return `${form}:${createHash("sha256").update(ip).digest("hex").slice(0, 40)}`;
+}
+
+export { createPublicClient, hasSupabaseEnv };

@@ -1,0 +1,167 @@
+// @vitest-environment node
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+let hasEnv = true;
+const rpc = vi.fn();
+const insert = vi.fn();
+const from = vi.fn(() => ({ insert }));
+vi.mock("@/lib/supabase/public", () => ({
+  createPublicClient: () => ({ rpc, from }),
+  hasSupabaseEnv: () => hasEnv,
+}));
+vi.mock("next/headers", () => ({
+  headers: async () =>
+    new Headers({ "x-forwarded-for": "203.0.113.9, 10.0.0.1" }),
+}));
+
+import { submitAppointment, submitEnquiry } from "../actions";
+
+const BRANCH = "11111111-1111-4111-8111-111111111111";
+
+const form = (fields: Record<string, string>) => {
+  const fd = new FormData();
+  for (const [k, v] of Object.entries(fields)) fd.append(k, v);
+  return fd;
+};
+
+const booking = {
+  name: "Asha Nair",
+  phone: "+91 98765 43210",
+  email: "",
+  branchId: BRANCH,
+  serviceId: "",
+  preferredDate: "",
+  preferredTime: "",
+  message: "",
+  consent: "on",
+  website: "",
+};
+
+const enquiry = {
+  name: "Asha Nair",
+  phone: "",
+  email: "asha@example.com",
+  branchId: "",
+  message: "Do you do braces?",
+  consent: "on",
+  website: "",
+};
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  hasEnv = true;
+  rpc.mockResolvedValue({ data: true, error: null });
+  insert.mockResolvedValue({ error: null });
+});
+
+describe("submitAppointment", () => {
+  it("saves a valid booking with the consent time", async () => {
+    const result = await submitAppointment({}, form(booking));
+    expect(result).toEqual({ ok: true, name: "Asha Nair" });
+    expect(from).toHaveBeenCalledWith("appointments");
+    const row = insert.mock.calls[0][0];
+    expect(row).toMatchObject({
+      branch_id: BRANCH,
+      service_id: null,
+      preferred_date: null,
+      preferred_time: null,
+    });
+    expect(Date.parse(row.consented_at)).not.toBeNaN();
+  });
+
+  it("rejects invalid input without touching the database", async () => {
+    const result = await submitAppointment(
+      {},
+      form({ ...booking, name: "", consent: "" }),
+    );
+    expect(result.ok).toBe(false);
+    expect(result.fieldErrors).toHaveProperty("name");
+    expect(result.fieldErrors).toHaveProperty("consent");
+    expect(rpc).not.toHaveBeenCalled();
+    expect(insert).not.toHaveBeenCalled();
+  });
+
+  it("says thanks but stores nothing when the honeypot is filled", async () => {
+    const result = await submitAppointment(
+      {},
+      form({ ...booking, website: "http://spam.example" }),
+    );
+    // The honeypot field fails validation, so the bot gets field errors and nothing is stored.
+    expect(result.ok).toBe(false);
+    expect(insert).not.toHaveBeenCalled();
+    expect(rpc).not.toHaveBeenCalled();
+  });
+
+  it("refuses when the visitor is over the rate limit", async () => {
+    rpc.mockResolvedValue({ data: false, error: null });
+    const result = await submitAppointment({}, form(booking));
+    expect(result.ok).toBe(false);
+    expect(result.error).toMatch(/too many/i);
+    expect(insert).not.toHaveBeenCalled();
+  });
+
+  it("limits by a hashed address, never the raw one", async () => {
+    await submitAppointment({}, form(booking));
+    const args = rpc.mock.calls[0];
+    expect(args[0]).toBe("take_form_slot");
+    expect(args[1].p_key).toMatch(/^appointment:[0-9a-f]{40}$/);
+    expect(args[1].p_key).not.toContain("203.0.113.9");
+  });
+
+  it("refuses when the rate limit check itself fails", async () => {
+    rpc.mockResolvedValue({ data: null, error: { message: "down" } });
+    const result = await submitAppointment({}, form(booking));
+    expect(result.ok).toBe(false);
+    expect(insert).not.toHaveBeenCalled();
+  });
+
+  it("falls back to a phone message for placeholder branch ids or no database", async () => {
+    const placeholder = await submitAppointment(
+      {},
+      form({ ...booking, branchId: "placeholder-kochi" }),
+    );
+    expect(placeholder.error).toMatch(/call us/i);
+    hasEnv = false;
+    const noEnv = await submitAppointment({}, form(booking));
+    expect(noEnv.error).toMatch(/call us/i);
+    expect(insert).not.toHaveBeenCalled();
+  });
+
+  it("reports a database failure without leaking details", async () => {
+    insert.mockResolvedValue({ error: { message: "secret detail" } });
+    const result = await submitAppointment({}, form(booking));
+    expect(result.ok).toBe(false);
+    expect(result.error).not.toContain("secret");
+  });
+});
+
+describe("submitEnquiry", () => {
+  it("saves a valid enquiry", async () => {
+    const result = await submitEnquiry({}, form(enquiry));
+    expect(result).toEqual({ ok: true, name: "Asha Nair" });
+    expect(from).toHaveBeenCalledWith("enquiries");
+    expect(insert.mock.calls[0][0]).toMatchObject({
+      branch_id: null,
+      email: "asha@example.com",
+    });
+  });
+
+  it("needs a way to reach the sender and a message", async () => {
+    const result = await submitEnquiry(
+      {},
+      form({ ...enquiry, email: "", message: "" }),
+    );
+    expect(result.ok).toBe(false);
+    expect(result.fieldErrors).toHaveProperty("phone");
+    expect(result.fieldErrors).toHaveProperty("message");
+  });
+
+  it("stores nothing for a filled honeypot and applies the rate limit", async () => {
+    expect(
+      (await submitEnquiry({}, form({ ...enquiry, website: "x" }))).ok,
+    ).toBe(false);
+    expect(insert).not.toHaveBeenCalled();
+    rpc.mockResolvedValue({ data: false, error: null });
+    expect((await submitEnquiry({}, form(enquiry))).error).toMatch(/too many/i);
+  });
+});
