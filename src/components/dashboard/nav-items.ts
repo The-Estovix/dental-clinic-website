@@ -18,14 +18,22 @@ export const DASHBOARD_NAV: readonly {
   href: string;
   label: string;
   icon: LucideIcon;
+  /** Which unread count to show next to the label. */
+  badge?: "appointments" | "enquiries";
 }[] = [
   { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
   {
     href: "/dashboard/appointments",
     label: "Appointments",
     icon: CalendarCheck,
+    badge: "appointments",
   },
-  { href: "/dashboard/enquiries", label: "Enquiries", icon: MessageSquare },
+  {
+    href: "/dashboard/enquiries",
+    label: "Enquiries",
+    icon: MessageSquare,
+    badge: "enquiries",
+  },
   {
     href: "/dashboard/website-content",
     label: "Website content",

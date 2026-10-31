@@ -1,6 +1,6 @@
 -- Form protection checks (Phase 6). Run with `npm run db:test`.
 begin;
-select plan(8);
+select plan(10);
 
 set local role anon;
 
@@ -15,6 +15,20 @@ select is((select count(*) from public.form_rate_limits), 0::bigint, 'anon canno
 select throws_ok(
   $$insert into public.form_rate_limits (key) values ('x')$$,
   '42501', null, 'anon cannot write the rate limit table directly'
+);
+
+reset role;
+select is(
+  (select count(*) from pg_publication_tables
+   where pubname = 'supabase_realtime' and schemaname = 'public' and tablename in ('appointments', 'enquiries')),
+  2::bigint,
+  'new appointments and enquiries are published to realtime'
+);
+select is(
+  (select count(*) from pg_publication_tables
+   where pubname = 'supabase_realtime' and schemaname = 'public' and tablename in ('admins', 'form_rate_limits')),
+  0::bigint,
+  'nothing else sensitive is published to realtime'
 );
 
 select * from finish();
