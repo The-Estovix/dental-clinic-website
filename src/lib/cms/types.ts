@@ -9,6 +9,8 @@ export type CmsState = {
   message?: string;
   error?: string;
   fieldErrors?: Record<string, string>;
+  /** Text the admin submitted, so a failed save does not wipe the form (React resets forms after an action). */
+  values?: Record<string, string>;
 };
 
 /** Tables the shared show/hide, delete and reorder actions may touch. */

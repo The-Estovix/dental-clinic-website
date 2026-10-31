@@ -10,11 +10,35 @@ export function fieldErrorsFrom(error: z.ZodError): Record<string, string> {
   return errors;
 }
 
-export function invalid(error: z.ZodError): CmsState {
+/** Text fields of a submission, to hand back so the form keeps what was typed. */
+export function submitted(formData: FormData) {
+  const values: Record<string, string> = {};
+  for (const [key, value] of formData.entries()) {
+    if (typeof value === "string") values[key] = value;
+  }
+  return values;
+}
+
+export function invalid(error: z.ZodError, formData: FormData): CmsState {
   return {
     ok: false,
     error: "Fix the highlighted fields and try again.",
     fieldErrors: fieldErrorsFrom(error),
+    values: submitted(formData),
+  };
+}
+
+/** A failed save that is not a field problem (upload rejected, database error). */
+export function failure(
+  formData: FormData,
+  error: string,
+  fieldErrors?: Record<string, string>,
+): CmsState {
+  return {
+    ok: false,
+    error: error || "Fix the highlighted fields and try again.",
+    fieldErrors,
+    values: submitted(formData),
   };
 }
 
