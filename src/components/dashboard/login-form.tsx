@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/field";
+import { PasswordInput } from "@/components/ui/password-input";
 import { login, type FormState } from "@/app/dashboard/login/actions";
 
 const initial: FormState = {};
@@ -19,10 +20,9 @@ export function LoginForm() {
         autoComplete="username"
         required
       />
-      <Input
+      <PasswordInput
         label="Password"
         name="password"
-        type="password"
         autoComplete="current-password"
         required
       />

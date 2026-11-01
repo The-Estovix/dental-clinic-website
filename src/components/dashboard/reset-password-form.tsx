@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/field";
+import { PasswordInput } from "@/components/ui/password-input";
 import { updatePassword, type FormState } from "@/app/dashboard/login/actions";
 
 const initial: FormState = {};
@@ -11,19 +11,17 @@ export function ResetPasswordForm() {
   const [state, action, pending] = useActionState(updatePassword, initial);
   return (
     <form action={action} className="flex flex-col gap-4" noValidate>
-      <Input
+      <PasswordInput
         label="New password"
         name="password"
-        type="password"
         autoComplete="new-password"
         required
         hint="At least 10 characters."
         error={state.fieldErrors?.password}
       />
-      <Input
+      <PasswordInput
         label="Confirm new password"
         name="confirm"
-        type="password"
         autoComplete="new-password"
         required
         error={state.fieldErrors?.confirm}
