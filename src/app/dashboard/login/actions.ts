@@ -42,8 +42,13 @@ export async function logout() {
   redirect("/dashboard/login");
 }
 
+/**
+ * Where the reset link points. In production only the configured site URL is trusted,
+ * because the Host header can be set by the caller. Without it we return null and send nothing.
+ */
 async function siteOrigin() {
   if (process.env.NEXT_PUBLIC_SITE_URL) return process.env.NEXT_PUBLIC_SITE_URL;
+  if (process.env.NODE_ENV === "production") return null;
   const h = await headers();
   const host = h.get("x-forwarded-host") ?? h.get("host");
   const proto = h.get("x-forwarded-proto") ?? "http";
@@ -59,9 +64,14 @@ export async function requestPasswordReset(
     return { fieldErrors: { email: "Enter a valid email address." } };
   }
 
-  const supabase = await createClient();
-  const redirectTo = `${await siteOrigin()}/auth/callback?next=/dashboard/reset-password`;
-  await supabase.auth.resetPasswordForEmail(parsed.data, { redirectTo });
+  const origin = await siteOrigin();
+  if (origin) {
+    const supabase = await createClient();
+    const redirectTo = `${origin}/auth/callback?next=/dashboard/reset-password`;
+    await supabase.auth.resetPasswordForEmail(parsed.data, { redirectTo });
+  } else {
+    console.error("Password reset not sent: NEXT_PUBLIC_SITE_URL is not set.");
+  }
 
   // Same answer whether or not the account exists.
   return {

@@ -17,7 +17,7 @@ Status values: Not started, In progress, Done (gate passed and owner approved).
 | 4R    | Design refresh and motion              | In progress |            |
 | 5     | Public site on live data               | In progress |            |
 | 6     | Appointments, enquiries, notifications | In progress |            |
-| 7     | Hardening and launch                   | Not started |            |
+| 7     | Hardening and launch                   | In progress |            |
 | 8     | SEO                                    | Not started |            |
 
 Design direction: C layout (arched video hero) with the client blue palette: ink `#021024`, navy `#052659`, steel `#5483B3`, mist `#7DA0CA`, ice `#C1E8FF`, plus derived cloud `#F4FAFF` for page backgrounds. Fonts: DM Serif Display and DM Sans.
@@ -32,7 +32,7 @@ Checked against the code in the repo. Lint, typecheck and 109 unit tests pass. B
 | ----- | ----------------------------------------------------------------------------------------------- | ----- | ------------------------------------------------------------------------------------------------- |
 | 0     | Design tokens, DM Serif Display and DM Sans fonts                                               | Yes   |                                                                                                   |
 | 0     | Base components (button, link, card, input, textarea, select, section, container)               | Yes   | Link is `ButtonLink`; no separate text-link component                                             |
-| 0     | `(public)` and `dashboard` route groups, `/design-system` preview                               | Yes   | `/design-system` is temporary, remove in Phase 7A                                                 |
+| 0     | `(public)` and `dashboard` route groups, `/design-system` preview                               | Yes   | `/design-system` was removed in Phase 7A                                                          |
 | 1     | Navbar with mobile menu, footer, sticky call and WhatsApp bar                                   | Yes   |                                                                                                   |
 | 1     | Hero, highlights, about, treatments, branches, doctors with filter                              | Yes   | Running on placeholder data until Phase 5                                                         |
 | 1     | Gallery with lightbox, testimonials (hidden while empty)                                        | Yes   | Placeholder data until Phase 5                                                                    |
@@ -387,7 +387,7 @@ Decisions
 
 ## Phase 6: Appointments, enquiries, notifications
 
-Status: In progress (6A to 6E built on `feat/phase-6-appointments-and-enquiries`, one commit per sub-phase; waiting on the browser run with an admin account and owner approval)
+Status: In progress (6A to 6E built and merged to `main` in PR #29 on 2026-11-01; still waiting on the browser run with an admin account and owner approval)
 
 The owner was asked about privacy and consent at the start and did not choose an option, so the default was built: a required consent tick with placeholder wording (`CONSENT_TEXT` in `src/lib/appointment-schema.ts`) and the time it was given stored on each request. The owner still needs to supply the real wording and a privacy page.
 
@@ -435,16 +435,23 @@ The owner was asked about privacy and consent at the start and did not choose an
 
 ## Phase 7: Hardening and launch
 
-Status: Not started
+Status: In progress (7A done and committed on `feat/phase-7-hardening-and-launch`, 7B started; 7C and 7D are blocked on the owner's domain and accounts). Status checked 2026-11-08: PR #30 is open with 7A, 7B and a show/hide toggle on the dashboard password fields; CI passes. The deployment runbook ([DEPLOYMENT.md](DEPLOYMENT.md)) and a draft owner guide ([OWNER_HANDOVER.md](OWNER_HANDOVER.md)) are written ahead of the owner's accounts; nothing in them has been run on a live site.
 
-Ask the owner: domain and accounts.
+Ask the owner: domain and accounts. Not answered yet. Needed before 7C: the clinic's domain, a Vercel account, a hosted Supabase project (client's account) and a sender for reset emails.
 
-**Sub-phases** (one branch each, reviewed before the next starts)
+**Changes from the plan**
 
-- [ ] 7A Security review (`feat/phase-7a-security-review`): run the review, fix findings, remove the temporary `/design-system` page.
-- [ ] 7B Performance (`feat/phase-7b-performance`): tune images and video, check Lighthouse targets. SEO work moved to Phase 8.
-- [ ] 7C Deployment (`feat/phase-7c-deployment`): Vercel project on the clinic's domain with environment variables, full end-to-end test on the deployed site.
-- [ ] 7D Handover and launch (`feat/phase-7d-handover`): handover guide, owner training, security checklist sign-off, owner approves launch.
+- One branch for the whole phase, branched from `main`, one commit per sub-phase and one PR, instead of one branch per sub-phase (the owner's rule for every phase from Phase 6).
+- 7A findings and the open launch checks are in [SECURITY_CHECKLIST.md](SECURITY_CHECKLIST.md).
+- A nonce-based Content Security Policy was not used: it makes every page render per request and loses the static public site. The policy sent blocks framing, plugins, base-tag injection and cross-site form posts only.
+- Tried loading the animation code lazily (`LazyMotion` with `m` components). It saved 8 KiB of 244 KiB of script and added requests, so it was reverted.
+
+**Sub-phases** (one branch, one commit per sub-phase, as in Phases 3 to 6)
+
+- [x] 7A Security review: reviewed auth, forms, uploads, policies and dependencies; added security headers, stopped the reset link trusting the Host header, switched off public sign-up and raised the minimum password length in `supabase/config.toml`, turned off `X-Powered-By`, removed the `/design-system` page. Lint, typecheck, format check, build and 337 unit tests pass.
+- [x] 7B Performance (local work done, 2026-11-08): the first paint was held up by the render-blocking stylesheet (about 740 ms under Lighthouse's phone throttling), so `experimental.inlineCss` is now on in `next.config.ts`. On the placeholder homepage (production build, 7 Lighthouse runs) LCP fell from about 2.1 s to 1.4 s and performance went from a median of 86 (range 53 to 95) to 88 to 90 on every warm run (one cold first run scored 70). What is left is total blocking time of about 400 ms, mostly React hydrating the page, and it is the only thing between the local score and 90. Looked at and not done: loading Zod only when a form is submitted (saves about 24 KiB of unused script, but changes form validation timing and its tests for a small gain), and replacing the Motion reveals with CSS (a visual change for the owner to approve). Lint, typecheck, format check and 24 public browser tests pass. The 90+ target still has to be confirmed on the deployed site with the real hero media (7C), so that check stays open.
+- [ ] 7C Deployment: Vercel project on the clinic's domain with environment variables, full end-to-end test on the deployed site. Blocked on the owner's domain and accounts. The runbook with the step-by-step list and test checklist is ready in [DEPLOYMENT.md](DEPLOYMENT.md).
+- [ ] 7D Handover and launch: handover guide, owner training, security checklist sign-off, owner approves launch. A draft handover guide with a training checklist is in [OWNER_HANDOVER.md](OWNER_HANDOVER.md); its website address, accounts and support contact are still TBD. A draft handover guide with a training checklist is in [OWNER_HANDOVER.md](OWNER_HANDOVER.md); its website address, accounts and support contact are still TBD.
 
 **Features**
 
@@ -455,8 +462,8 @@ Ask the owner: domain and accounts.
 
 **Actions**
 
-- [ ] Run security review and fix findings
-- [ ] Tune performance, check Lighthouse targets
+- [x] Run security review and fix findings
+- [x] Tune performance (CSS inlined; the 90+ Lighthouse check on the deployed site is still open, see 7B)
 - [ ] Deploy to Vercel with environment variables
 - [ ] Run a full end-to-end test on the deployed site
 - [ ] Write the handover guide and train the owner

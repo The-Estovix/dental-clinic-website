@@ -1,21 +1,27 @@
 // @vitest-environment node
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const signInWithPassword = vi.fn();
 const signOut = vi.fn();
+const resetPasswordForEmail = vi.fn();
 const checkAdmin = vi.fn();
 vi.mock("@/lib/supabase/server", () => ({
-  createClient: async () => ({ auth: { signInWithPassword, signOut } }),
+  createClient: async () => ({
+    auth: { signInWithPassword, signOut, resetPasswordForEmail },
+  }),
 }));
 vi.mock("@/lib/auth/admin", () => ({ checkAdmin }));
-vi.mock("next/headers", () => ({ headers: async () => new Headers() }));
+vi.mock("next/headers", () => ({
+  headers: async () =>
+    new Headers({ host: "evil.example", "x-forwarded-proto": "https" }),
+}));
 vi.mock("next/navigation", () => ({
   redirect: (to: string) => {
     throw new Error(`REDIRECT:${to}`);
   },
 }));
 
-const { login } = await import("../actions");
+const { login, requestPasswordReset } = await import("../actions");
 
 function form(email: string, password: string) {
   const fd = new FormData();
@@ -54,5 +60,33 @@ describe("login", () => {
     await expect(login({}, form("a@b.co", "right-pass-1"))).rejects.toThrow(
       "REDIRECT:/dashboard",
     );
+  });
+});
+
+describe("requestPasswordReset", () => {
+  const send = () => {
+    const fd = new FormData();
+    fd.set("email", "owner@clinic.test");
+    return requestPasswordReset({}, fd);
+  };
+
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("builds the link from the configured site URL", async () => {
+    vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://clinic.test");
+    await send();
+    expect(resetPasswordForEmail).toHaveBeenCalledWith("owner@clinic.test", {
+      redirectTo:
+        "https://clinic.test/auth/callback?next=/dashboard/reset-password",
+    });
+  });
+
+  it("never trusts the Host header in production", async () => {
+    vi.stubEnv("NEXT_PUBLIC_SITE_URL", "");
+    vi.stubEnv("NODE_ENV", "production");
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const result = await send();
+    expect(resetPasswordForEmail).not.toHaveBeenCalled();
+    expect(result.message).toMatch(/reset link is on its way/);
   });
 });
