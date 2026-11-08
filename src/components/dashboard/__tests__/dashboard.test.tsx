@@ -18,7 +18,6 @@ vi.mock("@/lib/supabase/client", () => ({
 }));
 
 import { EmptyState } from "../empty-state";
-import { PlaceholderPage } from "../placeholder-page";
 import { Sidebar } from "../sidebar";
 import { SummaryCard } from "../summary-card";
 
@@ -77,23 +76,11 @@ describe("SummaryCard", () => {
   });
 });
 
-describe("empty and placeholder states", () => {
+describe("empty states", () => {
   it("renders an empty state", () => {
     render(<EmptyState title="Nothing here" description="Add something." />);
     expect(
       screen.getByRole("heading", { name: "Nothing here" }),
-    ).toBeInTheDocument();
-  });
-
-  it("names the phase that builds a placeholder section", () => {
-    render(
-      <PlaceholderPage title="Gallery" description="Photos." phase="Phase 4" />,
-    );
-    expect(
-      screen.getByRole("heading", { level: 1, name: "Gallery" }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText("This section is built in Phase 4."),
     ).toBeInTheDocument();
   });
 });
