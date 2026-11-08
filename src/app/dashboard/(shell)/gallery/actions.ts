@@ -9,8 +9,10 @@ import { checked, failure, invalid, text } from "@/lib/cms/form";
 import { nextSortOrder } from "@/lib/cms/links";
 import { mediaSchema } from "@/lib/cms/media-schema";
 import type { CmsState } from "@/lib/cms/types";
-import { removeMedia, resolveMedia } from "@/lib/cms/upload";
+import { removeMedia, resolveMedia, uploadMedia } from "@/lib/cms/upload";
 import { createClient } from "@/lib/supabase/server";
+
+const MAX_BULK_UPLOAD = 20;
 
 export async function saveMedia(
   _prev: CmsState,
@@ -34,6 +36,51 @@ export async function saveMedia(
   const m = parsed.data;
 
   const supabase = await createClient();
+
+  // Several files chosen at once: each becomes its own gallery item with the same details.
+  const files = id
+    ? []
+    : formData
+        .getAll("file")
+        .filter((f): f is File => f instanceof File && f.size > 0);
+  if (files.length > 1) {
+    if (files.length > MAX_BULK_UPLOAD) {
+      return failure(formData, "", {
+        file: `Choose at most ${MAX_BULK_UPLOAD} files at a time.`,
+      });
+    }
+    const urls: string[] = [];
+    for (const file of files) {
+      const uploaded = await uploadMedia(supabase, file, m.type, "gallery");
+      if (!uploaded.ok) {
+        await removeMedia(supabase, urls);
+        return failure(formData, "", {
+          file: `${file.name}: ${uploaded.error}`,
+        });
+      }
+      urls.push(uploaded.url);
+    }
+    const first = await nextSortOrder(supabase, "website_media");
+    const inserted = await supabase.from("website_media").insert(
+      urls.map((url, i) => ({
+        type: m.type,
+        url,
+        category: m.category,
+        caption: m.caption,
+        branch_id: m.branchId || null,
+        is_published: m.isPublished,
+        is_placeholder: false,
+        sort_order: first + i,
+      })),
+    );
+    if (inserted.error) {
+      await removeMedia(supabase, urls);
+      return failure(formData, "Could not save. Try again.");
+    }
+    revalidatePath("/dashboard", "layout");
+    revalidateSite();
+    redirect("/dashboard/gallery");
+  }
 
   let current: { url: string | null; type: string } | null = null;
   if (id) {

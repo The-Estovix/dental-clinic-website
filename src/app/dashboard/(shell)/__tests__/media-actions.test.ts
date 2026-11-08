@@ -74,6 +74,22 @@ describe("saveMedia", () => {
     expect(row.branch_id).toBeNull();
   });
 
+  it("adds several chosen files as separate gallery items", async () => {
+    const fd = form({ ...fields, file: jpeg() });
+    fd.append("file", jpeg());
+    fd.append("file", jpeg());
+    await expect(saveMedia({}, fd)).rejects.toThrow(
+      "REDIRECT:/dashboard/gallery",
+    );
+    const rows = argOf(db.writes("website_media", "insert")[0], "insert") as {
+      url: string;
+      sort_order: number;
+    }[];
+    expect(rows).toHaveLength(3);
+    expect(new Set(rows.map((r) => r.url)).size).toBe(3);
+    expect(rows.map((r) => r.sort_order)).toEqual([0, 1, 2]);
+  });
+
   it("accepts a hosted video link", async () => {
     await expect(
       saveMedia(
