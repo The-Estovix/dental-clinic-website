@@ -62,6 +62,9 @@ const nextConfig: NextConfig = {
     // Dashboard uploads go through server actions. Videos are capped at 50 MB by the bucket,
     // so leave room for the form fields and multipart overhead.
     serverActions: { bodySizeLimit: "55mb" },
+    // The dashboard proxy buffers request bodies and cuts them at 10 MB by default, which breaks
+    // a video upload with "Unexpected end of form". Keep this equal to the limit above.
+    proxyClientMaxBodySize: "55mb",
     // The stylesheet is small (Tailwind), so inline it. That removes the render-blocking
     // CSS request, which is the slowest step before first paint on a phone connection.
     inlineCss: true,

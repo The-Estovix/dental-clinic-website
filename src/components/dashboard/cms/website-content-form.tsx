@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { saveWebsiteContent } from "@/app/dashboard/(shell)/website-content/actions";
 import { Card } from "@/components/ui/card";
 import { Input, Textarea } from "@/components/ui/field";
@@ -34,11 +34,13 @@ function HeroVideos({
   label,
   urls,
   error,
+  onBusyChange,
 }: {
   name: string;
   label: string;
   urls: string[];
   error?: string;
+  onBusyChange: (busy: boolean) => void;
 }) {
   return (
     <div className="flex flex-col gap-3">
@@ -88,6 +90,8 @@ function HeroVideos({
         kind="video"
         allowLink
         multiple
+        convert
+        onBusyChange={onBusyChange}
         error={error}
       />
       <p className="text-sm text-navy/70">
@@ -104,12 +108,21 @@ export function WebsiteContentForm({ saved }: { saved: WebsiteContentValues }) {
     saveWebsiteContent,
     {},
   );
+  const [converting, setConverting] = useState(false);
   const e = state.fieldErrors ?? {};
   const val = (name: keyof WebsiteContentValues) =>
     valueOf(state, name, (saved[name] as string) ?? "");
 
   return (
-    <form action={action} className="flex flex-col gap-6" noValidate>
+    <form
+      action={action}
+      // A video still being converted is not attached to the form yet, so saving now would lose it.
+      onSubmit={(event) => {
+        if (converting) event.preventDefault();
+      }}
+      className="flex flex-col gap-6"
+      noValidate
+    >
       <Card className="flex flex-col gap-5">
         <h2 className="font-serif text-2xl">Hero</h2>
         <Input
@@ -157,6 +170,7 @@ export function WebsiteContentForm({ saved }: { saved: WebsiteContentValues }) {
           label="Hero videos"
           urls={saved.heroVideoUrls}
           error={e.heroVideo}
+          onBusyChange={setConverting}
         />
         <MediaField
           name="heroPoster"
@@ -205,7 +219,14 @@ export function WebsiteContentForm({ saved }: { saved: WebsiteContentValues }) {
       </Card>
 
       <div className="sticky bottom-0 z-10 -mx-4 flex flex-wrap items-center gap-4 border-t border-line bg-cloud/90 px-4 py-3 backdrop-blur sm:-mx-8 sm:px-8">
-        <SubmitButton>Save changes</SubmitButton>
+        <SubmitButton disabled={converting}>
+          {converting ? "Wait: converting video…" : "Save changes"}
+        </SubmitButton>
+        {converting && (
+          <p role="status" className="text-sm font-semibold text-[#78350f]">
+            A video is still converting. Saving is turned off until it finishes.
+          </p>
+        )}
         <FormMessages state={state} />
       </div>
     </form>

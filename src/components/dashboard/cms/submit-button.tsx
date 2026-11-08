@@ -7,11 +7,12 @@ import { Button } from "@/components/ui/button";
 export function SubmitButton({
   children,
   pendingLabel = "Saving…",
+  disabled = false,
   ...props
 }: Omit<ComponentProps<typeof Button>, "type"> & { pendingLabel?: string }) {
   const { pending } = useFormStatus();
   return (
-    <Button type="submit" disabled={pending} {...props}>
+    <Button type="submit" disabled={pending || disabled} {...props}>
       {pending ? pendingLabel : children}
     </Button>
   );
