@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ButtonLink } from "@/components/ui/button";
@@ -52,6 +53,18 @@ export default async function TreatmentPage(
             {text}
           </p>
         ))}
+        {service.imageUrl && (
+          <div className="relative mt-8 aspect-[3/2] max-w-2xl overflow-hidden rounded-card bg-gradient-to-br from-ice to-mist">
+            <Image
+              src={service.imageUrl}
+              alt={service.title}
+              fill
+              priority
+              sizes="(min-width: 768px) 42rem, 100vw"
+              className="object-cover"
+            />
+          </div>
+        )}
         <ButtonLink href="/#appointment" className="mt-8">
           Book an appointment
         </ButtonLink>

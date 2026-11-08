@@ -1,4 +1,5 @@
 import { Sparkles } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { Stagger, StaggerItem } from "@/components/motion/stagger";
 import { Section } from "@/components/ui/section";
@@ -19,12 +20,24 @@ export function Treatments({ services }: { services: Service[] }) {
         {services.map((service) => (
           <StaggerItem key={service.id}>
             <div className="group h-full overflow-hidden rounded-card bg-surface shadow-card transition duration-300 hover:-translate-y-1 hover:shadow-lift motion-reduce:transform-none">
-              <div
-                aria-hidden="true"
-                className="flex aspect-[3/2] items-center justify-center bg-gradient-to-br from-ice to-mist"
-              >
-                <Sparkles className="size-10 text-navy/40 transition-transform duration-300 group-hover:scale-110 motion-reduce:transform-none" />
-              </div>
+              {service.imageUrl ? (
+                <div className="relative aspect-[3/2] bg-gradient-to-br from-ice to-mist">
+                  <Image
+                    src={service.imageUrl}
+                    alt={service.title}
+                    fill
+                    sizes="(min-width: 1024px) 24rem, (min-width: 640px) 45vw, 100vw"
+                    className="object-cover"
+                  />
+                </div>
+              ) : (
+                <div
+                  aria-hidden="true"
+                  className="flex aspect-[3/2] items-center justify-center bg-gradient-to-br from-ice to-mist"
+                >
+                  <Sparkles className="size-10 text-navy/40 transition-transform duration-300 group-hover:scale-110 motion-reduce:transform-none" />
+                </div>
+              )}
               <div className="p-6">
                 <h3 className="text-2xl">
                   <Link
