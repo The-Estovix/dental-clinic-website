@@ -20,6 +20,8 @@ export const heroSchema = z
   .refine(...ctaPair("primaryLabel", "primaryHref"))
   .refine(...ctaPair("secondaryLabel", "secondaryHref"));
 
+export const MAX_HERO_VIDEOS = 5;
+
 export type Highlight = { value: string; label: string };
 
 /** One "Value | Label" per line, for example "15+ | Years of care". */

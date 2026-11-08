@@ -119,6 +119,83 @@ export async function removeMedia(
   );
 }
 
+export type ResolvedMediaList =
+  | { ok: true; urls: string[]; added: string[]; stale: string[] }
+  | { ok: false; error: string };
+
+// Sites whose links are web pages, not video files, so a <video> tag cannot play them.
+const PAGE_HOSTS =
+  /(^|\.)(youtube\.com|youtu\.be|vimeo\.com|instagram\.com|facebook\.com|fb\.watch|drive\.google\.com|dropbox\.com)$/i;
+
+/**
+ * Like resolveMedia, for a list of files (the hero videos).
+ * Form fields: `field` (files, several allowed), `${field}Url` (one pasted https link),
+ * `${field}Remove` (checkboxes whose value is the URL to drop). New items go after the kept ones.
+ * `added` are files uploaded just now (delete them if the save fails); `stale` are removed ones to delete after it saves.
+ */
+export async function resolveMediaList(
+  supabase: Client,
+  formData: FormData,
+  field: string,
+  kind: MediaKind,
+  folder: string,
+  current: string[],
+  max: number,
+): Promise<ResolvedMediaList> {
+  const removed = formData
+    .getAll(`${field}Remove`)
+    .filter((v): v is string => typeof v === "string" && current.includes(v));
+  const kept = current.filter((url) => !removed.includes(url));
+
+  const files = formData
+    .getAll(field)
+    .filter((f): f is File => f instanceof File && f.size > 0);
+
+  const link = formData.get(`${field}Url`);
+  const links: string[] = [];
+  if (typeof link === "string" && link.trim() !== "") {
+    const value = link.trim();
+    let url: URL | null = null;
+    try {
+      url = new URL(value);
+    } catch {
+      url = null;
+    }
+    if (!url || url.protocol !== "https:") {
+      return { ok: false, error: "The link must start with https://" };
+    }
+    if (PAGE_HOSTS.test(url.hostname)) {
+      return {
+        ok: false,
+        error:
+          "That link is a web page (YouTube, Drive, etc.), not a video file. Upload the video file, or paste a direct link that ends in .mp4 or .webm.",
+      };
+    }
+    links.push(value);
+  }
+
+  if (kept.length + links.length + files.length > max) {
+    return { ok: false, error: `You can add at most ${max} videos.` };
+  }
+
+  const added: string[] = [];
+  for (const file of files) {
+    const result = await uploadMedia(supabase, file, kind, folder);
+    if (!result.ok) {
+      await removeMedia(supabase, added);
+      return { ok: false, error: `${file.name}: ${result.error}` };
+    }
+    added.push(result.url);
+  }
+
+  return {
+    ok: true,
+    urls: [...kept, ...links, ...added],
+    added,
+    stale: removed,
+  };
+}
+
 export type ResolvedMedia =
   | { ok: true; url: string | null; stale: string | null }
   | { ok: false; error: string };

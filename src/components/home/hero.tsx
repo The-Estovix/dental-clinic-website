@@ -6,9 +6,19 @@ import { HeroMedia } from "./hero-media";
 
 export function Hero({ hero }: { hero: HeroData }) {
   return (
-    <section className="py-12 sm:py-20">
-      <Container className="grid items-center gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16">
-        <div>
+    <section className="relative isolate overflow-hidden">
+      <HeroMedia
+        videoUrls={hero.videoUrls}
+        posterUrl={hero.posterUrl}
+        posterAlt={hero.posterAlt}
+      />
+      {/* Light wash so the dark text stays readable over the video. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-cloud/70 lg:bg-transparent lg:bg-gradient-to-r lg:from-cloud/90 lg:from-0% lg:via-cloud/60 lg:via-45% lg:to-transparent lg:to-75%"
+      />
+      <Container className="pointer-events-none relative flex min-h-[32rem] items-center py-12 sm:py-20 lg:min-h-[36rem]">
+        <div className="pointer-events-auto max-w-2xl">
           <Reveal>
             <h1 className="text-5xl sm:text-6xl lg:text-7xl">{hero.heading}</h1>
           </Reveal>
@@ -30,14 +40,6 @@ export function Hero({ hero }: { hero: HeroData }) {
             </ButtonLink>
           </Reveal>
         </div>
-        <Reveal delay={0.15} className="mx-auto w-full max-w-sm lg:max-w-md">
-          <HeroMedia
-            videoUrl={hero.videoUrl}
-            mobileVideoUrl={hero.mobileVideoUrl}
-            posterUrl={hero.posterUrl}
-            posterAlt={hero.posterAlt}
-          />
-        </Reveal>
       </Container>
     </section>
   );
