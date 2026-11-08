@@ -78,6 +78,123 @@ h3 {
   outline-offset: 3px;
 }
 
+/* Splash screen: the whole timeline is CSS, so it ends by itself (about 2s) even without scripts. */
+.splash {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+  background: linear-gradient(
+    160deg,
+    var(--color-cloud),
+    var(--color-ice) 140%
+  );
+  pointer-events: none;
+  animation: splash-exit 0.5s ease 1.7s forwards;
+}
+
+.splash-mark {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 7rem;
+  height: 7rem;
+}
+
+.splash-logo {
+  animation: splash-pop 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+
+.splash-ring {
+  position: absolute;
+  inset: -0.75rem;
+  border-radius: 9999px;
+  border: 2px solid var(--color-steel);
+  opacity: 0;
+  animation: splash-ring 1.4s ease-out 0.3s infinite;
+}
+
+.splash-name {
+  animation: splash-rise 0.6s ease 0.45s both;
+}
+
+.splash-bar {
+  position: relative;
+  width: 9rem;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 9999px;
+  background: var(--color-line);
+}
+
+.splash-bar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform-origin: left;
+  background: var(--color-sky);
+  animation: splash-fill 1.6s ease-in-out both;
+}
+
+@keyframes splash-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes splash-ring {
+  from {
+    opacity: 0.6;
+    transform: scale(0.85);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.35);
+  }
+}
+
+@keyframes splash-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes splash-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes splash-exit {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .splash {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   /* Reveal and Stagger start offset; reduced-motion visitors see everything in place. */
   [data-reveal] {

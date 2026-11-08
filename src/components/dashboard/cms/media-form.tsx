@@ -30,7 +30,7 @@ export const emptyMedia: MediaValues = {
   category: "",
   caption: "",
   branchId: "",
-  isPublished: false,
+  isPublished: true,
 };
 
 export function MediaForm({
@@ -79,11 +79,14 @@ export function MediaForm({
           kind={type}
           currentUrl={saved.url}
           allowLink
+          multiple={!editing}
           error={e.file}
         />
         {!editing && (
           <p className="text-sm text-navy/70">
-            Choose the type first, then add the file.
+            Choose the type first, then add the files. You can pick several at
+            once (up to 20); each is added as its own item with the details
+            below.
           </p>
         )}
         <Input

@@ -8,9 +8,8 @@ export type Hero = {
   description: string;
   primaryCta: HeroCta;
   secondaryCta: HeroCta;
-  // Null until the client supplies media. Phones only get mobileVideoUrl, never videoUrl.
-  videoUrl: string | null;
-  mobileVideoUrl: string | null;
+  // Empty until the client supplies media. They play one after another.
+  videoUrls: string[];
   posterUrl: string | null;
   posterAlt: string;
 };
@@ -23,6 +22,8 @@ export type About = { heading: string; paragraphs: string[] };
 export type WebsiteSettings = {
   clinicName: string;
   tagline: string;
+  // Uploaded in the dashboard (Settings). Null until the client supplies one.
+  logoUrl: string | null;
   hero: Hero;
   highlights: Highlight[];
   about: About;

@@ -64,8 +64,7 @@ beforeEach(() => {
   updates.length = 0;
   updateError = null;
   current = {
-    hero_video_url: null,
-    hero_mobile_video_url: null,
+    hero_video_urls: [],
     hero_poster_url: null,
     logo_url: null,
     seo_image_url: null,
@@ -91,7 +90,7 @@ describe("saveWebsiteContent", () => {
       hero_primary_cta_href: "/#appointment",
       highlights: [{ value: "15+", label: "Years of care" }],
       about_paragraphs: ["One", "Two"],
-      hero_video_url: null,
+      hero_video_urls: [],
     });
   });
 
@@ -142,23 +141,48 @@ describe("saveWebsiteContent", () => {
     expect(updates).toHaveLength(0);
   });
 
-  it("uploads a valid video and deletes the one it replaces", async () => {
+  const store = "http://x/storage/v1/object/public/videos/hero/";
+  const mp4 = new Uint8Array([0, 0, 0, 0x18, 0x66, 0x74, 0x79, 0x70, 0, 0]);
+
+  it("adds new videos after the ones already there", async () => {
+    current = { ...current, hero_video_urls: [`${store}old.mp4`] };
+    const fd = form(heroFields);
+    fd.append("heroVideo", new File([mp4], "a.mp4", { type: "video/mp4" }));
+    fd.append("heroVideo", new File([mp4], "b.mp4", { type: "video/mp4" }));
+    const r = await saveWebsiteContent({}, fd);
+    expect(r.ok).toBe(true);
+    expect(upload).toHaveBeenCalledTimes(2);
+    const urls = updates[0].hero_video_urls as string[];
+    expect(urls).toHaveLength(3);
+    expect(urls[0]).toBe(`${store}old.mp4`);
+    expect(urls[1]).toMatch(/videos\/hero\/.+\.mp4$/);
+    expect(remove).not.toHaveBeenCalled();
+  });
+
+  it("removes only the ticked videos and deletes their files", async () => {
     current = {
       ...current,
-      hero_video_url: "http://x/storage/v1/object/public/videos/hero/old.mp4",
+      hero_video_urls: [`${store}one.mp4`, `${store}two.mp4`],
     };
-    const mp4 = new Uint8Array([0, 0, 0, 0x18, 0x66, 0x74, 0x79, 0x70, 0, 0]);
-    const r = await saveWebsiteContent(
-      {},
-      form({
-        ...heroFields,
-        heroVideo: new File([mp4], "a.mp4", { type: "video/mp4" }),
-      }),
-    );
+    const fd = form(heroFields);
+    fd.append("heroVideoRemove", `${store}one.mp4`);
+    const r = await saveWebsiteContent({}, fd);
     expect(r.ok).toBe(true);
-    expect(upload).toHaveBeenCalledOnce();
-    expect(updates[0].hero_video_url).toMatch(/videos\/hero\/.+\.mp4$/);
-    expect(remove).toHaveBeenCalledWith(["hero/old.mp4"]);
+    expect(updates[0].hero_video_urls).toEqual([`${store}two.mp4`]);
+    expect(remove).toHaveBeenCalledWith(["hero/one.mp4"]);
+  });
+
+  it("refuses more than five videos", async () => {
+    current = {
+      ...current,
+      hero_video_urls: [1, 2, 3, 4, 5].map((n) => `${store}${n}.mp4`),
+    };
+    const fd = form(heroFields);
+    fd.append("heroVideo", new File([mp4], "a.mp4", { type: "video/mp4" }));
+    const r = await saveWebsiteContent({}, fd);
+    expect(r.fieldErrors?.heroVideo).toMatch(/at most 5/);
+    expect(upload).not.toHaveBeenCalled();
+    expect(updates).toHaveLength(0);
   });
 
   it("reports a database failure", async () => {

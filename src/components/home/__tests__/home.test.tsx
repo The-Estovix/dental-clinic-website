@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { getSettings } from "@/data";
 import { About } from "../about";
@@ -6,18 +6,12 @@ import { Hero } from "../hero";
 import { HeroMedia } from "../hero-media";
 import { Highlights } from "../highlights";
 
-function mockBrowser({
-  phone = false,
-  reduceMotion = false,
-  saveData = false,
-}) {
+function mockBrowser({ reduceMotion = false, saveData = false }) {
   vi.stubGlobal(
     "matchMedia",
     (query: string) =>
       ({
-        matches: query.includes("prefers-reduced-motion")
-          ? reduceMotion
-          : !phone,
+        matches: query.includes("prefers-reduced-motion") ? reduceMotion : true,
         media: query,
         addEventListener: () => {},
         removeEventListener: () => {},
@@ -30,8 +24,7 @@ function mockBrowser({
 }
 
 const media = {
-  videoUrl: "/big.mp4",
-  mobileVideoUrl: "/small.mp4",
+  videoUrls: ["/big.mp4"],
   posterUrl: null,
   posterAlt: "Clinic",
 };
@@ -60,37 +53,37 @@ describe("Hero", () => {
 describe("HeroMedia", () => {
   it("marks the arch as a placeholder when no media is supplied", () => {
     mockBrowser({});
-    render(
-      <HeroMedia
-        videoUrl={null}
-        mobileVideoUrl={null}
-        posterUrl={null}
-        posterAlt=""
-      />,
-    );
+    render(<HeroMedia videoUrls={[]} posterUrl={null} posterAlt="" />);
     expect(screen.getByTestId("hero-placeholder")).toBeInTheDocument();
     expect(document.querySelector("video")).toBeNull();
   });
 
-  it("plays the full video on desktop", () => {
+  it("plays the video", () => {
     mockBrowser({});
     render(<HeroMedia {...media} />);
     expect(document.querySelector("video")).toHaveAttribute("src", "/big.mp4");
   });
 
-  it("plays only the small video on a phone", () => {
-    mockBrowser({ phone: true });
-    render(<HeroMedia {...media} />);
-    expect(document.querySelector("video")).toHaveAttribute(
-      "src",
-      "/small.mp4",
-    );
+  it("plays several videos in turn and starts over after the last", () => {
+    mockBrowser({});
+    render(<HeroMedia {...media} videoUrls={["/a.mp4", "/b.mp4"]} />);
+    const video = () => document.querySelector("video")!;
+    expect(video()).toHaveAttribute("src", "/a.mp4");
+    expect(video().loop).toBe(false);
+    act(() => {
+      fireEvent.ended(video());
+    });
+    expect(video()).toHaveAttribute("src", "/b.mp4");
+    act(() => {
+      fireEvent.ended(video());
+    });
+    expect(video()).toHaveAttribute("src", "/a.mp4");
   });
 
-  it("shows no video on a phone without a mobile file", () => {
-    mockBrowser({ phone: true });
-    render(<HeroMedia {...media} mobileVideoUrl={null} />);
-    expect(document.querySelector("video")).toBeNull();
+  it("loops a single video", () => {
+    mockBrowser({});
+    render(<HeroMedia {...media} />);
+    expect(document.querySelector("video")!.loop).toBe(true);
   });
 
   it("shows no video under reduced motion or data saver", () => {

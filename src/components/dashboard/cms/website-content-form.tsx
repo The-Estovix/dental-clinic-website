@@ -4,7 +4,10 @@ import { useActionState } from "react";
 import { saveWebsiteContent } from "@/app/dashboard/(shell)/website-content/actions";
 import { Card } from "@/components/ui/card";
 import { Input, Textarea } from "@/components/ui/field";
+import { MAX_HERO_VIDEOS } from "@/lib/cms/settings-schema";
+import { parseVideoEmbed } from "@/lib/cms/video-embed";
 import type { CmsState } from "@/lib/cms/types";
+import { CheckboxField } from "./checkbox-field";
 import { FormMessages } from "./form-messages";
 import { MediaField } from "./media-field";
 import { SubmitButton } from "./submit-button";
@@ -18,13 +21,83 @@ export type WebsiteContentValues = {
   secondaryLabel: string;
   secondaryHref: string;
   posterAlt: string;
-  heroVideoUrl: string | null;
-  heroMobileVideoUrl: string | null;
+  heroVideoUrls: string[];
   heroPosterUrl: string | null;
   highlights: string;
   aboutHeading: string;
   aboutText: string;
 };
+
+/** The videos already saved (each with a Remove tick), then a place to add more. They play in this order. */
+function HeroVideos({
+  name,
+  label,
+  urls,
+  error,
+}: {
+  name: string;
+  label: string;
+  urls: string[];
+  error?: string;
+}) {
+  return (
+    <div className="flex flex-col gap-3">
+      {urls.length > 0 && (
+        <ul className="flex flex-wrap gap-4">
+          {urls.map((url, i) => {
+            const embed = parseVideoEmbed(url);
+            return (
+              <li key={url} className="flex flex-col gap-2">
+                {embed ? (
+                  <div className="flex h-24 w-40 flex-col items-center justify-center gap-1 rounded-control border border-line bg-ice p-2 text-center text-xs text-navy">
+                    <span className="font-medium">
+                      {embed.kind === "youtube" ? "YouTube" : "Instagram"} video{" "}
+                      {i + 1}
+                    </span>
+                    <a
+                      href={url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="underline"
+                    >
+                      Open link
+                    </a>
+                  </div>
+                ) : (
+                  <video
+                    src={url}
+                    muted
+                    preload="metadata"
+                    aria-label={`Video ${i + 1}`}
+                    className="h-24 rounded-control border border-line"
+                  />
+                )}
+                <CheckboxField
+                  name={`${name}Remove`}
+                  value={url}
+                  label={`Remove video ${i + 1}`}
+                />
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      <MediaField
+        name={name}
+        label={`${label}, up to ${MAX_HERO_VIDEOS}`}
+        kind="video"
+        allowLink
+        multiple
+        error={error}
+      />
+      <p className="text-sm text-navy/70">
+        Videos play one after another in this order, then start again. New ones
+        are added at the end. You can paste a YouTube or Instagram video link
+        too. Instagram videos play for 20 seconds each.
+      </p>
+    </div>
+  );
+}
 
 export function WebsiteContentForm({ saved }: { saved: WebsiteContentValues }) {
   const [state, action] = useActionState<CmsState, FormData>(
@@ -79,21 +152,11 @@ export function WebsiteContentForm({ saved }: { saved: WebsiteContentValues }) {
             error={e.secondaryHref}
           />
         </div>
-        <MediaField
+        <HeroVideos
           name="heroVideo"
-          label="Hero video (desktop)"
-          kind="video"
-          allowLink
-          currentUrl={saved.heroVideoUrl}
+          label="Hero videos"
+          urls={saved.heroVideoUrls}
           error={e.heroVideo}
-        />
-        <MediaField
-          name="heroMobileVideo"
-          label="Hero video (phones, optional smaller file)"
-          kind="video"
-          allowLink
-          currentUrl={saved.heroMobileVideoUrl}
-          error={e.heroMobileVideo}
         />
         <MediaField
           name="heroPoster"

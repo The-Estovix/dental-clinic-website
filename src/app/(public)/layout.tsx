@@ -1,5 +1,6 @@
 import { Footer } from "@/components/site/footer";
 import { Navbar } from "@/components/site/navbar";
+import { SplashScreen } from "@/components/site/splash-screen";
 import { StickyContactBar } from "@/components/site/sticky-contact-bar";
 import { telHref, whatsappHref } from "@/data";
 import { getSiteData } from "@/lib/site/queries";
@@ -16,7 +17,11 @@ export default async function PublicLayout({ children }: LayoutProps<"/">) {
       >
         Skip to content
       </a>
-      <Navbar clinicName={settings.clinicName} />
+      <SplashScreen
+        clinicName={settings.clinicName}
+        logoUrl={settings.logoUrl}
+      />
+      <Navbar clinicName={settings.clinicName} logoUrl={settings.logoUrl} />
       {children}
       <Footer settings={settings} branches={branches} />
       {primaryPhone && (

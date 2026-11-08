@@ -15,6 +15,7 @@ export function toSettings(s: Row<"website_settings">): WebsiteSettings {
   return {
     clinicName: s.clinic_name,
     tagline: s.tagline,
+    logoUrl: s.logo_url,
     hero: {
       heading: s.hero_heading,
       description: s.hero_description,
@@ -26,8 +27,7 @@ export function toSettings(s: Row<"website_settings">): WebsiteSettings {
         label: s.hero_secondary_cta_label,
         href: s.hero_secondary_cta_href,
       },
-      videoUrl: s.hero_video_url,
-      mobileVideoUrl: s.hero_mobile_video_url,
+      videoUrls: s.hero_video_urls,
       posterUrl: s.hero_poster_url,
       posterAlt: s.hero_poster_alt,
     },

@@ -5,14 +5,14 @@ import type { WebsiteSettings } from "../types";
 export const settings: WebsiteSettings = {
   clinicName: "Diligent Dental Studio",
   tagline: "Counting smiles ahead.",
+  logoUrl: null,
   hero: {
     heading: "Gentle, specialist dental care.",
     description:
       "Thoughtful treatment for the whole family, in a calm and friendly clinic.",
     primaryCta: { label: "Book Appointment", href: "/#appointment" },
     secondaryCta: { label: "Our treatments", href: "/#treatments" },
-    videoUrl: null,
-    mobileVideoUrl: null,
+    videoUrls: [],
     posterUrl: null,
     posterAlt: "Inside the clinic",
   },

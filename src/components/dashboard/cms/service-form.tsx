@@ -34,7 +34,7 @@ export const emptyService: ServiceValues = {
   longDescription: "",
   subTreatments: "",
   imageUrl: null,
-  isPublished: false,
+  isPublished: true,
   branchIds: [],
 };
 

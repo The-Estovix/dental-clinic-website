@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useState } from "react";
 import { Section } from "@/components/ui/section";
 import { cn } from "@/lib/cn";
@@ -60,12 +61,24 @@ export function Doctors({ doctors, branches }: DoctorsProps) {
           {visible.map((doctor) => (
             <li key={doctor.id}>
               <div className="h-full overflow-hidden rounded-card bg-surface shadow-card">
-                <div
-                  aria-hidden="true"
-                  className="flex aspect-[4/5] items-end justify-center bg-gradient-to-b from-ice to-mist p-4 text-xs text-navy"
-                >
-                  Photo placeholder
-                </div>
+                {doctor.photoUrl ? (
+                  <div className="relative aspect-[4/5] bg-gradient-to-b from-ice to-mist">
+                    <Image
+                      src={doctor.photoUrl}
+                      alt={doctor.name}
+                      fill
+                      sizes="(min-width: 1024px) 18rem, (min-width: 640px) 45vw, 100vw"
+                      className="object-cover"
+                    />
+                  </div>
+                ) : (
+                  <div
+                    aria-hidden="true"
+                    className="flex aspect-[4/5] items-end justify-center bg-gradient-to-b from-ice to-mist p-4 text-xs text-navy"
+                  >
+                    Photo placeholder
+                  </div>
+                )}
                 <div className="p-6">
                   <h3 className="text-2xl">{doctor.name}</h3>
                   <p className="mt-1 text-sm text-navy/80">
