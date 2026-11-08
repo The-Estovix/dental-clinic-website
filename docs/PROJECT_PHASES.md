@@ -387,7 +387,7 @@ Decisions
 
 ## Phase 6: Appointments, enquiries, notifications
 
-Status: In progress (6A to 6E built on `feat/phase-6-appointments-and-enquiries`, one commit per sub-phase; waiting on the browser run with an admin account and owner approval)
+Status: In progress (6A to 6E built and merged to `main` in PR #29 on 2026-11-01; still waiting on the browser run with an admin account and owner approval)
 
 The owner was asked about privacy and consent at the start and did not choose an option, so the default was built: a required consent tick with placeholder wording (`CONSENT_TEXT` in `src/lib/appointment-schema.ts`) and the time it was given stored on each request. The owner still needs to supply the real wording and a privacy page.
 
@@ -435,7 +435,7 @@ The owner was asked about privacy and consent at the start and did not choose an
 
 ## Phase 7: Hardening and launch
 
-Status: In progress (7A done and 7B started on `feat/phase-7-hardening-and-launch`, uncommitted; 7C and 7D are blocked on the owner's domain and accounts)
+Status: In progress (7A done and committed on `feat/phase-7-hardening-and-launch`, 7B started; 7C and 7D are blocked on the owner's domain and accounts). Status checked 2026-11-08: the branch holds two commits not yet in a PR (7A security hardening, and a show/hide toggle on the dashboard password fields); the working tree is clean.
 
 Ask the owner: domain and accounts. Not answered yet. Needed before 7C: the clinic's domain, a Vercel account, a hosted Supabase project (client's account) and a sender for reset emails.
 
