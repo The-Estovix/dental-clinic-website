@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { Container } from "@/components/ui/container";
 import { telHref } from "@/data";
@@ -18,6 +19,15 @@ export function Footer({ settings, branches }: FooterProps) {
       <Container>
         <div className="grid gap-12 lg:grid-cols-[1.2fr_2fr_1fr]">
           <div>
+            {settings.logoUrl && (
+              <Image
+                src={settings.logoUrl}
+                alt=""
+                width={56}
+                height={56}
+                className="mb-3 h-14 w-14 rounded-control bg-cloud object-contain p-1"
+              />
+            )}
             <p className="font-serif text-3xl">{settings.clinicName}</p>
             <p className="mt-2 text-cloud/80">{settings.tagline}</p>
             <ul className="mt-6 flex gap-5 text-sm">

@@ -5,6 +5,7 @@ import type { WebsiteSettings } from "../types";
 export const settings: WebsiteSettings = {
   clinicName: "Diligent Dental Studio",
   tagline: "Counting smiles ahead.",
+  logoUrl: null,
   hero: {
     heading: "Gentle, specialist dental care.",
     description:

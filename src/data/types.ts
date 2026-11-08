@@ -22,6 +22,8 @@ export type About = { heading: string; paragraphs: string[] };
 export type WebsiteSettings = {
   clinicName: string;
   tagline: string;
+  // Uploaded in the dashboard (Settings). Null until the client supplies one.
+  logoUrl: string | null;
   hero: Hero;
   highlights: Highlight[];
   about: About;
