@@ -3,6 +3,8 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import type { Hero } from "@/data/types";
+import { parseVideoEmbed } from "@/lib/cms/video-embed";
+import { HeroEmbed } from "./hero-embed";
 
 type HeroMediaProps = Pick<Hero, "videoUrls" | "posterUrl" | "posterAlt">;
 
@@ -45,6 +47,7 @@ export function HeroMedia(props: HeroMediaProps) {
   };
 
   const canSwitch = videos.length > 1;
+  const embed = videoSrc ? parseVideoEmbed(videoSrc) : null;
 
   return (
     <div
@@ -68,7 +71,19 @@ export function HeroMedia(props: HeroMediaProps) {
           Placeholder: clinic video or photo goes here
         </div>
       )}
-      {videoSrc && (
+      {embed && videoSrc && (
+        <HeroEmbed
+          key={videoSrc}
+          embed={embed}
+          playlist={canSwitch}
+          onEnded={next}
+          onPlaying={() => {
+            failures.current = 0;
+          }}
+          onFailed={skipBroken}
+        />
+      )}
+      {videoSrc && !embed && (
         <video
           key={videoSrc}
           src={videoSrc}

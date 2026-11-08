@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase/database.types";
+import { isEmbedHost, parseVideoEmbed } from "@/lib/cms/video-embed";
 
 export type MediaKind = "image" | "video";
 
@@ -123,9 +124,10 @@ export type ResolvedMediaList =
   | { ok: true; urls: string[]; added: string[]; stale: string[] }
   | { ok: false; error: string };
 
-// Sites whose links are web pages, not video files, so a <video> tag cannot play them.
+// Sites whose links are web pages, not video files, and that we cannot embed either.
+// YouTube and Instagram are handled separately: the hero embeds them.
 const PAGE_HOSTS =
-  /(^|\.)(youtube\.com|youtu\.be|vimeo\.com|instagram\.com|facebook\.com|fb\.watch|drive\.google\.com|dropbox\.com)$/i;
+  /(^|\.)(vimeo\.com|facebook\.com|fb\.watch|drive\.google\.com|dropbox\.com)$/i;
 
 /**
  * Like resolveMedia, for a list of files (the hero videos).
@@ -164,11 +166,18 @@ export async function resolveMediaList(
     if (!url || url.protocol !== "https:") {
       return { ok: false, error: "The link must start with https://" };
     }
+    if (isEmbedHost(url.hostname) && !parseVideoEmbed(value)) {
+      return {
+        ok: false,
+        error:
+          "Paste the link to one specific YouTube or Instagram video (a watch, shorts, reel or post link).",
+      };
+    }
     if (PAGE_HOSTS.test(url.hostname)) {
       return {
         ok: false,
         error:
-          "That link is a web page (YouTube, Drive, etc.), not a video file. Upload the video file, or paste a direct link that ends in .mp4 or .webm.",
+          "That link is a web page (Vimeo, Drive, etc.), not a video file. Upload the video file, paste a YouTube or Instagram video link, or paste a direct link that ends in .mp4 or .webm.",
       };
     }
     links.push(value);

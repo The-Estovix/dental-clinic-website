@@ -5,6 +5,7 @@ import { saveWebsiteContent } from "@/app/dashboard/(shell)/website-content/acti
 import { Card } from "@/components/ui/card";
 import { Input, Textarea } from "@/components/ui/field";
 import { MAX_HERO_VIDEOS } from "@/lib/cms/settings-schema";
+import { parseVideoEmbed } from "@/lib/cms/video-embed";
 import type { CmsState } from "@/lib/cms/types";
 import { CheckboxField } from "./checkbox-field";
 import { FormMessages } from "./form-messages";
@@ -43,22 +44,42 @@ function HeroVideos({
     <div className="flex flex-col gap-3">
       {urls.length > 0 && (
         <ul className="flex flex-wrap gap-4">
-          {urls.map((url, i) => (
-            <li key={url} className="flex flex-col gap-2">
-              <video
-                src={url}
-                muted
-                preload="metadata"
-                aria-label={`Video ${i + 1}`}
-                className="h-24 rounded-control border border-line"
-              />
-              <CheckboxField
-                name={`${name}Remove`}
-                value={url}
-                label={`Remove video ${i + 1}`}
-              />
-            </li>
-          ))}
+          {urls.map((url, i) => {
+            const embed = parseVideoEmbed(url);
+            return (
+              <li key={url} className="flex flex-col gap-2">
+                {embed ? (
+                  <div className="flex h-24 w-40 flex-col items-center justify-center gap-1 rounded-control border border-line bg-ice p-2 text-center text-xs text-navy">
+                    <span className="font-medium">
+                      {embed.kind === "youtube" ? "YouTube" : "Instagram"} video{" "}
+                      {i + 1}
+                    </span>
+                    <a
+                      href={url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="underline"
+                    >
+                      Open link
+                    </a>
+                  </div>
+                ) : (
+                  <video
+                    src={url}
+                    muted
+                    preload="metadata"
+                    aria-label={`Video ${i + 1}`}
+                    className="h-24 rounded-control border border-line"
+                  />
+                )}
+                <CheckboxField
+                  name={`${name}Remove`}
+                  value={url}
+                  label={`Remove video ${i + 1}`}
+                />
+              </li>
+            );
+          })}
         </ul>
       )}
       <MediaField
@@ -71,7 +92,8 @@ function HeroVideos({
       />
       <p className="text-sm text-navy/70">
         Videos play one after another in this order, then start again. New ones
-        are added at the end.
+        are added at the end. You can paste a YouTube or Instagram video link
+        too. Instagram videos play for 20 seconds each.
       </p>
     </div>
   );
