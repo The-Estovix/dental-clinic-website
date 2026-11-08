@@ -60,6 +60,9 @@ const nextConfig: NextConfig = {
     // Dashboard uploads go through server actions. Videos are capped at 50 MB by the bucket,
     // so leave room for the form fields and multipart overhead.
     serverActions: { bodySizeLimit: "55mb" },
+    // The stylesheet is small (Tailwind), so inline it. That removes the render-blocking
+    // CSS request, which is the slowest step before first paint on a phone connection.
+    inlineCss: true,
   },
   turbopack: {
     rules: {

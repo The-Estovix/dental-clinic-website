@@ -449,7 +449,7 @@ Ask the owner: domain and accounts. Not answered yet. Needed before 7C: the clin
 **Sub-phases** (one branch, one commit per sub-phase, as in Phases 3 to 6)
 
 - [x] 7A Security review: reviewed auth, forms, uploads, policies and dependencies; added security headers, stopped the reset link trusting the Host header, switched off public sign-up and raised the minimum password length in `supabase/config.toml`, turned off `X-Powered-By`, removed the `/design-system` page. Lint, typecheck, format check, build and 337 unit tests pass.
-- [ ] 7B Performance (started): Lighthouse on a local production build gave performance 85 (LCP 3.4 s, total blocking time 310 ms), accessibility, best practices and SEO 100 on one run. Repeat runs of the same build ranged from 56 to 85, so local scores are too noisy to decide on. The 90+ target must be re-checked on the deployed site with the real hero media. Script weight is 244 KiB transferred.
+- [x] 7B Performance (local work done, 2026-11-08): the first paint was held up by the render-blocking stylesheet (about 740 ms under Lighthouse's phone throttling), so `experimental.inlineCss` is now on in `next.config.ts`. On the placeholder homepage (production build, 7 Lighthouse runs) LCP fell from about 2.1 s to 1.4 s and performance went from a median of 86 (range 53 to 95) to 88 to 90 on every warm run (one cold first run scored 70). What is left is total blocking time of about 400 ms, mostly React hydrating the page, and it is the only thing between the local score and 90. Looked at and not done: loading Zod only when a form is submitted (saves about 24 KiB of unused script, but changes form validation timing and its tests for a small gain), and replacing the Motion reveals with CSS (a visual change for the owner to approve). Lint, typecheck, format check and 24 public browser tests pass. The 90+ target still has to be confirmed on the deployed site with the real hero media (7C), so that check stays open.
 - [ ] 7C Deployment: Vercel project on the clinic's domain with environment variables, full end-to-end test on the deployed site. Blocked on the owner's domain and accounts.
 - [ ] 7D Handover and launch: handover guide, owner training, security checklist sign-off, owner approves launch.
 
@@ -463,7 +463,7 @@ Ask the owner: domain and accounts. Not answered yet. Needed before 7C: the clin
 **Actions**
 
 - [x] Run security review and fix findings
-- [ ] Tune performance, check Lighthouse targets
+- [x] Tune performance (CSS inlined; the 90+ Lighthouse check on the deployed site is still open, see 7B)
 - [ ] Deploy to Vercel with environment variables
 - [ ] Run a full end-to-end test on the deployed site
 - [ ] Write the handover guide and train the owner
