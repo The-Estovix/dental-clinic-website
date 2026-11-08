@@ -38,7 +38,7 @@ export const emptyBranch: BranchValues = {
   mapUrl: "",
   hours: "",
   photoUrls: [],
-  isPublished: false,
+  isPublished: true,
   serviceIds: [],
 };
 

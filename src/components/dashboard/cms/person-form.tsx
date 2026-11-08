@@ -33,7 +33,7 @@ export const emptyPerson: PersonValues = {
   specialization: "",
   bio: "",
   photoUrl: null,
-  isPublished: false,
+  isPublished: true,
   branchIds: [],
 };
 

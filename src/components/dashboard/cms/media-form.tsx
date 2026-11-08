@@ -30,7 +30,7 @@ export const emptyMedia: MediaValues = {
   category: "",
   caption: "",
   branchId: "",
-  isPublished: false,
+  isPublished: true,
 };
 
 export function MediaForm({
