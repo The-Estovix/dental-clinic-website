@@ -435,7 +435,7 @@ The owner was asked about privacy and consent at the start and did not choose an
 
 ## Phase 7: Hardening and launch
 
-Status: In progress (7A done and committed on `feat/phase-7-hardening-and-launch`, 7B started; 7C and 7D are blocked on the owner's domain and accounts). Status checked 2026-11-08: the branch holds two commits not yet in a PR (7A security hardening, and a show/hide toggle on the dashboard password fields); the working tree is clean.
+Status: In progress (7A done and committed on `feat/phase-7-hardening-and-launch`, 7B started; 7C and 7D are blocked on the owner's domain and accounts). Status checked 2026-11-08: PR #30 is open with 7A, 7B and a show/hide toggle on the dashboard password fields; CI passes. The deployment runbook ([DEPLOYMENT.md](DEPLOYMENT.md)) and a draft owner guide ([OWNER_HANDOVER.md](OWNER_HANDOVER.md)) are written ahead of the owner's accounts; nothing in them has been run on a live site.
 
 Ask the owner: domain and accounts. Not answered yet. Needed before 7C: the clinic's domain, a Vercel account, a hosted Supabase project (client's account) and a sender for reset emails.
 
@@ -450,8 +450,8 @@ Ask the owner: domain and accounts. Not answered yet. Needed before 7C: the clin
 
 - [x] 7A Security review: reviewed auth, forms, uploads, policies and dependencies; added security headers, stopped the reset link trusting the Host header, switched off public sign-up and raised the minimum password length in `supabase/config.toml`, turned off `X-Powered-By`, removed the `/design-system` page. Lint, typecheck, format check, build and 337 unit tests pass.
 - [x] 7B Performance (local work done, 2026-11-08): the first paint was held up by the render-blocking stylesheet (about 740 ms under Lighthouse's phone throttling), so `experimental.inlineCss` is now on in `next.config.ts`. On the placeholder homepage (production build, 7 Lighthouse runs) LCP fell from about 2.1 s to 1.4 s and performance went from a median of 86 (range 53 to 95) to 88 to 90 on every warm run (one cold first run scored 70). What is left is total blocking time of about 400 ms, mostly React hydrating the page, and it is the only thing between the local score and 90. Looked at and not done: loading Zod only when a form is submitted (saves about 24 KiB of unused script, but changes form validation timing and its tests for a small gain), and replacing the Motion reveals with CSS (a visual change for the owner to approve). Lint, typecheck, format check and 24 public browser tests pass. The 90+ target still has to be confirmed on the deployed site with the real hero media (7C), so that check stays open.
-- [ ] 7C Deployment: Vercel project on the clinic's domain with environment variables, full end-to-end test on the deployed site. Blocked on the owner's domain and accounts.
-- [ ] 7D Handover and launch: handover guide, owner training, security checklist sign-off, owner approves launch.
+- [ ] 7C Deployment: Vercel project on the clinic's domain with environment variables, full end-to-end test on the deployed site. Blocked on the owner's domain and accounts. The runbook with the step-by-step list and test checklist is ready in [DEPLOYMENT.md](DEPLOYMENT.md).
+- [ ] 7D Handover and launch: handover guide, owner training, security checklist sign-off, owner approves launch. A draft handover guide with a training checklist is in [OWNER_HANDOVER.md](OWNER_HANDOVER.md); its website address, accounts and support contact are still TBD. A draft handover guide with a training checklist is in [OWNER_HANDOVER.md](OWNER_HANDOVER.md); its website address, accounts and support contact are still TBD.
 
 **Features**
 
