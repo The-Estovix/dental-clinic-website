@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { assertAdmin } from "@/lib/auth/admin";
-import { failure, invalid, text } from "@/lib/cms/form";
+import { failure, invalid, submitted, text } from "@/lib/cms/form";
 import type { CmsState } from "@/lib/cms/types";
 import { enquiryUpdateSchema } from "@/lib/inbox/schema";
 import { createClient } from "@/lib/supabase/server";
@@ -42,5 +42,7 @@ export async function updateEnquiry(
   }
 
   revalidatePath("/dashboard", "layout");
-  return { ok: true, message: "Saved." };
+  // Hand the saved values back: React resets the form after the action, and without them the
+  // field would snap back to the old value and a later save would silently undo this one.
+  return { ok: true, message: "Saved.", values: submitted(formData) };
 }

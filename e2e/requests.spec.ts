@@ -10,7 +10,7 @@ const password = process.env.E2E_ADMIN_PASSWORD;
 async function signIn(page: Page) {
   await page.goto("/dashboard/login");
   await page.getByLabel("Email").fill(email!);
-  await page.getByLabel("Password").fill(password!);
+  await page.getByLabel("Password", { exact: true }).fill(password!);
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL(/\/dashboard$/);
 }
@@ -48,6 +48,8 @@ test.describe("requests", () => {
 
     await expect(page.getByText("9876543210").first()).toBeVisible();
     await expect(page.getByText("Consent given")).toBeVisible();
+    // Let the page hydrate first: a status picked before that is reset to the saved one.
+    await page.waitForLoadState("networkidle");
     await page.getByLabel("Status").selectOption("confirmed");
     await page.getByLabel("Internal notes").fill("Called, booked for 4pm");
     await page.getByRole("button", { name: "Save changes" }).click();
@@ -63,7 +65,9 @@ test.describe("requests", () => {
     await page.goto(
       `/dashboard/appointments?q=${encodeURIComponent(name)}&status=new`,
     );
-    await expect(page.getByText("No matching appointments")).toBeVisible();
+    await expect(
+      page.getByText("No matching appointments").first(),
+    ).toBeVisible();
   });
 
   test("an open dashboard is told about a new booking straight away", async ({
@@ -108,6 +112,7 @@ test.describe("requests", () => {
     await page.goto(`/dashboard/enquiries?q=${encodeURIComponent(name)}`);
     await page.getByRole("link", { name }).click();
     await expect(page.getByText("Do you offer braces?")).toBeVisible();
+    await page.waitForLoadState("networkidle");
     await page.getByLabel("Status").selectOption("replied");
     await page.getByRole("button", { name: "Save changes" }).click();
     await expect(page.getByRole("status")).toContainText("Saved.");

@@ -13,6 +13,10 @@ const removeChannel = vi.fn(async () => "ok");
 let counts = { appointments: 0, enquiries: 0 };
 let failCounts = false;
 
+// The signed-in session the fake client holds, and the order Realtime was set up in.
+let session: string | null = "admin-token";
+let calls: string[] = [];
+
 vi.mock("@/lib/supabase/client", () => ({
   createClient: () => {
     const channel = {
@@ -30,7 +34,20 @@ vi.mock("@/lib/supabase/client", () => ({
       },
     };
     return {
-      channel: () => channel,
+      auth: {
+        getSession: async () => ({
+          data: { session: session && { access_token: session } },
+        }),
+      },
+      realtime: {
+        setAuth: async (token: string) => {
+          calls.push(`setAuth:${token}`);
+        },
+      },
+      channel: () => {
+        calls.push("channel");
+        return channel;
+      },
       removeChannel,
       from: (table: "appointments" | "enquiries") => ({
         select: () => ({
@@ -47,23 +64,29 @@ vi.mock("@/lib/supabase/client", () => ({
 import { NotificationsProvider } from "../notifications";
 import { Sidebar } from "../sidebar";
 
-const renderSidebar = (initial = { appointments: 2, enquiries: 0 }) =>
-  render(
+// Realtime starts after the session is read, so let that settle before the test acts.
+const renderSidebar = async (initial = { appointments: 2, enquiries: 0 }) => {
+  const view = render(
     <NotificationsProvider initial={initial}>
       <Sidebar />
     </NotificationsProvider>,
   );
+  await act(async () => {});
+  return view;
+};
 
 beforeEach(() => {
   vi.clearAllMocks();
+  session = "admin-token";
+  calls = [];
   for (const key of Object.keys(handlers)) delete handlers[key];
   counts = { appointments: 2, enquiries: 0 };
   failCounts = false;
 });
 
 describe("NotificationsProvider", () => {
-  it("shows the unread count the server gave, only where there is one", () => {
-    renderSidebar();
+  it("shows the unread count the server gave, only where there is one", async () => {
+    await renderSidebar();
     expect(
       screen.getByRole("link", { name: /Appointments/ }),
     ).toHaveTextContent("2 new");
@@ -72,8 +95,22 @@ describe("NotificationsProvider", () => {
     ).not.toHaveTextContent("new");
   });
 
+  // The admin signs in through a server action, so the browser client never sees SIGNED_IN. Without
+  // handing Realtime the session token before joining, the channel runs as anon and row level
+  // security hides every new request from the dashboard.
+  it("gives Realtime the session token before it joins the channel", async () => {
+    await renderSidebar();
+    expect(calls).toEqual(["setAuth:admin-token", "channel"]);
+  });
+
+  it("does not wait for a session that is not there", async () => {
+    session = null;
+    await renderSidebar();
+    expect(calls).toEqual(["channel"]);
+  });
+
   it("announces a new appointment and updates the badge", async () => {
-    renderSidebar();
+    await renderSidebar();
     counts = { appointments: 3, enquiries: 0 };
     await act(async () => {
       handlers["INSERT:appointments"]({ new: { name: "Asha Nair" } });
@@ -91,7 +128,7 @@ describe("NotificationsProvider", () => {
   });
 
   it("announces a new enquiry", async () => {
-    renderSidebar();
+    await renderSidebar();
     counts = { appointments: 2, enquiries: 1 };
     await act(async () => {
       handlers["INSERT:enquiries"]({ new: { name: "Ravi" } });
@@ -105,7 +142,7 @@ describe("NotificationsProvider", () => {
   });
 
   it("re-reads the counts when a status changes, without a toast", async () => {
-    renderSidebar();
+    await renderSidebar();
     counts = { appointments: 0, enquiries: 0 };
     await act(async () => {
       handlers["UPDATE:appointments"]({ new: {} });
@@ -117,7 +154,7 @@ describe("NotificationsProvider", () => {
   });
 
   it("catches up on requests that arrived while it was offline", async () => {
-    renderSidebar({ appointments: 0, enquiries: 0 });
+    await renderSidebar({ appointments: 0, enquiries: 0 });
     counts = { appointments: 4, enquiries: 1 };
     await act(async () => {
       onSubscribe?.("SUBSCRIBED");
@@ -131,7 +168,7 @@ describe("NotificationsProvider", () => {
   });
 
   it("keeps the last known count when a refresh fails", async () => {
-    renderSidebar();
+    await renderSidebar();
     failCounts = true;
     await act(async () => {
       handlers["UPDATE:appointments"]({ new: {} });
@@ -141,8 +178,8 @@ describe("NotificationsProvider", () => {
     ).toHaveTextContent("2 new");
   });
 
-  it("stops listening when it is removed", () => {
-    const { unmount } = renderSidebar();
+  it("stops listening when it is removed", async () => {
+    const { unmount } = await renderSidebar();
     unmount();
     expect(removeChannel).toHaveBeenCalledTimes(1);
   });

@@ -61,46 +61,62 @@ export function NotificationsProvider({
       setToast({ id: toastId.current, text, href });
     };
 
-    const channel = supabase
-      .channel("dashboard-inbox")
-      .on(
-        "postgres_changes",
-        { event: "INSERT", schema: "public", table: "appointments" },
-        (payload) => {
-          const name = (payload.new as NewRow).name;
-          announce(
-            name ? `New appointment from ${name}` : "New appointment",
-            "/dashboard/appointments",
-          );
-          void refresh();
-        },
-      )
-      .on(
-        "postgres_changes",
-        { event: "INSERT", schema: "public", table: "enquiries" },
-        (payload) => {
-          const name = (payload.new as NewRow).name;
-          announce(
-            name ? `New enquiry from ${name}` : "New enquiry",
-            "/dashboard/enquiries",
-          );
-          void refresh();
-        },
-      )
-      .on(
-        "postgres_changes",
-        { event: "UPDATE", schema: "public", table: "appointments" },
-        () => void refresh(),
-      )
-      .on(
-        "postgres_changes",
-        { event: "UPDATE", schema: "public", table: "enquiries" },
-        () => void refresh(),
-      )
-      // Catch up on anything missed while offline or asleep.
-      .subscribe((status) => {
-        if (status === "SUBSCRIBED") void refresh();
-      });
+    const listen = () =>
+      supabase
+        .channel("dashboard-inbox")
+        .on(
+          "postgres_changes",
+          { event: "INSERT", schema: "public", table: "appointments" },
+          (payload) => {
+            const name = (payload.new as NewRow).name;
+            announce(
+              name ? `New appointment from ${name}` : "New appointment",
+              "/dashboard/appointments",
+            );
+            void refresh();
+          },
+        )
+        .on(
+          "postgres_changes",
+          { event: "INSERT", schema: "public", table: "enquiries" },
+          (payload) => {
+            const name = (payload.new as NewRow).name;
+            announce(
+              name ? `New enquiry from ${name}` : "New enquiry",
+              "/dashboard/enquiries",
+            );
+            void refresh();
+          },
+        )
+        .on(
+          "postgres_changes",
+          { event: "UPDATE", schema: "public", table: "appointments" },
+          () => void refresh(),
+        )
+        .on(
+          "postgres_changes",
+          { event: "UPDATE", schema: "public", table: "enquiries" },
+          () => void refresh(),
+        )
+        // Catch up on anything missed while offline or asleep.
+        .subscribe((status) => {
+          if (status === "SUBSCRIBED") void refresh();
+        });
+
+    // Realtime only picks up the session token on SIGNED_IN or TOKEN_REFRESHED, and the admin signs
+    // in through a server action, so this browser client never sees either. Without handing the
+    // token over before joining, the channel runs as anon and row level security hides every event.
+    let channel: ReturnType<typeof listen> | undefined;
+    const start = async () => {
+      const { data } = await supabase.auth.getSession();
+      if (!active) return;
+      if (data.session) {
+        await supabase.realtime.setAuth(data.session.access_token);
+        if (!active) return;
+      }
+      channel = listen();
+    };
+    void start();
 
     const onVisible = () => {
       if (document.visibilityState === "visible") void refresh();
@@ -110,7 +126,7 @@ export function NotificationsProvider({
     return () => {
       active = false;
       document.removeEventListener("visibilitychange", onVisible);
-      void supabase.removeChannel(channel);
+      if (channel) void supabase.removeChannel(channel);
     };
   }, []);
 

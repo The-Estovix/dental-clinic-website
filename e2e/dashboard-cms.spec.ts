@@ -16,7 +16,7 @@ test.describe("content management", () => {
   test.beforeEach(async ({ page }) => {
     await page.goto("/dashboard/login");
     await page.getByLabel("Email").fill(email!);
-    await page.getByLabel("Password").fill(password!);
+    await page.getByLabel("Password", { exact: true }).fill(password!);
     await page.getByRole("button", { name: "Sign in" }).click();
     await expect(page).toHaveURL(/\/dashboard$/);
   });
@@ -240,7 +240,9 @@ test.describe("content management", () => {
     const title = `Draft ${run}`;
     await page.goto("/dashboard/services/new");
     await page.getByLabel("Treatment name").fill(title);
+    await page.getByLabel("Show on the website").uncheck();
     await page.getByRole("button", { name: "Add treatment" }).click();
+    await expect(page).toHaveURL(/\/dashboard\/services$/);
 
     await page.goto("/dashboard/preview");
     await expect(
