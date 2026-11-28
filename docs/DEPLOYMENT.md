@@ -1,6 +1,6 @@
 # Deployment runbook (Phase 7C)
 
-Steps to put the site live once the owner provides the accounts. Nothing here has been run yet: the hosted Supabase project, the Vercel project and the domain do not exist. Tick the boxes as you go and note any change in [PROJECT_PHASES.md](PROJECT_PHASES.md).
+Steps to put the site live once the owner provides the accounts. Nothing here has been run yet: the hosted Supabase project, the Vercel project and the domain do not exist. Last checked against the code on 2026-11-29 (booking page, server-only form saving, new design). Tick the boxes as you go and note any change in [PROJECT_PHASES.md](PROJECT_PHASES.md).
 
 ## Before you start (from the owner)
 
@@ -37,7 +37,10 @@ Steps to put the site live once the owner provides the accounts. Nothing here ha
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | The hosted publishable key                         |
 | `SUPABASE_SERVICE_ROLE_KEY`            | The hosted secret (service-role) key, server only  |
 
-`SUPABASE_SERVICE_ROLE_KEY` lets the server save booking and enquiry forms, because visitors can no longer insert rows directly (this stops anyone with the public key from skipping the rate limit). It has no `NEXT_PUBLIC_` prefix, so it is never sent to the browser. Mark it Sensitive in Vercel, never print it in logs, and never use it anywhere else in the app. Without it the forms show the "please call us" message. 3. Add the domain under Domains and set the DNS records Vercel shows. Wait for the certificate. 4. Deploy, then confirm `NEXT_PUBLIC_SITE_URL` matches the domain exactly. The password reset link is built only from it in production.
+`SUPABASE_SERVICE_ROLE_KEY` lets the server save booking and enquiry forms, because visitors can no longer insert rows directly (this stops anyone with the public key from skipping the rate limit). It has no `NEXT_PUBLIC_` prefix, so it is never sent to the browser. Mark it Sensitive in Vercel, never print it in logs, and never use it anywhere else in the app. Without it the forms show the "please call us" message.
+
+3. Add the domain under Domains and set the DNS records Vercel shows. Wait for the certificate.
+4. Deploy, then confirm `NEXT_PUBLIC_SITE_URL` matches the domain exactly. The password reset link is built only from it in production.
 
 ## 3. Owner account
 
@@ -52,11 +55,12 @@ SUPABASE_SERVICE_ROLE_KEY=<secret key> NEXT_PUBLIC_SUPABASE_URL=<project url> no
 
 ## 4. End-to-end test on the deployed site
 
-- [ ] Home page loads, all public pages load, no console errors
-- [ ] Book an appointment and send an enquiry from the site; both appear in the dashboard and the sidebar count goes up
+- [ ] Home page loads, all public pages (`/book-appointment`, a branch page and a treatment page) load, no console errors
+- [ ] Book an appointment on `/book-appointment` (also try arriving from a branch or treatment page, which should pre-fill the choice) and send an enquiry from the home page; both appear in the dashboard and the sidebar count goes up
 - [ ] Rate limit: a sixth form submission within an hour from one visitor is refused
+- [ ] Direct insert is refused: a request to the Supabase REST API with only the publishable key cannot insert into `appointments` or `enquiries` (HTTP 401)
 - [ ] Log in, edit a treatment, a doctor and the website settings; the public page shows the change
-- [ ] Upload a gallery image and a hero image; both display
+- [ ] Upload a gallery image and a hero image or video; both display (a YouTube link also plays in the hero)
 - [ ] Forgot password: the email arrives and the link opens on the live domain, not localhost
 - [ ] Sign-up is off: `/dashboard/login` has no sign-up option, and the Supabase sign-up endpoint is refused
 - [ ] Response headers: `curl -I https://<domain>` shows the Content Security Policy, `X-Frame-Options`, `nosniff`, HSTS and no `X-Powered-By`

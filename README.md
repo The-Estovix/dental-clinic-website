@@ -4,9 +4,9 @@ A website for a dental clinic with several branches. It has two parts: the **pub
 
 ## What patients can do
 
-- See the clinic's branches, treatments, doctors, photos, videos and patient reviews on one welcoming home page.
+- See the clinic's branches, treatments, doctors, photos, videos and patient reviews on one welcoming home page. The top of the page can play the clinic's videos.
 - Open a page for each treatment and each branch to read more.
-- Book an appointment online, or send a question to the clinic.
+- Choose what they need help with, then book an appointment on a page of its own, or send a question to the clinic.
 - Call or message the clinic on WhatsApp in one tap from any page, including on a phone.
 
 ## What the clinic team can do
@@ -22,7 +22,7 @@ Changes show up on the public website shortly after they are saved. Only people 
 
 ## Where the project stands
 
-The project is being built in stages. The public website, the admin area, and the appointment and enquiry handling are built. The clinic's own website address and online accounts are still needed to launch it. Search-engine visibility (helping patients find the clinic on Google) comes after launch.
+The project is being built in stages. The public website (with its own booking page), the admin area, and the appointment and enquiry handling are built, and the website has had a fresh new look. The clinic's own website address and online accounts are still needed to launch it. Search-engine visibility (helping patients find the clinic on Google) comes after launch.
 
 ## Learn more
 

@@ -1,9 +1,19 @@
 # Diligent Dental Studio Website: Design and Phase Plan
 
-Status: draft for approval. Nothing in this document has been built yet.
+Status: original plan, approved and mostly built (see the status note below).
 Date: 2026-10-26
 
 Legend: **[Decided]** was stated or approved by the owner. **[My call]** is a default chosen by the author and open to change. **[Open]** needs an answer before or during the phase noted.
+
+> **Status note (2026-11-29).** This is the original plan, kept as written. The built site differs in these ways; the live record is [PROJECT_PHASES.md](../../PROJECT_PHASES.md).
+>
+> - **Look:** the blue palette and DM Serif Display and DM Sans (section 4) were replaced by white and neutral surfaces, navy text, one teal accent (`#0F766E`) and Geist. The arched hero window became a rounded frame beside the text.
+> - **Homepage order:** now hero, highlights, help selector, clinic highlights, about, why choose us, treatments, branches, doctors, gallery, testimonials, enquiry.
+> - **Booking:** the appointment form has its own page, `/book-appointment`, not a homepage section. The homepage keeps a contact enquiry form.
+> - **Hero:** plays up to 5 videos in order (files, YouTube or Instagram links), not one video.
+> - **Forms:** bookings and enquiries are saved by the server with a server-only key; visitors cannot insert rows directly.
+> - **Libraries:** the list in section 3 was a proposal. The app uses `motion`, `lucide-react`, `zod` and the Supabase libraries; carousels, the lightbox, drag reorder and toasts are built in-house.
+> - **Next.js** is 16.4.6.
 
 ## 1. Intent
 

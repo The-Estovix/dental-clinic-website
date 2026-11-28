@@ -22,6 +22,19 @@ Status values: Not started, In progress, Done (gate passed and owner approved).
 
 Design direction: "calm clinical", refreshed on `feat/design-refresh`. White and neutral surfaces, navy `#052659` for text and primary actions, one teal accent `#0F766E` (tints `#E6F5F2` and `#B9E3DC`), hairline card borders instead of shadows. Font: Geist. The first-visit splash screen was removed.
 
+## Changes since 2026-11-08 (checked 2026-11-29)
+
+All of this is merged to `main`. Where a phase section below still describes the earlier state, this list wins.
+
+- **Booking has its own page** (2026-11-28, `/book-appointment`). It used to sit at the bottom of the homepage. The navbar, mobile menu, help cards, hero default button, treatment pages and branch pages link to it. The form starts from the branch, treatment or reason in the link, shows the chosen branch's address and hours, and offers call and WhatsApp. A migration repoints a hero link saved with the old address. The enquiry form stays on the homepage (`#enquiry`).
+- **New homepage sections** (content taken from the client's current site): help selector ("What do you need help with?"), clinic highlights and Why Choose Us. The doctors heading is now "Meet Our Team". Current order: hero, highlights, help selector, clinic highlights, about, why choose us, treatments, branches, doctors, gallery, testimonials, enquiry.
+- **Hero videos** (2026-11-08): the hero plays a list of up to 5 videos in order, tap or the Next video button skips ahead. YouTube and Instagram links play in the hero; links to other video pages (Vimeo, Drive) are rejected.
+- **Dashboard** (2026-11-08): several gallery files can be added at once, new items are shown on the website by default ("Show on the website" is ticked), the branches grid adapts to the branch count, service images show on the treatments section and detail page, the logo from Settings is used in the navbar, footer and browser tab.
+- **Fixes** (2026-11-28): appointment and enquiry status forms keep the saved status, dashboard live notifications join Realtime with the admin's session (they were hidden by row level security before), the forgot-password page says reset emails are not set up when `NEXT_PUBLIC_SITE_URL` is missing in production, and the local Supabase config keeps the email provider on.
+- **Design refresh** (2026-11-29, PRs #50 and #51): teal accent, Geist, hairline cards, split hero and treatment page layouts, navbar active state, new footer with branch columns, and a restyled dashboard (grouped sidebar, icon summary cards, quick actions, latest requests). This replaces the blue palette and DM fonts of Phase 4R.
+- **Audit fix M2** (2026-11-29): public forms save through the server only, with the server-only `SUPABASE_SERVICE_ROLE_KEY`. Details under Phase 6 and in [SECURITY_CHECKLIST.md](SECURITY_CHECKLIST.md).
+- **Environment note:** the 76 database tests are unchanged (12 forms, 30 RLS, 18 schema, 8 seed, 8 storage). Unit test and browser test counts quoted in the phases below are from earlier runs. On 2026-11-29 the unit test run could not start because the installed `@vitejs/plugin-react` (6.1.2) was older than `package.json` asks for (^6.3.0); run `npm install` and re-record the counts.
+
 ---
 
 ## Completion check: Phases 0 to 3 (feature by feature, 2026-10-31)
@@ -287,7 +300,7 @@ Ask the owner at the start: video hosting choice, based on real file sizes. Not 
 
 ## Phase 4R: Design refresh and motion
 
-Status: In progress (4R-A to 4R-D built on `feat/phase-4r-design-refresh`, one commit per sub-phase; waiting on Lighthouse, a browser run of the dashboard and owner approval)
+Status: In progress (4R-A to 4R-D built on `feat/phase-4r-design-refresh`, one commit per sub-phase; waiting on Lighthouse, a browser run of the dashboard and owner approval). The look described here (blue palette, DM fonts) was replaced on 2026-11-29 by the teal and Geist refresh; see "Changes since 2026-11-08" at the top.
 
 Runs after Phase 4 and before Phase 5, so the live-data work lands on the final look. Goal: the public site and the dashboard should feel modern and polished, not like a basic template. No content or database changes.
 
@@ -395,6 +408,7 @@ The owner was asked about privacy and consent at the start and did not choose an
 
 - One branch for the whole phase, branched from `main`, one commit per sub-phase and one PR, instead of one branch per sub-phase (the owner's rule for every phase from here on).
 - Added a contact enquiry form on the homepage (`#enquiry`), since the page only had contact details.
+- The booking form first sat on the homepage; since 2026-11-28 it is on its own page, `/book-appointment`.
 - The per-visitor rate limit lives in the database (`form_rate_limits` and `take_form_slot`), and limits the website's forms (5 an hour per visitor per form). Keys are hashed addresses. Since 2026-11-29 (audit M2, migration `20261129000000_server_only_form_inserts.sql`) the form actions insert with a server-only `SUPABASE_SERVICE_ROLE_KEY` after the rate-limit check and a published-branch and service check. The anonymous insert policies and anonymous access to `take_form_slot` were removed, so a direct API insert with the public key is refused (confirmed locally: HTTP 401). The key must be set in Vercel (see DEPLOYMENT.md); without it the forms show the call-us message.
 - A filled honeypot fails validation, so bots get no success message and nothing is stored.
 - "Nothing lost if the dashboard was closed": the unread count is the number of rows with status `new`, so it is read from the database on every page load, on reconnect and when the tab becomes visible again. Realtime only makes it instant.
@@ -435,7 +449,7 @@ The owner was asked about privacy and consent at the start and did not choose an
 
 ## Phase 7: Hardening and launch
 
-Status: In progress (7A done and committed on `feat/phase-7-hardening-and-launch`, 7B started; 7C and 7D are blocked on the owner's domain and accounts). Status checked 2026-11-08: PR #30 is open with 7A, 7B and a show/hide toggle on the dashboard password fields; CI passes. The deployment runbook ([DEPLOYMENT.md](DEPLOYMENT.md)) and a draft owner guide ([OWNER_HANDOVER.md](OWNER_HANDOVER.md)) are written ahead of the owner's accounts; nothing in them has been run on a live site.
+Status: In progress (7A done and committed on `feat/phase-7-hardening-and-launch`, 7B started; 7C and 7D are blocked on the owner's domain and accounts). Status checked 2026-11-08: PR #30 is open with 7A, 7B and a show/hide toggle on the dashboard password fields; CI passes. The deployment runbook ([DEPLOYMENT.md](DEPLOYMENT.md)) and a draft owner guide ([OWNER_HANDOVER.md](OWNER_HANDOVER.md)) are written ahead of the owner's accounts; nothing in them has been run on a live site. Updated 2026-11-29: PR #30 was merged; audit finding M2 (form inserts through the server only) is fixed, so the hosted project and Vercel both need `SUPABASE_SERVICE_ROLE_KEY`; the guides were brought in line with the booking page, hero videos and new design.
 
 Ask the owner: domain and accounts. Not answered yet. Needed before 7C: the clinic's domain, a Vercel account, a hosted Supabase project (client's account) and a sender for reset emails.
 
@@ -451,7 +465,7 @@ Ask the owner: domain and accounts. Not answered yet. Needed before 7C: the clin
 - [x] 7A Security review: reviewed auth, forms, uploads, policies and dependencies; added security headers, stopped the reset link trusting the Host header, switched off public sign-up and raised the minimum password length in `supabase/config.toml`, turned off `X-Powered-By`, removed the `/design-system` page. Lint, typecheck, format check, build and 337 unit tests pass.
 - [x] 7B Performance (local work done, 2026-11-08): the first paint was held up by the render-blocking stylesheet (about 740 ms under Lighthouse's phone throttling), so `experimental.inlineCss` is now on in `next.config.ts`. On the placeholder homepage (production build, 7 Lighthouse runs) LCP fell from about 2.1 s to 1.4 s and performance went from a median of 86 (range 53 to 95) to 88 to 90 on every warm run (one cold first run scored 70). What is left is total blocking time of about 400 ms, mostly React hydrating the page, and it is the only thing between the local score and 90. Looked at and not done: loading Zod only when a form is submitted (saves about 24 KiB of unused script, but changes form validation timing and its tests for a small gain), and replacing the Motion reveals with CSS (a visual change for the owner to approve). Lint, typecheck, format check and 24 public browser tests pass. The 90+ target still has to be confirmed on the deployed site with the real hero media (7C), so that check stays open.
 - [ ] 7C Deployment: Vercel project on the clinic's domain with environment variables, full end-to-end test on the deployed site. Blocked on the owner's domain and accounts. The runbook with the step-by-step list and test checklist is ready in [DEPLOYMENT.md](DEPLOYMENT.md).
-- [ ] 7D Handover and launch: handover guide, owner training, security checklist sign-off, owner approves launch. A draft handover guide with a training checklist is in [OWNER_HANDOVER.md](OWNER_HANDOVER.md); its website address, accounts and support contact are still TBD. A draft handover guide with a training checklist is in [OWNER_HANDOVER.md](OWNER_HANDOVER.md); its website address, accounts and support contact are still TBD.
+- [ ] 7D Handover and launch: handover guide, owner training, security checklist sign-off, owner approves launch. A draft handover guide with a training checklist is in [OWNER_HANDOVER.md](OWNER_HANDOVER.md); its website address, accounts and support contact are still TBD.
 
 **Features**
 

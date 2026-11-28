@@ -8,7 +8,7 @@
 
 Diligent Dental Studio: public website and admin dashboard for a multi-branch dental clinic, built as one Next.js app on one domain. The public site is a static homepage plus treatment, branch and booking pages. The dashboard is a protected admin area backed by Supabase (PostgreSQL, Auth, Storage).
 
-Status: phases 0 to 6 built; phase 7 (hardening and launch) waits on the clinic's domain and hosting accounts; phase 8 (SEO) not started. Tracker: [docs/PROJECT_PHASES.md](docs/PROJECT_PHASES.md) (update it after each phase). Design spec: `docs/superpowers/specs/2026-10-26-dental-clinic-website-design.md`.
+Status (checked 2026-11-29): phases 0 to 6 built, design refresh (teal accent, Geist) merged; phase 7 (hardening and launch) waits on the clinic's domain and hosting accounts; phase 8 (SEO) not started. Tracker: [docs/PROJECT_PHASES.md](docs/PROJECT_PHASES.md) (update it after each phase). Design spec: `docs/superpowers/specs/2026-10-26-dental-clinic-website-design.md`.
 
 ## Tech stack
 
@@ -34,8 +34,10 @@ src/
                     gallery, testimonials, settings, preview
     auth/callback/  Password reset email link handler
   components/
-    home/           Homepage sections (hero, highlights, about, treatments, branches,
-                    doctors, gallery, testimonials, appointment form)
+    home/           Homepage sections (hero with hero-media and hero-embed, highlights,
+                    help-selector, clinic-highlights, about, why-choose-us, treatments,
+                    branches, doctors, gallery and lightbox, testimonials, enquiry form)
+                    and the appointment form used by /book-appointment
     site/           Navbar, mobile menu, footer, sticky call and WhatsApp bar
     dashboard/      Dashboard shell; cms/ (edit forms) and inbox/ (appointments, enquiries)
     motion/         Animation helpers (reveal, stagger, count-up, page transition)
@@ -61,6 +63,8 @@ docs/               PROJECT_PHASES, DEPLOYMENT, OWNER_HANDOVER, SECURITY_CHECKLI
 ## How it works
 
 - **Public site:** reads published content from Supabase through `src/lib/site/queries.ts`. Dashboard saves revalidate cache tags so changes reach the site. Sections hide when their data is empty. Appointment and enquiry forms validate with shared Zod schemas, are rate limited per visitor, and are saved through server actions using the service-role key (visitors cannot insert rows directly; migration `server_only_form_inserts`).
+- **Hero media:** up to 5 videos from `website_settings` (uploaded files, or YouTube and Instagram links parsed by `src/lib/cms/video-embed.ts`); other video page links are rejected.
+- **Booking:** `/book-appointment` reads branch, treatment or reason from the link on the client, so the page stays static.
 - **Dashboard:** email and password login, logout, password reset by email. The reset link uses `NEXT_PUBLIC_SITE_URL`; without it in production the reset page says reset emails are not set up.
 - **Route protection:** `src/proxy.ts` refreshes the session only for `/dashboard/*` and `/auth/*`, so the public site stays static. Every dashboard page, route handler and server action also checks the user server-side (`requireAdmin` / `assertAdmin` in `src/lib/auth/admin.ts`). Admins are the users in `public.admins`. Authorization tests cover every page, route handler and server action.
 - **Database:** migrations create content tables, forms and admins tables, storage buckets and row level security policies. `supabase/seed.sql` holds seed data; `supabase/tests` holds pgTAP tests for schema, RLS, storage, forms and seed.

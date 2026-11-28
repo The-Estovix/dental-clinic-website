@@ -1,6 +1,6 @@
 # Owner handover guide (Phase 7D, draft)
 
-For the clinic owner. This is a draft written before launch: the website address, the login details and the support contact are marked **TBD** and must be filled in after deployment (Phase 7C). Screens are described from the dashboard menu; check each step on the live site during the training session.
+For the clinic owner. This is a draft written before launch: the website address, the login details and the support contact are marked **TBD** and must be filled in after deployment (Phase 7C). Last checked against the website on 2026-11-29. Screens are described from the dashboard menu; check each step on the live site during the training session.
 
 ## Signing in
 
@@ -16,7 +16,7 @@ Only the owner account can sign in. Nobody can create an account from the websit
 
 ### Appointments and enquiries
 
-- New requests from the website appear under **Appointments** and **Enquiries**. A number next to the menu item shows how many are new, and a notification appears while the dashboard is open.
+- Patients book on the website's **Book an appointment** page and send questions from the contact form on the home page. Both appear under **Appointments** and **Enquiries**. A number next to the menu item shows how many are new, and a notification appears while the dashboard is open.
 - An appointment is **New**, **Confirmed**, **Completed** or **Cancelled**. Open a request, call or message the patient, then set the status.
 - An enquiry is **New**, **Replied** or **Closed**.
 - Patients give consent when they submit the form. Treat their details as private and do not share them.
@@ -25,17 +25,20 @@ Only the owner account can sign in. Nobody can create an account from the websit
 
 | Menu item           | Use it to                                                                       |
 | ------------------- | ------------------------------------------------------------------------------- |
-| **Website content** | Change the home page text and the hero image or video                           |
+| **Website content** | Change the home page text, the highlights, and the hero photo and videos        |
 | **Branches**        | Add or edit a branch: address, phones, email, map link and opening hours        |
 | **Treatments**      | Add, edit, hide or reorder treatments, and choose which branches offer each one |
 | **Doctors**         | Edit names, qualifications and photos, and choose each doctor's branches        |
 | **Staff**           | Edit the team list                                                              |
 | **Gallery**         | Upload clinic photos and videos with a caption                                  |
 | **Testimonials**    | Add patient reviews, only with the patient's permission                         |
-| **Settings**        | Clinic name, contact details and site-wide options                              |
+| **Settings**        | Clinic name, logo, contact details and site-wide options                        |
 
 - **Preview** shows the website as visitors will see it. Check it after a big change.
-- Items have a published switch. Unpublished items stay in the dashboard but disappear from the website.
+- New items are shown on the website straight away. Untick **Show on the website** on an item to hide it: it stays in the dashboard but disappears from the website.
+- The hero (the big area at the top of the home page) can play up to 5 videos one after another. Visitors can tap it to skip to the next one. You can upload video files, or paste a YouTube or Instagram link to one video. Links to other video pages (Vimeo, Google Drive) do not work and are refused.
+- **Gallery:** you can choose several photos or videos at once when adding.
+- The logo you upload in **Settings** shows in the website's top bar, the footer and the browser tab.
 - Pictures: use clear, well-lit photos in JPEG, PNG or WebP, up to 5 MB. Videos: MP4 or WebM, up to 50 MB. Larger files are refused; if an upload fails, make the file smaller and try again.
 
 ### Placeholder content
