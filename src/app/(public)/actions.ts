@@ -7,8 +7,9 @@ import {
   RATE_LIMIT,
   UNAVAILABLE,
   createPublicClient,
+  createServiceClient,
   formValues,
-  hasSupabaseEnv,
+  hasFormEnv,
   visitorKey,
   type SubmitState,
 } from "@/lib/forms/submit";
@@ -17,7 +18,7 @@ const TOO_MANY = "Too many requests. Please wait a while or call us instead.";
 
 /** True when the caller still has a slot; false when over the limit or the check failed. */
 async function takeSlot(
-  supabase: ReturnType<typeof createPublicClient>,
+  supabase: ReturnType<typeof createServiceClient>,
   form: string,
 ) {
   const { data, error } = await supabase.rpc("take_form_slot", {
@@ -26,6 +27,19 @@ async function takeSlot(
     p_window: RATE_LIMIT.window,
   });
   return !error && data === true;
+}
+
+/**
+ * True when the row is visible to the public (a published branch or service). The server key skips Row Level
+ * Security, so the check the old insert policy made now happens here, through the public client.
+ */
+async function isPublished(table: "branches" | "services", id: string) {
+  const { data, error } = await createPublicClient()
+    .from(table)
+    .select("id")
+    .eq("id", id)
+    .maybeSingle();
+  return !error && Boolean(data);
 }
 
 export async function submitAppointment(
@@ -43,9 +57,16 @@ export async function submitAppointment(
   if (d.serviceId && !z.uuid().safeParse(d.serviceId).success) {
     return { ok: false, error: UNAVAILABLE };
   }
-  if (!hasSupabaseEnv()) return { ok: false, error: UNAVAILABLE };
+  if (!hasFormEnv()) return { ok: false, error: UNAVAILABLE };
 
-  const supabase = createPublicClient();
+  if (
+    !(await isPublished("branches", d.branchId)) ||
+    (d.serviceId && !(await isPublished("services", d.serviceId)))
+  ) {
+    return { ok: false, error: UNAVAILABLE };
+  }
+
+  const supabase = createServiceClient();
   if (!(await takeSlot(supabase, "appointment"))) {
     return { ok: false, error: TOO_MANY };
   }
@@ -76,9 +97,12 @@ export async function submitEnquiry(
   if (d.branchId && !z.uuid().safeParse(d.branchId).success) {
     return { ok: false, error: UNAVAILABLE };
   }
-  if (!hasSupabaseEnv()) return { ok: false, error: UNAVAILABLE };
+  if (!hasFormEnv()) return { ok: false, error: UNAVAILABLE };
+  if (d.branchId && !(await isPublished("branches", d.branchId))) {
+    return { ok: false, error: UNAVAILABLE };
+  }
 
-  const supabase = createPublicClient();
+  const supabase = createServiceClient();
   if (!(await takeSlot(supabase, "enquiry"))) {
     return { ok: false, error: TOO_MANY };
   }

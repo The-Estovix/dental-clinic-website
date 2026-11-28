@@ -67,12 +67,15 @@ Requirements: Node.js 22 and Docker (for the local Supabase stack).
    ```
    NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321
    NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=<publishable key from supabase status>
+   SUPABASE_SERVICE_ROLE_KEY=<secret key from supabase status>
    ```
 
-4. Create the first owner account. The service role key bypasses RLS, so pass it on the command line and never put it in `.env.local` or expose it to the browser:
+   The service-role key is read only by the server, to save the booking and enquiry forms (visitors cannot insert rows directly). Without it the forms show the "please call us" message. It is the local demo key, but still never prefix it with `NEXT_PUBLIC_` or commit it.
+
+4. Create the first owner account (the script reads `SUPABASE_SERVICE_ROLE_KEY` from `.env.local`):
 
    ```bash
-   SUPABASE_SERVICE_ROLE_KEY=<secret key> node --env-file=.env.local scripts/create-owner.mjs <email> <password>
+   node --env-file=.env.local scripts/create-owner.mjs <email> <password>
    ```
 
    The password must be at least 10 characters.

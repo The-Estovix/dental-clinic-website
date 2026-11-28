@@ -1,6 +1,6 @@
 -- Row Level Security checks. Run with `npm run db:test` (needs the local stack running).
 begin;
-select plan(32);
+select plan(30);
 
 -- Fixtures, created as the postgres owner (bypasses RLS).
 -- Clear the seed first so the counts below only see these fixtures (rolled back at the end).
@@ -60,28 +60,13 @@ select is((select count(*) from public.appointments), 0::bigint, 'anon cannot re
 select is((select count(*) from public.enquiries), 0::bigint, 'anon cannot read enquiries');
 select is((select count(*) from public.admins), 0::bigint, 'anon cannot read admins');
 
-select lives_ok(
+select throws_ok(
   $$insert into public.appointments (name, phone, branch_id)
     values ('Visitor', '8888888888', '10000000-0000-0000-0000-000000000001')$$,
-  'anon can book an appointment at a published branch');
+  '42501', null, 'anon cannot insert an appointment directly (the server does it)');
 select throws_ok(
-  $$insert into public.appointments (name, phone, branch_id)
-    values ('Visitor', '8888888888', '10000000-0000-0000-0000-000000000002')$$,
-  '42501', null, 'anon cannot book at an unpublished branch');
-select throws_ok(
-  $$insert into public.appointments (name, phone, branch_id, status)
-    values ('Visitor', '8888888888', '10000000-0000-0000-0000-000000000001', 'confirmed')$$,
-  '42501', null, 'anon cannot set an appointment status');
-select throws_ok(
-  $$insert into public.appointments (name, phone, branch_id, internal_notes)
-    values ('Visitor', '8888888888', '10000000-0000-0000-0000-000000000001', 'note')$$,
-  '42501', null, 'anon cannot write internal notes');
-select lives_ok(
   $$insert into public.enquiries (name, email, message) values ('Visitor', 'v@test.local', 'Hi')$$,
-  'anon can send an enquiry');
-select throws_ok(
-  $$insert into public.enquiries (name, email, message, status) values ('Visitor', 'v@test.local', 'Hi', 'closed')$$,
-  '42501', null, 'anon cannot set an enquiry status');
+  '42501', null, 'anon cannot insert an enquiry directly (the server does it)');
 
 select lives_ok($$update public.appointments set status = 'cancelled'$$, 'anon update runs but matches no rows');
 select lives_ok($$delete from public.enquiries$$, 'anon delete runs but matches no rows');
@@ -99,6 +84,13 @@ select throws_ok(
   $$insert into public.services (title, slug) values ('Sneaky', 'sneaky')$$,
   '42501', null, 'non-admin cannot write content');
 select is((select count(*) from public.admins), 0::bigint, 'non-admin cannot read admins');
+select throws_ok(
+  $$insert into public.appointments (name, phone, branch_id)
+    values ('Visitor', '8888888888', '10000000-0000-0000-0000-000000000001')$$,
+  '42501', null, 'non-admin cannot insert an appointment directly');
+select throws_ok(
+  $$insert into public.enquiries (name, email, message) values ('Visitor', 'v@test.local', 'Hi')$$,
+  '42501', null, 'non-admin cannot insert an enquiry directly');
 select lives_ok($$update public.branches set name = 'Hacked'$$, 'non-admin update runs but matches no rows');
 
 -- Visitors' attempted changes had no effect.
@@ -115,8 +107,8 @@ set local role authenticated;
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000a1', true);
 
 select is((select count(*) from public.branches), 2::bigint, 'admin reads unpublished branches too');
-select is((select count(*) from public.appointments), 2::bigint, 'admin reads appointments');
-select is((select count(*) from public.enquiries), 2::bigint, 'admin reads enquiries');
+select is((select count(*) from public.appointments), 1::bigint, 'admin reads appointments');
+select is((select count(*) from public.enquiries), 1::bigint, 'admin reads enquiries');
 select lives_ok(
   $$update public.appointments set status = 'confirmed', internal_notes = 'called' where id = '40000000-0000-0000-0000-000000000001'$$,
   'admin can update appointments');

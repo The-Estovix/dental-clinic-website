@@ -2,12 +2,27 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 let hasEnv = true;
+let published = true;
 const rpc = vi.fn();
 const insert = vi.fn();
 const from = vi.fn(() => ({ insert }));
+const publicFrom = vi.fn(() => ({
+  select: () => ({
+    eq: () => ({
+      maybeSingle: async () => ({
+        data: published ? { id: "x" } : null,
+        error: null,
+      }),
+    }),
+  }),
+}));
 vi.mock("@/lib/supabase/public", () => ({
-  createPublicClient: () => ({ rpc, from }),
+  createPublicClient: () => ({ from: publicFrom }),
   hasSupabaseEnv: () => hasEnv,
+}));
+vi.mock("@/lib/supabase/service", () => ({
+  createServiceClient: () => ({ rpc, from }),
+  hasServiceEnv: () => hasEnv,
 }));
 vi.mock("next/headers", () => ({
   headers: async () =>
@@ -50,6 +65,7 @@ const enquiry = {
 beforeEach(() => {
   vi.clearAllMocks();
   hasEnv = true;
+  published = true;
   rpc.mockResolvedValue({ data: true, error: null });
   insert.mockResolvedValue({ error: null });
 });
@@ -127,6 +143,22 @@ describe("submitAppointment", () => {
     expect(insert).not.toHaveBeenCalled();
   });
 
+  it("stores nothing for a branch or service that is not published", async () => {
+    published = false;
+    const result = await submitAppointment({}, form(booking));
+    expect(result.error).toMatch(/call us/i);
+    expect(publicFrom).toHaveBeenCalledWith("branches");
+    expect(rpc).not.toHaveBeenCalled();
+    expect(insert).not.toHaveBeenCalled();
+  });
+
+  it("checks the chosen service is published too", async () => {
+    const service = "22222222-2222-4222-8222-222222222222";
+    await submitAppointment({}, form({ ...booking, serviceId: service }));
+    expect(publicFrom).toHaveBeenCalledWith("services");
+    expect(insert.mock.calls[0][0]).toMatchObject({ service_id: service });
+  });
+
   it("reports a database failure without leaking details", async () => {
     insert.mockResolvedValue({ error: { message: "secret detail" } });
     const result = await submitAppointment({}, form(booking));
@@ -144,6 +176,16 @@ describe("submitEnquiry", () => {
       branch_id: null,
       email: "asha@example.com",
     });
+  });
+
+  it("stores nothing for an enquiry about an unpublished branch", async () => {
+    published = false;
+    const result = await submitEnquiry(
+      {},
+      form({ ...enquiry, branchId: BRANCH }),
+    );
+    expect(result.error).toMatch(/call us/i);
+    expect(insert).not.toHaveBeenCalled();
   });
 
   it("needs a way to reach the sender and a message", async () => {
