@@ -1,12 +1,13 @@
 import { cn } from "@/lib/cn";
 
+// Colour is never the only signal: every pill also carries its text label.
 const tone: Record<string, string> = {
-  new: "bg-navy text-cloud",
-  confirmed: "bg-tint text-navy",
-  replied: "bg-tint text-navy",
-  completed: "border border-line bg-surface text-navy",
-  closed: "border border-line bg-surface text-navy",
-  cancelled: "border border-line bg-surface text-navy/80",
+  new: "bg-accent text-white",
+  confirmed: "bg-tint text-accent",
+  replied: "bg-tint text-accent",
+  completed: "bg-cloud text-navy",
+  closed: "bg-cloud text-navy",
+  cancelled: "bg-danger/10 text-danger",
 };
 
 export function StatusPill({
@@ -19,10 +20,11 @@ export function StatusPill({
   return (
     <span
       className={cn(
-        "inline-block rounded-full px-3 py-0.5 text-xs font-medium",
+        "inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium",
         tone[status] ?? tone.closed,
       )}
     >
+      <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />
       {label}
     </span>
   );

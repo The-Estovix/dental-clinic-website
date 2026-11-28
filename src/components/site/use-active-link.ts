@@ -17,7 +17,8 @@ const OFFSET = 140;
  * scroll position; on a treatment page it is the Treatments link; elsewhere nothing is active.
  */
 export function useActiveHref(): string | null {
-  const pathname = usePathname();
+  // usePathname can be null outside the App Router (for example in unit tests).
+  const pathname = usePathname() ?? "";
   const [section, setSection] = useState<string | null>(null);
 
   useEffect(() => {

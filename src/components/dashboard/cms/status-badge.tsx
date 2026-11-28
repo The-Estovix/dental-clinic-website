@@ -12,10 +12,11 @@ export function StatusBadge({
   return (
     <span
       className={cn(
-        "inline-block rounded-full px-3 py-0.5 text-xs font-medium",
-        on ? "bg-tint text-navy" : "border border-line bg-surface text-navy/80",
+        "inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium",
+        on ? "bg-tint text-accent" : "bg-cloud text-navy/70",
       )}
     >
+      <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />
       {on ? onLabel : offLabel}
     </span>
   );
