@@ -35,8 +35,9 @@ Steps to put the site live once the owner provides the accounts. Nothing here ha
 | `NEXT_PUBLIC_SITE_URL`                 | The live domain with `https://`, no trailing slash |
 | `NEXT_PUBLIC_SUPABASE_URL`             | The hosted project URL                             |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | The hosted publishable key                         |
+| `SUPABASE_SERVICE_ROLE_KEY`            | The hosted secret (service-role) key, server only  |
 
-Never add the service-role key to Vercel. The app does not read it. 3. Add the domain under Domains and set the DNS records Vercel shows. Wait for the certificate. 4. Deploy, then confirm `NEXT_PUBLIC_SITE_URL` matches the domain exactly. The password reset link is built only from it in production.
+`SUPABASE_SERVICE_ROLE_KEY` lets the server save booking and enquiry forms, because visitors can no longer insert rows directly (this stops anyone with the public key from skipping the rate limit). It has no `NEXT_PUBLIC_` prefix, so it is never sent to the browser. Mark it Sensitive in Vercel, never print it in logs, and never use it anywhere else in the app. Without it the forms show the "please call us" message. 3. Add the domain under Domains and set the DNS records Vercel shows. Wait for the certificate. 4. Deploy, then confirm `NEXT_PUBLIC_SITE_URL` matches the domain exactly. The password reset link is built only from it in production.
 
 ## 3. Owner account
 

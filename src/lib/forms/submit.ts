@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { headers } from "next/headers";
 import { createPublicClient, hasSupabaseEnv } from "@/lib/supabase/public";
+import { createServiceClient, hasServiceEnv } from "@/lib/supabase/service";
 
 /** What a public form action hands back to the form. */
 export type SubmitState = {
@@ -38,4 +39,7 @@ export async function visitorKey(form: string) {
   return `${form}:${createHash("sha256").update(ip).digest("hex").slice(0, 40)}`;
 }
 
-export { createPublicClient, hasSupabaseEnv };
+/** The forms need both the public client (published-row checks) and the server key (insert). */
+export const hasFormEnv = () => hasSupabaseEnv() && hasServiceEnv();
+
+export { createPublicClient, createServiceClient };
