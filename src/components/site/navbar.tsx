@@ -18,7 +18,7 @@ export function Navbar({
       <Container className="relative flex h-16 items-center justify-between gap-4">
         <Link
           href="/"
-          className="flex items-center gap-3 font-serif text-xl sm:text-2xl"
+          className="flex items-center gap-3 font-semibold tracking-tight text-xl sm:text-2xl"
         >
           {logoUrl && (
             <Image
@@ -35,7 +35,10 @@ export function Navbar({
           <ul className="flex items-center gap-8 text-sm font-medium">
             {navLinks.map((link) => (
               <li key={link.href}>
-                <Link href={link.href} className="hover:underline">
+                <Link
+                  href={link.href}
+                  className="transition-colors hover:text-accent"
+                >
                   {link.label}
                 </Link>
               </li>

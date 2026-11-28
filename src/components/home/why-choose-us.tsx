@@ -16,7 +16,7 @@ export function WhyChooseUs() {
     <Section id="why-choose-us" tone="white" className="scroll-mt-16">
       <div className="grid gap-8 lg:grid-cols-[1fr_1.2fr] lg:gap-16">
         <div>
-          <p className="text-sm font-medium uppercase tracking-wide text-deep">
+          <p className="text-sm font-medium uppercase tracking-wide text-accent">
             Why Choose Us
           </p>
           <h2 className="mt-3 text-4xl sm:text-5xl">
@@ -34,7 +34,7 @@ export function WhyChooseUs() {
               <div className="flex h-full items-start gap-3 rounded-card bg-cloud p-5">
                 <CircleCheck
                   aria-hidden="true"
-                  className="mt-0.5 size-6 shrink-0 text-steel"
+                  className="mt-0.5 size-6 shrink-0 text-accent"
                 />
                 <span className="text-lg">{point}</span>
               </div>

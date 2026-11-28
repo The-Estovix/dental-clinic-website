@@ -1,4 +1,4 @@
-import { Sparkles } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { Stagger, StaggerItem } from "@/components/motion/stagger";
@@ -19,9 +19,9 @@ export function Treatments({ services }: { services: Service[] }) {
       <Stagger className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {services.map((service) => (
           <StaggerItem key={service.id}>
-            <div className="group h-full overflow-hidden rounded-card bg-surface shadow-card transition duration-300 hover:-translate-y-1 hover:shadow-lift motion-reduce:transform-none">
+            <div className="group relative flex h-full flex-col overflow-hidden rounded-card bg-surface shadow-card transition duration-300 hover:-translate-y-0.5 hover:shadow-lift motion-reduce:transform-none">
               {service.imageUrl ? (
-                <div className="relative aspect-[3/2] bg-gradient-to-br from-ice to-mist">
+                <div className="relative aspect-[3/2] bg-gradient-to-br from-tint to-tint-strong">
                   <Image
                     src={service.imageUrl}
                     alt={service.title}
@@ -30,24 +30,24 @@ export function Treatments({ services }: { services: Service[] }) {
                     className="object-cover"
                   />
                 </div>
-              ) : (
-                <div
-                  aria-hidden="true"
-                  className="flex aspect-[3/2] items-center justify-center bg-gradient-to-br from-ice to-mist"
-                >
-                  <Sparkles className="size-10 text-navy/40 transition-transform duration-300 group-hover:scale-110 motion-reduce:transform-none" />
-                </div>
-              )}
-              <div className="p-6">
+              ) : null}
+              <div className="flex flex-1 flex-col p-6">
                 <h3 className="text-2xl">
                   <Link
                     href={`/treatments/${service.slug}`}
-                    className="underline-offset-4 hover:underline"
+                    className="after:absolute after:inset-0"
                   >
                     {service.title}
                   </Link>
                 </h3>
                 <p className="mt-2 text-navy/80">{service.shortDescription}</p>
+                <span
+                  aria-hidden="true"
+                  className="mt-auto flex items-center gap-1.5 pt-5 text-sm font-medium text-accent"
+                >
+                  Learn more
+                  <ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-1 motion-reduce:transform-none" />
+                </span>
               </div>
             </div>
           </StaggerItem>

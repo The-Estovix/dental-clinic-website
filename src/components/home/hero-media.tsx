@@ -51,7 +51,7 @@ export function HeroMedia(props: HeroMediaProps) {
 
   return (
     <div
-      className={`absolute inset-0 overflow-hidden bg-ice${canSwitch ? " cursor-pointer" : ""}`}
+      className={`absolute inset-0 overflow-hidden bg-tint${canSwitch ? " cursor-pointer" : ""}`}
       onClick={canSwitch ? next : undefined}
     >
       {posterUrl ? (
@@ -66,7 +66,7 @@ export function HeroMedia(props: HeroMediaProps) {
       ) : (
         <div
           data-testid="hero-placeholder"
-          className="absolute inset-0 flex items-end justify-center bg-gradient-to-b from-ice to-mist p-8 text-center text-sm text-navy"
+          className="absolute inset-0 flex items-end justify-center bg-gradient-to-b from-tint to-tint-strong p-8 text-center text-sm text-navy"
         >
           Placeholder: clinic video or photo goes here
         </div>

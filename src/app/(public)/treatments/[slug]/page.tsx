@@ -54,7 +54,7 @@ export default async function TreatmentPage(
           </p>
         ))}
         {service.imageUrl && (
-          <div className="relative mt-8 aspect-[3/2] max-w-2xl overflow-hidden rounded-card bg-gradient-to-br from-ice to-mist">
+          <div className="relative mt-8 aspect-[3/2] max-w-2xl overflow-hidden rounded-card bg-gradient-to-br from-tint to-tint-strong">
             <Image
               src={service.imageUrl}
               alt={service.title}
@@ -97,7 +97,7 @@ export default async function TreatmentPage(
               <li key={branch.id}>
                 <Link
                   href={`/branches/${branch.slug}`}
-                  className="inline-block rounded-full bg-ice px-4 py-2 transition hover:bg-mist"
+                  className="inline-block rounded-full bg-tint px-4 py-2 transition hover:bg-tint-strong"
                 >
                   {branch.name}
                 </Link>

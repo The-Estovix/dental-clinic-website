@@ -75,13 +75,13 @@ export function BranchesSection({
                       {offered.slice(0, MAX_CHIPS).map((service) => (
                         <li
                           key={service.id}
-                          className="rounded-full bg-ice px-3 py-1 text-sm"
+                          className="rounded-full bg-tint px-3 py-1 text-sm"
                         >
                           {service.title}
                         </li>
                       ))}
                       {offered.length > MAX_CHIPS && (
-                        <li className="rounded-full bg-ice px-3 py-1 text-sm">
+                        <li className="rounded-full bg-tint px-3 py-1 text-sm">
                           <Link
                             href={`/branches/${branch.slug}`}
                             className="underline-offset-4 hover:underline"

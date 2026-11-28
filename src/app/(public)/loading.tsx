@@ -11,11 +11,11 @@ export default function Loading() {
     >
       <Container className="grid gap-10 lg:grid-cols-[1.1fr_0.9fr]">
         <div className="space-y-6">
-          <div className="h-16 w-4/5 rounded-control bg-ice" />
-          <div className="h-5 w-3/5 rounded-control bg-ice" />
-          <div className="h-14 w-48 rounded-full bg-ice" />
+          <div className="h-16 w-4/5 rounded-control bg-tint" />
+          <div className="h-5 w-3/5 rounded-control bg-tint" />
+          <div className="h-14 w-48 rounded-full bg-tint" />
         </div>
-        <div className="mx-auto aspect-[4/5] w-full max-w-sm rounded-t-[999px] bg-ice" />
+        <div className="mx-auto aspect-[4/5] w-full max-w-sm rounded-t-[999px] bg-tint" />
       </Container>
     </main>
   );

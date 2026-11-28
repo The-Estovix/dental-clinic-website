@@ -12,7 +12,7 @@ The project is built in phases. Phases 0 to 6 are built: foundation, public home
 ## Tech stack
 
 - Next.js 16 (App Router), React 19, TypeScript
-- Tailwind CSS 4, DM Serif Display and DM Sans through `next/font`
+- Tailwind CSS 4, Geist through `next/font`
 - Supabase (`@supabase/ssr`, `@supabase/supabase-js`) for Auth, PostgreSQL and Storage
 - Zod for form and auth validation
 - Vitest and Testing Library for unit tests, Playwright and axe for browser and accessibility tests

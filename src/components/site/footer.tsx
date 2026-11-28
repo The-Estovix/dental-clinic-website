@@ -28,7 +28,9 @@ export function Footer({ settings, branches }: FooterProps) {
                 className="mb-3 h-14 w-14 rounded-control bg-cloud object-contain p-1"
               />
             )}
-            <p className="font-serif text-3xl">{settings.clinicName}</p>
+            <p className="font-semibold tracking-tight text-3xl">
+              {settings.clinicName}
+            </p>
             <p className="mt-2 text-cloud/80">{settings.tagline}</p>
             <ul className="mt-6 flex gap-5 text-sm">
               <li>
@@ -53,7 +55,9 @@ export function Footer({ settings, branches }: FooterProps) {
           <div className="grid gap-8 sm:grid-cols-2">
             {branches.map((branch) => (
               <div key={branch.id}>
-                <h2 className="font-serif text-xl">{branch.name}</h2>
+                <h2 className="font-semibold tracking-tight text-xl">
+                  {branch.name}
+                </h2>
                 <p className="mt-2 text-sm text-cloud/80">{branch.address}</p>
                 <ul className="mt-2 text-sm">
                   {branch.phones.map((phone) => (
@@ -83,7 +87,7 @@ export function Footer({ settings, branches }: FooterProps) {
           </div>
 
           <nav aria-label="Footer">
-            <h2 className="font-serif text-xl">Explore</h2>
+            <h2 className="font-semibold tracking-tight text-xl">Explore</h2>
             <ul className="mt-2 flex flex-col gap-1 text-sm">
               {navLinks.map((link) => (
                 <li key={link.href}>

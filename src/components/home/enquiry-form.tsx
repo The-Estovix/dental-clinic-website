@@ -83,7 +83,7 @@ export function EnquiryForm({ branches }: { branches: Branch[] }) {
             ref={successRef}
             tabIndex={-1}
             role="status"
-            className="rounded-card bg-ice p-8"
+            className="rounded-card bg-tint p-8"
           >
             <h3 className="text-3xl">Thank you, {sentTo}</h3>
             <p className="mt-3 text-navy/80">

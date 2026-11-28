@@ -45,7 +45,7 @@ export function MobileMenu() {
                 <Link
                   href={link.href}
                   onClick={() => setOpen(false)}
-                  className="block rounded-control px-3 py-3 text-lg hover:bg-ice"
+                  className="block rounded-control px-3 py-3 text-lg hover:bg-tint"
                 >
                   {link.label}
                 </Link>

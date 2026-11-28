@@ -74,7 +74,10 @@ export function DeleteButton({
         aria-labelledby={`delete-${id}`}
         className="m-auto w-[min(28rem,calc(100vw-2rem))] rounded-card bg-surface p-6 text-navy shadow-card backdrop:bg-ink/50"
       >
-        <h2 id={`delete-${id}`} className="font-serif text-2xl">
+        <h2
+          id={`delete-${id}`}
+          className="font-semibold tracking-tight text-2xl"
+        >
           Delete {title}?
         </h2>
         <p className="mt-2 text-navy/80">

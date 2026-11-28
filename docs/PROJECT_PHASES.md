@@ -20,7 +20,7 @@ Status values: Not started, In progress, Done (gate passed and owner approved).
 | 7     | Hardening and launch                   | In progress |            |
 | 8     | SEO                                    | Not started |            |
 
-Design direction: C layout (arched video hero) with the client blue palette: ink `#021024`, navy `#052659`, steel `#5483B3`, mist `#7DA0CA`, ice `#C1E8FF`, plus derived cloud `#F4FAFF` for page backgrounds. Fonts: DM Serif Display and DM Sans.
+Design direction: "calm clinical", refreshed on `feat/design-refresh`. White and neutral surfaces, navy `#052659` for text and primary actions, one teal accent `#0F766E` (tints `#E6F5F2` and `#B9E3DC`), hairline card borders instead of shadows. Font: Geist. The first-visit splash screen was removed.
 
 ---
 
@@ -30,7 +30,7 @@ Checked against the code in the repo. Lint, typecheck and 109 unit tests pass. B
 
 | Phase | Feature                                                                                         | Built | Note                                                                                              |
 | ----- | ----------------------------------------------------------------------------------------------- | ----- | ------------------------------------------------------------------------------------------------- |
-| 0     | Design tokens, DM Serif Display and DM Sans fonts                                               | Yes   |                                                                                                   |
+| 0     | Design tokens, Geist font (was DM Serif Display and DM Sans)                                    | Yes   |                                                                                                   |
 | 0     | Base components (button, link, card, input, textarea, select, section, container)               | Yes   | Link is `ButtonLink`; no separate text-link component                                             |
 | 0     | `(public)` and `dashboard` route groups, `/design-system` preview                               | Yes   | `/design-system` was removed in Phase 7A                                                          |
 | 1     | Navbar with mobile menu, footer, sticky call and WhatsApp bar                                   | Yes   |                                                                                                   |

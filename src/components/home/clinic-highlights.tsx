@@ -44,7 +44,7 @@ export function ClinicHighlights() {
             <div className="h-full rounded-card bg-surface p-6 shadow-card">
               <span
                 aria-hidden="true"
-                className="flex size-12 items-center justify-center rounded-full bg-ice text-navy"
+                className="flex size-12 items-center justify-center rounded-full bg-tint text-accent"
               >
                 <Icon className="size-6" />
               </span>

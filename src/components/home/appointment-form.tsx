@@ -167,7 +167,7 @@ export function AppointmentForm({
             ))}
           </ol>
 
-          <div className="mt-8 rounded-card bg-ice p-6">
+          <div className="mt-8 rounded-card bg-tint p-6">
             {selected ? (
               <>
                 <p className="flex items-center gap-2 font-medium">
@@ -235,7 +235,7 @@ export function AppointmentForm({
                 {submitted.details.map((detail) => (
                   <li
                     key={detail}
-                    className="rounded-full bg-ice px-4 py-1.5 text-sm"
+                    className="rounded-full bg-tint px-4 py-1.5 text-sm"
                   >
                     {detail}
                   </li>

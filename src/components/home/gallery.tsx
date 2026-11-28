@@ -41,7 +41,7 @@ export function Gallery({ items }: { items: MediaItem[] }) {
             onClick={() => setCategory(name)}
             className={cn(
               "h-11 rounded-full border border-navy px-5 text-sm font-medium transition-colors",
-              category === name ? "bg-navy text-cloud" : "hover:bg-ice",
+              category === name ? "bg-navy text-cloud" : "hover:bg-tint",
             )}
           >
             {name}
@@ -56,7 +56,7 @@ export function Gallery({ items }: { items: MediaItem[] }) {
               type="button"
               onClick={() => setOpenId(item.id)}
               aria-label={`Open ${item.caption}`}
-              className="group relative block aspect-[4/3] w-full overflow-hidden rounded-card bg-ice text-left shadow-card"
+              className="group relative block aspect-[4/3] w-full overflow-hidden rounded-card bg-tint text-left shadow-card"
             >
               {item.url ? (
                 <Image
@@ -67,7 +67,7 @@ export function Gallery({ items }: { items: MediaItem[] }) {
                   className="object-cover transition-transform duration-300 group-hover:scale-105"
                 />
               ) : (
-                <span className="absolute inset-0 bg-gradient-to-br from-ice to-mist" />
+                <span className="absolute inset-0 bg-gradient-to-br from-tint to-tint-strong" />
               )}
               <span className="absolute inset-x-0 bottom-0 bg-ink/70 px-3 py-2 text-sm text-cloud">
                 {item.caption}

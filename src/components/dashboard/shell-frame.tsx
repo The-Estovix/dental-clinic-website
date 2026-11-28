@@ -35,7 +35,12 @@ export function ShellFrame({
           )}
         >
           <div className="flex items-center justify-between gap-2">
-            <p className={cn("font-serif text-xl", collapsed && "md:sr-only")}>
+            <p
+              className={cn(
+                "font-semibold tracking-tight text-xl",
+                collapsed && "md:sr-only",
+              )}
+            >
               Diligent Dental Studio
             </p>
             <button
@@ -43,7 +48,7 @@ export function ShellFrame({
               aria-expanded={open}
               aria-controls="dashboard-menu"
               onClick={() => setOpen((v) => !v)}
-              className="rounded-control p-2 hover:bg-ice md:hidden"
+              className="rounded-control p-2 hover:bg-tint md:hidden"
             >
               {open ? (
                 <X aria-hidden="true" className="size-5" />
@@ -58,7 +63,7 @@ export function ShellFrame({
               type="button"
               aria-pressed={collapsed}
               onClick={() => setCollapsed((v) => !v)}
-              className="hidden rounded-control p-2 hover:bg-ice md:block"
+              className="hidden rounded-control p-2 hover:bg-tint md:block"
             >
               {collapsed ? (
                 <PanelLeftOpen aria-hidden="true" className="size-5" />

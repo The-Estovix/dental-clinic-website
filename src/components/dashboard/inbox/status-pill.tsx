@@ -2,8 +2,8 @@ import { cn } from "@/lib/cn";
 
 const tone: Record<string, string> = {
   new: "bg-navy text-cloud",
-  confirmed: "bg-ice text-navy",
-  replied: "bg-ice text-navy",
+  confirmed: "bg-tint text-navy",
+  replied: "bg-tint text-navy",
   completed: "border border-line bg-surface text-navy",
   closed: "border border-line bg-surface text-navy",
   cancelled: "border border-line bg-surface text-navy/80",

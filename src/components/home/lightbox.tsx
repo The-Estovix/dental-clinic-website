@@ -47,7 +47,7 @@ export function Lightbox({ items, index, onClose, onChange }: LightboxProps) {
     >
       {item && (
         <div>
-          <div className="relative aspect-[4/3] overflow-hidden rounded-control bg-ice">
+          <div className="relative aspect-[4/3] overflow-hidden rounded-control bg-tint">
             {item.url ? (
               <Image
                 src={item.url}
@@ -59,7 +59,7 @@ export function Lightbox({ items, index, onClose, onChange }: LightboxProps) {
             ) : (
               <div
                 data-testid="lightbox-placeholder"
-                className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-ice to-mist p-6 text-center"
+                className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-tint to-tint-strong p-6 text-center"
               >
                 Placeholder: {item.caption}
               </div>

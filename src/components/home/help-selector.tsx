@@ -38,11 +38,11 @@ export function HelpSelector() {
           <StaggerItem key={label}>
             <Link
               href={`${bookingHref}?reason=${encodeURIComponent(label)}`}
-              className="group flex h-full flex-col items-center gap-4 rounded-card bg-surface p-6 text-center shadow-card transition duration-300 hover:-translate-y-1 hover:shadow-lift motion-reduce:transform-none"
+              className="group flex h-full flex-col items-center gap-4 rounded-card bg-surface p-6 text-center shadow-card transition duration-300 hover:-translate-y-0.5 hover:shadow-lift motion-reduce:transform-none"
             >
               <span
                 aria-hidden="true"
-                className="flex size-14 items-center justify-center rounded-full bg-ice text-navy transition-transform duration-300 group-hover:scale-110 motion-reduce:transform-none"
+                className="flex size-14 items-center justify-center rounded-full bg-tint text-accent transition-transform duration-300 group-hover:scale-110 motion-reduce:transform-none"
               >
                 <Icon className="size-7" />
               </span>
