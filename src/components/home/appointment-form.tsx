@@ -87,10 +87,10 @@ export function AppointmentForm({
   const fallbackPhone = branches[0]?.phones[0];
 
   return (
-    <Section id="appointment" tone="white" className="scroll-mt-16">
+    <Section id="appointment" tone="white">
       <div className="grid gap-10 lg:grid-cols-[1fr_1.2fr] lg:gap-16">
         <div>
-          <h2 className="text-4xl sm:text-5xl">Book an appointment</h2>
+          <h1 className="text-4xl sm:text-5xl">Book an appointment</h1>
           <p className="mt-4 max-w-prose text-lg text-navy/80">
             Tell us when suits you and we will confirm by phone.
           </p>
