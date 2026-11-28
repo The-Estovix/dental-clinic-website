@@ -16,7 +16,7 @@ async function signIn(page: Page) {
 }
 
 async function book(page: Page, name: string) {
-  await page.goto("/");
+  await page.goto("/book-appointment");
   const form = page.locator("#appointment");
   await form.getByLabel("Full name").fill(name);
   await form.getByLabel("Phone").fill("9876543210");

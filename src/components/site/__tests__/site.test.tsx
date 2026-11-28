@@ -39,7 +39,7 @@ describe("Navbar", () => {
     }
     expect(
       screen.getAllByRole("link", { name: "Book Appointment" })[0],
-    ).toHaveAttribute("href", "/#appointment");
+    ).toHaveAttribute("href", "/book-appointment");
   });
 });
 

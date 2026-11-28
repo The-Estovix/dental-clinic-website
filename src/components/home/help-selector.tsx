@@ -37,7 +37,7 @@ export function HelpSelector() {
         {needs.map(({ label, Icon }) => (
           <StaggerItem key={label}>
             <Link
-              href={bookingHref}
+              href={`${bookingHref}?reason=${encodeURIComponent(label)}`}
               className="group flex h-full flex-col items-center gap-4 rounded-card bg-surface p-6 text-center shadow-card transition duration-300 hover:-translate-y-1 hover:shadow-lift motion-reduce:transform-none"
             >
               <span

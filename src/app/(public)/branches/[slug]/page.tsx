@@ -67,7 +67,9 @@ export default async function BranchPage(props: PageProps<"/branches/[slug]">) {
           <ButtonLink href={branch.mapUrl} variant="outline">
             Get directions
           </ButtonLink>
-          <ButtonLink href="/#appointment">Book an appointment</ButtonLink>
+          <ButtonLink href={`/book-appointment?branch=${branch.slug}`}>
+            Book an appointment
+          </ButtonLink>
         </div>
       </Section>
 

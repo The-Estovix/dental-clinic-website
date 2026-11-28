@@ -7,6 +7,11 @@ import { AppointmentForm } from "../appointment-form";
 import { Gallery } from "../gallery";
 import { Testimonials } from "../testimonials";
 
+let mockParams = new URLSearchParams();
+vi.mock("next/navigation", () => ({
+  useSearchParams: () => mockParams,
+}));
+
 const submitAppointment = vi.fn();
 vi.mock("@/app/(public)/actions", () => ({
   submitAppointment: (...args: unknown[]) => submitAppointment(...args),
@@ -197,5 +202,48 @@ describe("AppointmentForm", () => {
       />,
     );
     expect(screen.getByLabelText("Treatment (optional)")).toBeInTheDocument();
+  });
+
+  it("shows the chosen branch's address and hours beside the form", async () => {
+    const user = userEvent.setup();
+    render(<AppointmentForm branches={branches} />);
+    expect(
+      screen.getByText("Choose a branch to see its address and opening hours."),
+    ).toBeInTheDocument();
+    await user.selectOptions(screen.getByLabelText("Branch"), branches[0].id);
+    expect(screen.getByText(branches[0].address)).toBeInTheDocument();
+  });
+
+  it("starts with the branch, treatment and reason from the link", () => {
+    mockParams = new URLSearchParams(
+      `branch=${branches[0].slug}&treatment=implants&reason=Tooth%20Pain`,
+    );
+    render(
+      <AppointmentForm
+        branches={branches}
+        services={[
+          { id: "s1", title: "Orthodontics", slug: "orthodontics" },
+          { id: "s2", title: "Implants", slug: "implants" },
+        ]}
+      />,
+    );
+    mockParams = new URLSearchParams();
+    expect(screen.getByLabelText("Branch")).toHaveValue(branches[0].id);
+    expect(screen.getByLabelText("Treatment (optional)")).toHaveValue("s2");
+    expect(screen.getByLabelText("Message (optional)")).toHaveValue(
+      "Reason for visit: Tooth Pain",
+    );
+  });
+
+  it("summarises the request in the success message", async () => {
+    submitAppointment.mockResolvedValue({ ok: true, name: "Asha Nair" });
+    const user = userEvent.setup();
+    render(<AppointmentForm branches={branches} />);
+    await fillValid(user);
+    await user.click(screen.getByRole("checkbox"));
+    await submit(user);
+    expect(await screen.findByRole("status")).toHaveTextContent(
+      branches[0].name,
+    );
   });
 });

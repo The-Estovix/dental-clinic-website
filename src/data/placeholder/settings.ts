@@ -10,7 +10,7 @@ export const settings: WebsiteSettings = {
     heading: "Gentle, specialist dental care.",
     description:
       "Thoughtful treatment for the whole family, in a calm and friendly clinic.",
-    primaryCta: { label: "Book Appointment", href: "/#appointment" },
+    primaryCta: { label: "Book Appointment", href: "/book-appointment" },
     secondaryCta: { label: "Our treatments", href: "/#treatments" },
     videoUrls: [],
     posterUrl: null,

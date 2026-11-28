@@ -1,5 +1,4 @@
 import { About } from "@/components/home/about";
-import { AppointmentForm } from "@/components/home/appointment-form";
 import { BranchesSection } from "@/components/home/branches-section";
 import { ClinicHighlights } from "@/components/home/clinic-highlights";
 import { Doctors } from "@/components/home/doctors";
@@ -40,7 +39,6 @@ export default async function Home() {
       <Doctors doctors={doctors} branches={branches} />
       <Gallery items={media} />
       <Testimonials items={testimonials} />
-      <AppointmentForm branches={branches} services={services} />
       <EnquiryForm branches={branches} />
     </main>
   );
