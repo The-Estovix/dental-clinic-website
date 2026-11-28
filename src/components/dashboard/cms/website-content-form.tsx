@@ -137,7 +137,7 @@ export function WebsiteContentForm({ saved }: { saved: WebsiteContentValues }) {
             name="primaryHref"
             defaultValue={val("primaryHref")}
             error={e.primaryHref}
-            hint="For example /#appointment or https://…"
+            hint="For example /book-appointment or https://…"
           />
           <Input
             label="Second button text"

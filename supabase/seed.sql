@@ -13,7 +13,7 @@ insert into public.website_settings (
   'Diligent Dental Studio', 'Counting smiles ahead.',
   'Gentle, specialist dental care.',
   'Thoughtful treatment for the whole family, in a calm and friendly clinic.',
-  'Book Appointment', '/#appointment', 'Our treatments', '/#treatments', 'Inside the clinic',
+  'Book Appointment', '/book-appointment', 'Our treatments', '/#treatments', 'Inside the clinic',
   '[]', 'Care that takes its time',
   array[
     'Diligent Dental Studio offers dental care built around comfort, clear explanations and results that last.',

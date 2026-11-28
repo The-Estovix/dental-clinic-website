@@ -133,7 +133,7 @@ test("testimonials section is hidden while there are none", async ({
 test("appointment form shows errors, including the consent tick", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/book-appointment");
   const form = page.locator("#appointment");
   await form.getByRole("button", { name: "Request appointment" }).click();
   await expect(form.getByText("Enter your full name")).toBeVisible();

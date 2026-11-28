@@ -65,7 +65,10 @@ export default async function TreatmentPage(
             />
           </div>
         )}
-        <ButtonLink href="/#appointment" className="mt-8">
+        <ButtonLink
+          href={`/book-appointment?treatment=${service.slug}`}
+          className="mt-8"
+        >
           Book an appointment
         </ButtonLink>
       </Section>

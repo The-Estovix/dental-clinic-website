@@ -8,4 +8,4 @@ export const navLinks = [
   { label: "Contact", href: "/#contact" },
 ] as const;
 
-export const bookingHref = "/#appointment";
+export const bookingHref = "/book-appointment";
