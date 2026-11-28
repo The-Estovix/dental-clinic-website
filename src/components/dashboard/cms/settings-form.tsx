@@ -34,7 +34,7 @@ export function SettingsForm({ saved }: { saved: SettingsValues }) {
   return (
     <form action={action} className="flex flex-col gap-6" noValidate>
       <Card className="flex flex-col gap-5">
-        <h2 className="font-serif text-2xl">Clinic</h2>
+        <h2 className="font-semibold tracking-tight text-2xl">Clinic</h2>
         <Input
           label="Clinic name"
           name="clinicName"
@@ -57,7 +57,9 @@ export function SettingsForm({ saved }: { saved: SettingsValues }) {
       </Card>
 
       <Card className="flex flex-col gap-5">
-        <h2 className="font-serif text-2xl">Contact and social</h2>
+        <h2 className="font-semibold tracking-tight text-2xl">
+          Contact and social
+        </h2>
         <p className="text-sm text-navy/80">
           Phone numbers, addresses and opening hours are set for each branch.
         </p>
@@ -93,7 +95,9 @@ export function SettingsForm({ saved }: { saved: SettingsValues }) {
       </Card>
 
       <Card className="flex flex-col gap-5">
-        <h2 className="font-serif text-2xl">Search and sharing defaults</h2>
+        <h2 className="font-semibold tracking-tight text-2xl">
+          Search and sharing defaults
+        </h2>
         <Input
           label="Page title"
           name="seoTitle"

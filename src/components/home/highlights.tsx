@@ -16,7 +16,7 @@ export function Highlights({ highlights }: { highlights: Highlight[] }) {
           {highlights.map((item) => (
             <div key={item.label} className="flex flex-col-reverse">
               <dt className="text-sm text-navy/80">{item.label}</dt>
-              <dd className="font-serif text-4xl">
+              <dd className="font-semibold tracking-tight text-4xl text-accent">
                 <CountUp value={item.value} />
               </dd>
             </div>

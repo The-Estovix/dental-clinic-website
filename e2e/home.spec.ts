@@ -40,7 +40,9 @@ test("phone: menu opens by keyboard, sticky bar shows, no sideways scroll", asyn
 }) => {
   await page.setViewportSize({ width: 375, height: 800 });
   await page.goto("/");
-  await expect(page.getByRole("link", { name: "WhatsApp" })).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "WhatsApp", exact: true }),
+  ).toBeVisible();
 
   const toggle = page.getByRole("button", { name: "Menu" });
   await toggle.focus();

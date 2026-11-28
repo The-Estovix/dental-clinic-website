@@ -49,7 +49,7 @@ function HeroVideos({
             return (
               <li key={url} className="flex flex-col gap-2">
                 {embed ? (
-                  <div className="flex h-24 w-40 flex-col items-center justify-center gap-1 rounded-control border border-line bg-ice p-2 text-center text-xs text-navy">
+                  <div className="flex h-24 w-40 flex-col items-center justify-center gap-1 rounded-control border border-line bg-tint p-2 text-center text-xs text-navy">
                     <span className="font-medium">
                       {embed.kind === "youtube" ? "YouTube" : "Instagram"} video{" "}
                       {i + 1}
@@ -111,7 +111,7 @@ export function WebsiteContentForm({ saved }: { saved: WebsiteContentValues }) {
   return (
     <form action={action} className="flex flex-col gap-6" noValidate>
       <Card className="flex flex-col gap-5">
-        <h2 className="font-serif text-2xl">Hero</h2>
+        <h2 className="font-semibold tracking-tight text-2xl">Hero</h2>
         <Input
           label="Heading"
           name="heroHeading"
@@ -175,7 +175,7 @@ export function WebsiteContentForm({ saved }: { saved: WebsiteContentValues }) {
       </Card>
 
       <Card className="flex flex-col gap-5">
-        <h2 className="font-serif text-2xl">Highlights</h2>
+        <h2 className="font-semibold tracking-tight text-2xl">Highlights</h2>
         <Textarea
           label="Highlights"
           name="highlights"
@@ -187,7 +187,7 @@ export function WebsiteContentForm({ saved }: { saved: WebsiteContentValues }) {
       </Card>
 
       <Card className="flex flex-col gap-5">
-        <h2 className="font-serif text-2xl">About</h2>
+        <h2 className="font-semibold tracking-tight text-2xl">About</h2>
         <Input
           label="Heading"
           name="aboutHeading"

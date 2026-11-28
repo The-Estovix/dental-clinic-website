@@ -1,5 +1,6 @@
 "use client";
 
+import { Mail, MessageCircle, Phone } from "lucide-react";
 import {
   useEffect,
   useRef,
@@ -12,14 +13,24 @@ import { ConsentCheckbox } from "@/components/home/consent-checkbox";
 import { Button } from "@/components/ui/button";
 import { Input, Select, Textarea } from "@/components/ui/field";
 import { Section } from "@/components/ui/section";
-import { telHref } from "@/data";
+import { telHref, whatsappHref } from "@/data";
 import type { Branch } from "@/data/types";
 import { CONSENT_TEXT } from "@/lib/appointment-schema";
 import { validateEnquiry } from "@/lib/enquiry-schema";
 
 type Errors = Record<string, string>;
 
-export function EnquiryForm({ branches }: { branches: Branch[] }) {
+type EnquiryFormProps = {
+  branches: Branch[];
+  whatsappNumber: string;
+  email: string;
+};
+
+export function EnquiryForm({
+  branches,
+  whatsappNumber,
+  email,
+}: EnquiryFormProps) {
   const formRef = useRef<HTMLFormElement>(null);
   const successRef = useRef<HTMLDivElement>(null);
   const [errors, setErrors] = useState<Errors>({});
@@ -72,10 +83,39 @@ export function EnquiryForm({ branches }: { branches: Branch[] }) {
     <Section id="enquiry" tone="cloud" className="scroll-mt-16">
       <div className="grid gap-10 lg:grid-cols-[1fr_1.2fr] lg:gap-16">
         <div>
-          <h2 className="text-4xl sm:text-5xl">Ask us a question</h2>
+          <h2 className="text-3xl sm:text-4xl">Ask us a question</h2>
           <p className="mt-4 max-w-prose text-lg text-navy/80">
             Not ready to book? Send a message and we will get back to you.
           </p>
+          <ul className="mt-8 space-y-3">
+            {branches
+              .filter((branch) => branch.phones[0])
+              .map((branch) => (
+                <ContactRow
+                  key={branch.id}
+                  Icon={Phone}
+                  label={`Call ${branch.name}`}
+                  value={branch.phones[0]}
+                  href={telHref(branch.phones[0])}
+                />
+              ))}
+            {whatsappNumber && (
+              <ContactRow
+                Icon={MessageCircle}
+                label="WhatsApp"
+                value="Chat with us"
+                href={whatsappHref(whatsappNumber)}
+              />
+            )}
+            {email && (
+              <ContactRow
+                Icon={Mail}
+                label="Email"
+                value={email}
+                href={`mailto:${email}`}
+              />
+            )}
+          </ul>
         </div>
 
         {sentTo !== null ? (
@@ -83,7 +123,7 @@ export function EnquiryForm({ branches }: { branches: Branch[] }) {
             ref={successRef}
             tabIndex={-1}
             role="status"
-            className="rounded-card bg-ice p-8"
+            className="self-start rounded-card bg-tint p-8"
           >
             <h3 className="text-3xl">Thank you, {sentTo}</h3>
             <p className="mt-3 text-navy/80">
@@ -106,7 +146,7 @@ export function EnquiryForm({ branches }: { branches: Branch[] }) {
             ref={formRef}
             onSubmit={onSubmit}
             noValidate
-            className="grid gap-5 sm:grid-cols-2"
+            className="grid gap-5 rounded-card bg-surface p-6 shadow-card sm:grid-cols-2 sm:p-8"
           >
             <Input
               label="Your name"
@@ -194,5 +234,37 @@ export function EnquiryForm({ branches }: { branches: Branch[] }) {
         )}
       </div>
     </Section>
+  );
+}
+
+function ContactRow({
+  Icon,
+  label,
+  value,
+  href,
+}: {
+  Icon: typeof Phone;
+  label: string;
+  value: string;
+  href: string;
+}) {
+  return (
+    <li>
+      <a
+        href={href}
+        className="group flex items-center gap-4 rounded-card bg-surface p-4 shadow-card transition duration-300 hover:shadow-lift"
+      >
+        <span
+          aria-hidden="true"
+          className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-tint text-accent transition-colors duration-300 group-hover:bg-accent group-hover:text-white"
+        >
+          <Icon className="size-5" />
+        </span>
+        <span className="min-w-0">
+          <span className="block text-sm text-navy/70">{label}</span>
+          <span className="block truncate font-medium">{value}</span>
+        </span>
+      </a>
+    </li>
   );
 }

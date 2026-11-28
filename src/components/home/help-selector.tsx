@@ -1,4 +1,5 @@
 import {
+  ArrowUpRight,
   Baby,
   CalendarCheck,
   Frown,
@@ -28,25 +29,29 @@ export function HelpSelector() {
   return (
     <Section id="help" tone="white" className="scroll-mt-16">
       <div className="text-center">
-        <h2 className="text-4xl sm:text-5xl">How can we help you today?</h2>
+        <h2 className="text-3xl sm:text-4xl">How can we help you today?</h2>
         <p className="mt-4 text-lg text-navy/80">
           Select one option that best describes your need.
         </p>
       </div>
-      <Stagger className="mt-10 grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
+      <Stagger className="mt-10 grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 sm:gap-4 lg:grid-cols-4">
         {needs.map(({ label, Icon }) => (
           <StaggerItem key={label}>
             <Link
               href={`${bookingHref}?reason=${encodeURIComponent(label)}`}
-              className="group flex h-full flex-col items-center gap-4 rounded-card bg-surface p-6 text-center shadow-card transition duration-300 hover:-translate-y-1 hover:shadow-lift motion-reduce:transform-none"
+              className="group flex h-full items-center gap-3 rounded-card bg-surface p-4 shadow-card transition duration-300 hover:-translate-y-0.5 hover:shadow-lift motion-reduce:transform-none"
             >
               <span
                 aria-hidden="true"
-                className="flex size-14 items-center justify-center rounded-full bg-ice text-navy transition-transform duration-300 group-hover:scale-110 motion-reduce:transform-none"
+                className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-tint text-accent transition-colors duration-300 group-hover:bg-accent group-hover:text-white"
               >
-                <Icon className="size-7" />
+                <Icon className="size-5" />
               </span>
-              <span className="text-lg font-medium">{label}</span>
+              <span className="min-w-0 flex-1 font-medium">{label}</span>
+              <ArrowUpRight
+                aria-hidden="true"
+                className="size-4 shrink-0 text-navy/30 transition-colors duration-300 group-hover:text-accent"
+              />
             </Link>
           </StaggerItem>
         ))}

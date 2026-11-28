@@ -7,7 +7,7 @@ export function Testimonials({ items }: { items: Testimonial[] }) {
 
   return (
     <Section id="testimonials" tone="white" className="scroll-mt-16">
-      <h2 className="text-4xl sm:text-5xl">What patients say</h2>
+      <h2 className="text-3xl sm:text-4xl">What patients say</h2>
       <ul className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         {items.map((item) => (
           <li key={item.id}>

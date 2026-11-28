@@ -31,7 +31,7 @@ export function BranchesSection({
 
   return (
     <Section id="branches" tone="white" className="scroll-mt-16">
-      <h2 className="text-4xl sm:text-5xl">Our branches</h2>
+      <h2 className="text-3xl sm:text-4xl">Our branches</h2>
       <ul className={`mt-10 grid gap-6 ${gridClass(branches.length)}`}>
         {branches.map((branch) => {
           const offered = servicesByBranch[branch.id] ?? [];
@@ -75,13 +75,13 @@ export function BranchesSection({
                       {offered.slice(0, MAX_CHIPS).map((service) => (
                         <li
                           key={service.id}
-                          className="rounded-full bg-ice px-3 py-1 text-sm"
+                          className="rounded-full bg-tint px-3 py-1 text-sm"
                         >
                           {service.title}
                         </li>
                       ))}
                       {offered.length > MAX_CHIPS && (
-                        <li className="rounded-full bg-ice px-3 py-1 text-sm">
+                        <li className="rounded-full bg-tint px-3 py-1 text-sm">
                           <Link
                             href={`/branches/${branch.slug}`}
                             className="underline-offset-4 hover:underline"

@@ -68,7 +68,7 @@ export function HeroEmbed(props: EmbedProps) {
         title="Clinic video"
         loading="lazy"
         allow="autoplay; encrypted-media"
-        className="absolute inset-y-0 left-1/2 h-full w-full max-w-md -translate-x-1/2 border-0 lg:left-auto lg:right-[8%] lg:translate-x-0"
+        className="absolute inset-y-0 left-1/2 h-full w-full max-w-md -translate-x-1/2 border-0"
       />
     );
   }

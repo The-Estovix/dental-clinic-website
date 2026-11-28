@@ -81,7 +81,7 @@ export function MediaField({
             setProblem(null);
           }
         }}
-        className="w-full rounded-control border border-line bg-surface px-4 py-2.5 text-sm file:mr-4 file:rounded-full file:border-0 file:bg-ice file:px-4 file:py-1.5 file:text-navy"
+        className="w-full rounded-control border border-line bg-surface px-4 py-2.5 text-sm file:mr-4 file:rounded-full file:border-0 file:bg-tint file:px-4 file:py-1.5 file:text-navy"
       />
       <p id={`${id}-hint`} className="text-sm text-navy/70">
         {currentUrl ? "Choose a file to replace it. " : ""}
@@ -98,7 +98,7 @@ export function MediaField({
             type="url"
             name={`${name}Url`}
             placeholder="https://"
-            className="w-full rounded-control border border-line bg-surface px-4 py-3 text-base text-navy placeholder:text-navy/70 focus-visible:border-steel"
+            className="w-full rounded-control border border-line bg-surface px-4 py-3 text-base text-navy placeholder:text-navy/70 focus-visible:border-accent"
           />
         </div>
       )}

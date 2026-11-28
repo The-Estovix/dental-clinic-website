@@ -25,7 +25,7 @@ export function Doctors({ doctors, branches }: DoctorsProps) {
 
   return (
     <Section id="doctors" tone="cloud" className="scroll-mt-16">
-      <h2 className="text-4xl sm:text-5xl">Meet Our Team</h2>
+      <h2 className="text-3xl sm:text-4xl">Meet Our Team</h2>
 
       <div
         role="group"
@@ -40,7 +40,7 @@ export function Doctors({ doctors, branches }: DoctorsProps) {
             onClick={() => setSelected(option.id)}
             className={cn(
               "h-11 rounded-full border border-navy px-5 text-sm font-medium transition-colors",
-              selected === option.id ? "bg-navy text-cloud" : "hover:bg-ice",
+              selected === option.id ? "bg-navy text-cloud" : "hover:bg-tint",
             )}
           >
             {option.name}
@@ -62,7 +62,7 @@ export function Doctors({ doctors, branches }: DoctorsProps) {
             <li key={doctor.id}>
               <div className="h-full overflow-hidden rounded-card bg-surface shadow-card">
                 {doctor.photoUrl ? (
-                  <div className="relative aspect-[4/5] bg-gradient-to-b from-ice to-mist">
+                  <div className="relative aspect-[4/5] bg-gradient-to-b from-tint to-tint-strong">
                     <Image
                       src={doctor.photoUrl}
                       alt={doctor.name}
@@ -74,7 +74,7 @@ export function Doctors({ doctors, branches }: DoctorsProps) {
                 ) : (
                   <div
                     aria-hidden="true"
-                    className="flex aspect-[4/5] items-end justify-center bg-gradient-to-b from-ice to-mist p-4 text-xs text-navy"
+                    className="flex aspect-[4/5] items-end justify-center bg-gradient-to-b from-tint to-tint-strong p-4 text-xs text-navy"
                   >
                     Photo placeholder
                   </div>

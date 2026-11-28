@@ -20,8 +20,8 @@ export function ScrollHeader({ children }: { children: ReactNode }) {
       className={cn(
         "sticky top-0 z-40 border-b backdrop-blur transition-[background-color,box-shadow,border-color] duration-300",
         scrolled
-          ? "border-line bg-cloud/95 shadow-card"
-          : "border-transparent bg-cloud/70",
+          ? "border-line bg-surface/90"
+          : "border-transparent bg-surface/80",
       )}
     >
       {children}

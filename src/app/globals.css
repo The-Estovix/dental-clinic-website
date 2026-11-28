@@ -1,198 +1,64 @@
 @import "tailwindcss";
 
 /*
- * Design tokens, Direction C layout with the client blue palette.
- * Navy and ink are safe for any text (14:1 and 18:1 on cloud). Steel (3.8:1) and mist (2.6:1)
- * are for focus rings, borders and decoration only, never for text. Cloud is a derived tint of ice.
+ * Design tokens: "calm clinical". Mostly white and neutral, navy for text and primary actions,
+ * one teal accent. Contrast on white: ink 17:1, navy 14:1, accent 5.5:1 (safe for text and
+ * for white text on accent buttons). accent-bright is for decoration on dark backgrounds only.
  */
 @theme {
-  --color-ink: #021024;
+  --color-ink: #0a1a2f;
   --color-navy: #052659;
-  --color-cloud: #f4faff;
-  --color-steel: #5483b3;
-  --color-mist: #7da0ca;
-  --color-ice: #c1e8ff;
+  --color-cloud: #f6f8fa;
   --color-surface: #ffffff;
-  --color-line: #cddbea;
+  --color-line: #e3e8ee;
   --color-danger: #9b2c2c;
-  /* Richer blues for depth: a deep tone for gradients and a bright one for highlights. */
-  --color-deep: #0a3a7a;
-  --color-sky: #3f7fc4;
 
-  --font-serif: var(--font-dm-serif-display), ui-serif, Georgia, serif;
-  --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+  --color-accent: #0f766e;
+  --color-accent-bright: #2dd4bf;
+  --color-tint: #e6f5f2;
+  --color-tint-strong: #b9e3dc;
 
-  --radius-control: 0.75rem;
-  --radius-card: 1.5rem;
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
 
-  --shadow-card: 0 1px 2px rgb(5 38 89 / 0.06), 0 8px 24px rgb(5 38 89 / 0.06);
-  --shadow-lift: 0 2px 4px rgb(5 38 89 / 0.08), 0 16px 40px rgb(5 38 89 / 0.1);
+  --radius-control: 0.625rem;
+  --radius-card: 1rem;
 
-  --shadow-glow:
-    0 0 0 1px rgb(84 131 179 / 0.25), 0 12px 32px rgb(63 127 196 / 0.22);
+  /* Cards use a 1px hairline instead of a drop shadow; lift adds a soft accent edge and depth. */
+  --shadow-card: 0 0 0 1px var(--color-line);
+  --shadow-lift:
+    0 0 0 1px rgb(15 118 110 / 0.35), 0 12px 32px rgb(10 26 47 / 0.08);
 
   --container-page: 72rem;
 }
 
-/* Gradients are plain utilities so sections can share them. */
-@utility bg-brand-gradient {
-  background-image: linear-gradient(
-    135deg,
-    var(--color-ink),
-    var(--color-navy) 55%,
-    var(--color-deep)
-  );
-}
-
-@utility bg-soft-gradient {
-  background-image: linear-gradient(
-    160deg,
-    var(--color-cloud),
-    var(--color-ice) 140%
-  );
-}
-
 html {
-  background: var(--color-cloud);
+  background: var(--color-surface);
   color: var(--color-navy);
   scroll-behavior: smooth;
 }
 
 body {
   font-family: var(--font-sans);
-  line-height: 1.65;
+  line-height: 1.6;
 }
 
 h1,
 h2,
 h3 {
-  font-family: var(--font-serif);
-  font-weight: 400;
-  line-height: 1.1;
-  letter-spacing: -0.01em;
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
   text-wrap: balance;
 }
 
 :focus-visible {
-  outline: 3px solid var(--color-steel);
+  outline: 3px solid var(--color-accent);
   outline-offset: 3px;
 }
 
-/* Splash screen: the whole timeline is CSS, so it ends by itself (about 2s) even without scripts. */
-.splash {
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 1.25rem;
-  background: linear-gradient(
-    160deg,
-    var(--color-cloud),
-    var(--color-ice) 140%
-  );
-  pointer-events: none;
-  animation: splash-exit 0.5s ease 1.7s forwards;
-}
-
-.splash-mark {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 7rem;
-  height: 7rem;
-}
-
-.splash-logo {
-  animation: splash-pop 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
-}
-
-.splash-ring {
-  position: absolute;
-  inset: -0.75rem;
-  border-radius: 9999px;
-  border: 2px solid var(--color-steel);
-  opacity: 0;
-  animation: splash-ring 1.4s ease-out 0.3s infinite;
-}
-
-.splash-name {
-  animation: splash-rise 0.6s ease 0.45s both;
-}
-
-.splash-bar {
-  position: relative;
-  width: 9rem;
-  height: 3px;
-  overflow: hidden;
-  border-radius: 9999px;
-  background: var(--color-line);
-}
-
-.splash-bar::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  transform-origin: left;
-  background: var(--color-sky);
-  animation: splash-fill 1.6s ease-in-out both;
-}
-
-@keyframes splash-pop {
-  from {
-    opacity: 0;
-    transform: scale(0.6);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
-@keyframes splash-ring {
-  from {
-    opacity: 0.6;
-    transform: scale(0.85);
-  }
-  to {
-    opacity: 0;
-    transform: scale(1.35);
-  }
-}
-
-@keyframes splash-rise {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes splash-fill {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
-}
-
-@keyframes splash-exit {
-  to {
-    opacity: 0;
-    visibility: hidden;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .splash {
-    display: none;
-  }
+::selection {
+  background: var(--color-tint-strong);
+  color: var(--color-ink);
 }
 
 @media (prefers-reduced-motion: reduce) {

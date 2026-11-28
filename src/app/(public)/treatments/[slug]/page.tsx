@@ -1,3 +1,4 @@
+import { ArrowLeft, CircleCheck, MapPin } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -39,50 +40,74 @@ export default async function TreatmentPage(
   return (
     <main id="main" className="flex-1">
       <Section tone="cloud">
-        <p className="text-sm">
-          <Link href="/#treatments" className="underline underline-offset-4">
-            All treatments
-          </Link>
-        </p>
-        <h1 className="mt-4 text-4xl sm:text-5xl">{service.title}</h1>
-        <p className="mt-4 max-w-prose text-lg text-navy/80">
-          {service.shortDescription}
-        </p>
-        {paragraphs.map((text) => (
-          <p key={text} className="mt-4 max-w-prose text-navy/80">
-            {text}
-          </p>
-        ))}
-        {service.imageUrl && (
-          <div className="relative mt-8 aspect-[3/2] max-w-2xl overflow-hidden rounded-card bg-gradient-to-br from-ice to-mist">
-            <Image
-              src={service.imageUrl}
-              alt={service.title}
-              fill
-              priority
-              sizes="(min-width: 768px) 42rem, 100vw"
-              className="object-cover"
-            />
-          </div>
-        )}
-        <ButtonLink
-          href={`/book-appointment?treatment=${service.slug}`}
-          className="mt-8"
+        <Link
+          href="/#treatments"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-accent hover:underline"
         >
-          Book an appointment
-        </ButtonLink>
+          <ArrowLeft aria-hidden="true" className="size-4" />
+          All treatments
+        </Link>
+
+        {/* Text on one side, image on the other, so both are in view together. */}
+        <div
+          className={
+            service.imageUrl
+              ? "mt-6 grid items-start gap-8 lg:grid-cols-[1.1fr_1fr] lg:gap-14"
+              : "mt-6"
+          }
+        >
+          <div>
+            <h1 className="text-4xl sm:text-5xl">{service.title}</h1>
+            <p className="mt-4 max-w-prose text-lg text-navy">
+              {service.shortDescription}
+            </p>
+            {paragraphs.map((text) => (
+              <p key={text} className="mt-4 max-w-prose text-navy/80">
+                {text}
+              </p>
+            ))}
+            <ButtonLink
+              href={`/book-appointment?treatment=${service.slug}`}
+              size="lg"
+              className="mt-8"
+            >
+              Book an appointment
+            </ButtonLink>
+          </div>
+          {service.imageUrl && (
+            <div className="relative aspect-[4/3] overflow-hidden rounded-card bg-tint shadow-lift lg:sticky lg:top-24 lg:aspect-[4/5]">
+              <Image
+                src={service.imageUrl}
+                alt={service.title}
+                fill
+                priority
+                sizes="(min-width: 1024px) 34rem, 100vw"
+                className="object-cover"
+              />
+            </div>
+          )}
+        </div>
       </Section>
 
       {details.subTreatments.length > 0 && (
         <Section tone="white">
-          <h2 className="text-3xl sm:text-4xl">What this includes</h2>
-          <ul className="mt-6 grid gap-4 sm:grid-cols-2">
+          <h2 className="text-2xl sm:text-3xl">What this includes</h2>
+          <ul className="mt-8 grid gap-4 sm:grid-cols-2">
             {details.subTreatments.map((sub) => (
-              <li key={sub.title}>
-                <p className="text-xl">{sub.title}</p>
-                {sub.description && (
-                  <p className="text-navy/80">{sub.description}</p>
-                )}
+              <li
+                key={sub.title}
+                className="flex items-start gap-3 rounded-card bg-surface p-5 shadow-card"
+              >
+                <CircleCheck
+                  aria-hidden="true"
+                  className="mt-0.5 size-5 shrink-0 text-accent"
+                />
+                <div>
+                  <p className="text-lg font-medium">{sub.title}</p>
+                  {sub.description && (
+                    <p className="mt-1 text-navy/80">{sub.description}</p>
+                  )}
+                </div>
               </li>
             ))}
           </ul>
@@ -91,14 +116,15 @@ export default async function TreatmentPage(
 
       {branches.length > 0 && (
         <Section tone="cloud">
-          <h2 className="text-3xl sm:text-4xl">Available at</h2>
+          <h2 className="text-2xl sm:text-3xl">Available at</h2>
           <ul className="mt-6 flex flex-wrap gap-3">
             {branches.map((branch) => (
               <li key={branch.id}>
                 <Link
                   href={`/branches/${branch.slug}`}
-                  className="inline-block rounded-full bg-ice px-4 py-2 transition hover:bg-mist"
+                  className="inline-flex items-center gap-2 rounded-full bg-surface px-4 py-2 shadow-card transition hover:shadow-lift"
                 >
+                  <MapPin aria-hidden="true" className="size-4 text-accent" />
                   {branch.name}
                 </Link>
               </li>

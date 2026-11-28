@@ -81,7 +81,7 @@ export default async function BranchPage(props: PageProps<"/branches/[slug]">) {
               <li key={service.id}>
                 <Link
                   href={`/treatments/${service.slug}`}
-                  className="inline-block rounded-full bg-ice px-4 py-2 transition hover:bg-mist"
+                  className="inline-block rounded-full bg-tint px-4 py-2 transition hover:bg-tint-strong"
                 >
                   {service.title}
                 </Link>

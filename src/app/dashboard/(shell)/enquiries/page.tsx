@@ -76,7 +76,7 @@ export default async function EnquiriesPage(
         <Card className="overflow-x-auto p-0 sm:p-0">
           <table className="w-full min-w-160 text-left text-sm">
             <caption className="sr-only">Enquiries</caption>
-            <thead className="border-b border-line text-navy/80">
+            <thead className="border-b border-line bg-cloud text-xs tracking-wide text-navy/70 uppercase">
               <tr>
                 <th scope="col" className="px-4 py-3 font-medium">
                   From
@@ -94,7 +94,10 @@ export default async function EnquiriesPage(
             </thead>
             <tbody>
               {rows.map((row) => (
-                <tr key={row.id} className="border-b border-line last:border-0">
+                <tr
+                  key={row.id}
+                  className="border-b border-line transition-colors last:border-0 hover:bg-cloud/70"
+                >
                   <th scope="row" className="px-4 py-3 font-medium">
                     <Link
                       href={`/dashboard/enquiries/${row.id}`}

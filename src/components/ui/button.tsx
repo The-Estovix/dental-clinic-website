@@ -11,7 +11,7 @@ const base =
 const variants: Record<Variant, string> = {
   primary: "bg-navy text-cloud hover:bg-ink",
   outline: "border border-navy text-navy hover:bg-navy hover:text-cloud",
-  soft: "bg-ice text-navy hover:bg-mist",
+  soft: "bg-tint text-navy hover:bg-tint-strong",
 };
 
 const sizes: Record<Size, string> = {

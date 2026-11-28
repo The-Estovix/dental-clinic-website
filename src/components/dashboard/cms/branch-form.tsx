@@ -116,7 +116,7 @@ export function BranchForm({
       </Card>
 
       <Card className="flex flex-col gap-5">
-        <h2 className="font-serif text-2xl">Photos</h2>
+        <h2 className="font-semibold tracking-tight text-2xl">Photos</h2>
         {saved.photoUrls.length > 0 && (
           <ul className="flex flex-wrap gap-4">
             {saved.photoUrls.map((url) => (
