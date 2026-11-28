@@ -10,6 +10,8 @@ vi.mock("@/lib/supabase/client", () => ({
       subscribe: () => channel,
     };
     return {
+      auth: { getSession: async () => ({ data: { session: null } }) },
+      realtime: { setAuth: async () => {} },
       channel: () => channel,
       removeChannel: async () => "ok",
       from: () => ({}),

@@ -71,6 +71,12 @@ export async function requestPasswordReset(
     await supabase.auth.resetPasswordForEmail(parsed.data, { redirectTo });
   } else {
     console.error("Password reset not sent: NEXT_PUBLIC_SITE_URL is not set.");
+    // This depends on server configuration, not on the email, so it leaks nothing about accounts.
+    // Saying a link is on its way here would leave the owner waiting for an email that never comes.
+    return {
+      error:
+        "Password reset emails are not set up on this site yet. Please contact your website support.",
+    };
   }
 
   // Same answer whether or not the account exists.

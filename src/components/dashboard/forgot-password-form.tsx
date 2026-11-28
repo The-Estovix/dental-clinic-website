@@ -26,6 +26,11 @@ export function ForgotPasswordForm() {
         required
         error={state.fieldErrors?.email}
       />
+      {state.error && (
+        <p role="alert" className="text-sm text-danger">
+          {state.error}
+        </p>
+      )}
       {state.message && (
         <p role="status" className="text-sm">
           {state.message}

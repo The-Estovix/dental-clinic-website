@@ -87,6 +87,8 @@ describe("requestPasswordReset", () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     const result = await send();
     expect(resetPasswordForEmail).not.toHaveBeenCalled();
-    expect(result.message).toMatch(/reset link is on its way/);
+    // No false "a link is on its way": the owner is told the reset is not set up.
+    expect(result.message).toBeUndefined();
+    expect(result.error).toMatch(/not set up/);
   });
 });

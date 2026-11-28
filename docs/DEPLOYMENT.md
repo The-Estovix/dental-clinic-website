@@ -20,7 +20,7 @@ Steps to put the site live once the owner provides the accounts. Nothing here ha
    - [ ] Leaked password protection on, if the plan offers it
 5. URL settings (Authentication, URL Configuration):
    - [ ] Site URL is the live domain, for example `https://<domain>`
-   - [ ] Redirect URLs list only that domain
+   - [ ] Redirect URLs list only that domain, written as `https://<domain>/**` so the password reset link (`/auth/callback?next=...`) is allowed. A bare domain only matches the home page.
 6. Email (Authentication, SMTP settings):
    - [ ] Enter the clinic's SMTP sender. The built-in sender allows only a few emails an hour, and reset emails would fail.
 7. Copy the project URL and the publishable key (Project Settings, API) for step 2.

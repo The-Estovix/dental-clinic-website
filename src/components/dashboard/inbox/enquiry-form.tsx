@@ -26,6 +26,8 @@ export function EnquiryStatusForm({
       <input type="hidden" name="id" value={id} />
       <Card>
         <Select
+          // See AppointmentForm: remount so the post-save form reset keeps the saved status.
+          key={valueOf(state, "status", status)}
           label="Status"
           name="status"
           defaultValue={valueOf(state, "status", status)}

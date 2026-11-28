@@ -58,6 +58,14 @@ describe("updateAppointment", () => {
     });
   });
 
+  it("hands the saved values back so the form does not snap to the old status", async () => {
+    const state = await updateAppointment({}, form(fields));
+    expect(state.values).toMatchObject({
+      status: "confirmed",
+      internalNotes: "Called",
+    });
+  });
+
   it("rejects an unknown status and a bad id without writing", async () => {
     const bad = await updateAppointment(
       {},
@@ -99,6 +107,7 @@ describe("updateEnquiry", () => {
     expect(argOf(db.writes("enquiries", "update")[0], "update")).toEqual({
       status: "replied",
     });
+    expect(ok.values?.status).toBe("replied");
     const bad = await updateEnquiry({}, form({ id: ID, status: "confirmed" }));
     expect(bad.ok).toBe(false);
   });

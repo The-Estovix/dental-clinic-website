@@ -32,6 +32,10 @@ export function AppointmentForm({
       <input type="hidden" name="id" value={id} />
       <Card className="flex flex-col gap-5">
         <Select
+          // React reads a select's defaultValue only when it mounts, and its post-save form reset
+          // goes back to that first value. Remounting when the value changes keeps the dropdown on
+          // what was saved, so a later notes-only save cannot silently undo the new status.
+          key={valueOf(state, "status", status)}
           label="Status"
           name="status"
           defaultValue={valueOf(state, "status", status)}

@@ -4,7 +4,7 @@ Public website and admin dashboard for a dental clinic, built as one Next.js app
 
 ## Status
 
-The project is built in phases. Phases 0 to 3 are built: foundation, public homepage on placeholder data, database and storage (local Supabase), and login with a dashboard shell. Content management, live data on the public site and appointment saving come next.
+The project is built in phases. Phases 0 to 6 are built: foundation, public homepage, database and storage (local Supabase), login and dashboard shell, content management, the public site on live data, and appointments, enquiries and notifications. Phase 7 (hardening and launch) is in progress and waits on the clinic's domain and hosting accounts. Phase 8 (SEO) has not started.
 
 - Phase tracker (features, actions, gates): [docs/PROJECT_PHASES.md](docs/PROJECT_PHASES.md)
 - Design spec: [docs/superpowers/specs/2026-10-26-dental-clinic-website-design.md](docs/superpowers/specs/2026-10-26-dental-clinic-website-design.md)
@@ -22,9 +22,9 @@ The project is built in phases. Phases 0 to 3 are built: foundation, public home
 
 ## How the app works
 
-**Public site** (`src/app/(public)`): a static homepage made of sections in `src/components/home` (hero, highlights, about, treatments, branches, doctors with branch filter, gallery with lightbox, testimonials, appointment form), plus the navbar, footer and sticky call and WhatsApp bar from `src/components/site`. It currently reads typed placeholder data from `src/data/placeholder`, shaped like the future database tables. Sections hide when their data is empty. The appointment form validates with a shared Zod schema and shows a success state, but does not save anything yet.
+**Public site** (`src/app/(public)`): a static homepage made of sections in `src/components/home` (hero, highlights, about, treatments, branches, doctors with branch filter, gallery with lightbox, testimonials, appointment form), plus the navbar, footer and sticky call and WhatsApp bar from `src/components/site`. It reads published content from Supabase (`src/lib/site/queries.ts`); dashboard changes reach the site through cache tags. Sections hide when their data is empty. The appointment and enquiry forms validate with shared Zod schemas, are rate limited per visitor and save to the database.
 
-**Dashboard** (`src/app/dashboard`): email and password login, logout and password reset by email (`/dashboard/login`, `/forgot-password`, `/reset-password`, `/auth/callback`). The shell has a sidebar, summary cards and empty and loading states. Pages for appointments, enquiries, website content, doctors, staff, gallery and settings are placeholders until Phases 4 and 6.
+**Dashboard** (`src/app/dashboard`): email and password login, logout and password reset by email (`/dashboard/login`, `/forgot-password`, `/reset-password`, `/auth/callback`). The shell has a sidebar with unread counts, summary cards and empty and loading states. Pages manage appointments, enquiries, website content, branches, treatments, doctors, staff, gallery, testimonials and settings, with a preview of the homepage. The password reset email link is built from `NEXT_PUBLIC_SITE_URL`; without it in production the reset page says reset emails are not set up.
 
 **Route protection:** `src/proxy.ts` refreshes the Supabase session for `/dashboard/*` and `/auth/*` only, so the public site stays static. Every dashboard page, route handler and server action also checks the user server-side (`requireAdmin` and `assertAdmin` in `src/lib/auth/admin.ts`). Admins are the users listed in `public.admins`. Authorization tests cover every page, route handler and server action.
 
