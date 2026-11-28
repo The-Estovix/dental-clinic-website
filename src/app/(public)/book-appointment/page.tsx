@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { AppointmentForm } from "@/components/home/appointment-form";
 import { getSiteData } from "@/lib/site/queries";
 
@@ -9,11 +10,18 @@ export const metadata: Metadata = {
 };
 
 export default async function BookAppointmentPage() {
-  const { branches, services } = await getSiteData();
+  const { settings, branches, services } = await getSiteData();
 
   return (
     <main id="main" className="flex-1">
-      <AppointmentForm branches={branches} services={services} />
+      {/* The form reads the link's choices on the client, which keeps this page static. */}
+      <Suspense>
+        <AppointmentForm
+          branches={branches}
+          services={services}
+          whatsappNumber={settings.whatsappNumber}
+        />
+      </Suspense>
     </main>
   );
 }
