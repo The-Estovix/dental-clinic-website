@@ -16,7 +16,7 @@ export function WhyChooseUs() {
     <Section id="why-choose-us" tone="white" className="scroll-mt-16">
       <div className="grid gap-8 lg:grid-cols-[1fr_1.2fr] lg:gap-16">
         <div>
-          <p className="text-sm font-medium uppercase tracking-wide text-steel">
+          <p className="text-sm font-medium uppercase tracking-wide text-deep">
             Why Choose Us
           </p>
           <h2 className="mt-3 text-4xl sm:text-5xl">
