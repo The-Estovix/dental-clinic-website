@@ -11,7 +11,7 @@ export function Treatments({ services }: { services: Service[] }) {
 
   return (
     <Section id="treatments" tone="cloud" className="scroll-mt-16">
-      <h2 className="text-4xl sm:text-5xl">Treatments</h2>
+      <h2 className="text-3xl sm:text-4xl">Treatments</h2>
       <p className="mt-4 max-w-prose text-lg text-navy/80">
         Everything we offer, in one place. Your branch can tell you which
         treatments it provides.

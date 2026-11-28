@@ -72,7 +72,7 @@ export function EnquiryForm({ branches }: { branches: Branch[] }) {
     <Section id="enquiry" tone="cloud" className="scroll-mt-16">
       <div className="grid gap-10 lg:grid-cols-[1fr_1.2fr] lg:gap-16">
         <div>
-          <h2 className="text-4xl sm:text-5xl">Ask us a question</h2>
+          <h2 className="text-3xl sm:text-4xl">Ask us a question</h2>
           <p className="mt-4 max-w-prose text-lg text-navy/80">
             Not ready to book? Send a message and we will get back to you.
           </p>

@@ -1,26 +1,29 @@
+import { CircleCheck } from "lucide-react";
 import { Reveal } from "@/components/motion/reveal";
 import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import type { Hero as HeroData } from "@/data/types";
 import { HeroMedia } from "./hero-media";
 
+// Short, client-supplied facts that sit under the buttons. Same wording as the Our Highlights section.
+const assurances = [
+  "Certified Invisalign provider",
+  "Needle-less painless injection",
+  "Emergency care available",
+] as const;
+
 export function Hero({ hero }: { hero: HeroData }) {
   return (
-    <section className="relative isolate overflow-hidden">
-      <HeroMedia
-        videoUrls={hero.videoUrls}
-        posterUrl={hero.posterUrl}
-        posterAlt={hero.posterAlt}
-      />
-      {/* Light wash so the dark text stays readable over the video. */}
+    <section className="relative isolate overflow-hidden bg-surface">
+      {/* Soft accent glow behind the media frame. */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-cloud/70 lg:bg-transparent lg:bg-gradient-to-r lg:from-cloud/90 lg:from-0% lg:via-cloud/60 lg:via-45% lg:to-transparent lg:to-75%"
+        className="pointer-events-none absolute -right-24 -top-24 -z-10 size-[28rem] rounded-full bg-tint blur-3xl"
       />
-      <Container className="pointer-events-none relative flex min-h-[32rem] items-center py-12 sm:py-20 lg:min-h-[36rem]">
-        <div className="pointer-events-auto max-w-2xl">
+      <Container className="grid items-center gap-10 py-12 sm:py-16 lg:grid-cols-[1.05fr_1fr] lg:gap-16 lg:py-20">
+        <div>
           <Reveal>
-            <h1 className="text-5xl sm:text-6xl lg:text-7xl">{hero.heading}</h1>
+            <h1 className="text-5xl sm:text-6xl xl:text-7xl">{hero.heading}</h1>
           </Reveal>
           <Reveal delay={0.1}>
             <p className="mt-6 max-w-prose text-lg text-navy/80">
@@ -39,7 +42,29 @@ export function Hero({ hero }: { hero: HeroData }) {
               {hero.secondaryCta.label}
             </ButtonLink>
           </Reveal>
+          <Reveal delay={0.3}>
+            <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-navy/80">
+              {assurances.map((text) => (
+                <li key={text} className="flex items-center gap-2">
+                  <CircleCheck
+                    aria-hidden="true"
+                    className="size-4 shrink-0 text-accent"
+                  />
+                  {text}
+                </li>
+              ))}
+            </ul>
+          </Reveal>
         </div>
+        <Reveal delay={0.15}>
+          <div className="relative aspect-[4/3] overflow-hidden rounded-[1.75rem] bg-tint shadow-lift sm:aspect-[16/10] lg:aspect-[4/5]">
+            <HeroMedia
+              videoUrls={hero.videoUrls}
+              posterUrl={hero.posterUrl}
+              posterAlt={hero.posterAlt}
+            />
+          </div>
+        </Reveal>
       </Container>
     </section>
   );

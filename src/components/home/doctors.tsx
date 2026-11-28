@@ -25,7 +25,7 @@ export function Doctors({ doctors, branches }: DoctorsProps) {
 
   return (
     <Section id="doctors" tone="cloud" className="scroll-mt-16">
-      <h2 className="text-4xl sm:text-5xl">Meet Our Team</h2>
+      <h2 className="text-3xl sm:text-4xl">Meet Our Team</h2>
 
       <div
         role="group"

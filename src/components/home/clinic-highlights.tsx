@@ -33,18 +33,21 @@ const features = [
 export function ClinicHighlights() {
   return (
     <Section id="our-highlights" tone="cloud" className="scroll-mt-16">
-      <h2 className="text-4xl sm:text-5xl">Our Highlights</h2>
+      <h2 className="text-3xl sm:text-4xl">Our Highlights</h2>
       <p className="mt-4 max-w-prose text-lg text-navy/80">
         Discover what makes our dental studio stand out with advanced technology
         and patient-focused care.
       </p>
-      <Stagger className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {features.map(({ title, text, Icon }) => (
-          <StaggerItem key={title}>
+      <Stagger className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-6">
+        {features.map(({ title, text, Icon }, i) => (
+          <StaggerItem
+            key={title}
+            className={i < 3 ? "lg:col-span-2" : "lg:col-span-3"}
+          >
             <div className="h-full rounded-card bg-surface p-6 shadow-card">
               <span
                 aria-hidden="true"
-                className="flex size-12 items-center justify-center rounded-full bg-tint text-accent"
+                className="flex size-11 items-center justify-center rounded-xl bg-tint text-accent"
               >
                 <Icon className="size-6" />
               </span>

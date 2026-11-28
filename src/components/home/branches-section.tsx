@@ -31,7 +31,7 @@ export function BranchesSection({
 
   return (
     <Section id="branches" tone="white" className="scroll-mt-16">
-      <h2 className="text-4xl sm:text-5xl">Our branches</h2>
+      <h2 className="text-3xl sm:text-4xl">Our branches</h2>
       <ul className={`mt-10 grid gap-6 ${gridClass(branches.length)}`}>
         {branches.map((branch) => {
           const offered = servicesByBranch[branch.id] ?? [];

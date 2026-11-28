@@ -26,7 +26,7 @@ export function Gallery({ items }: { items: MediaItem[] }) {
 
   return (
     <Section id="gallery" tone="cloud" className="scroll-mt-16">
-      <h2 className="text-4xl sm:text-5xl">Gallery</h2>
+      <h2 className="text-3xl sm:text-4xl">Gallery</h2>
 
       <div
         role="group"
