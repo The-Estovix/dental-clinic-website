@@ -4,7 +4,8 @@ import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { ScrollHeader } from "./scroll-header";
 import { MobileMenu } from "./mobile-menu";
-import { bookingHref, navLinks } from "./nav-links";
+import { bookingHref } from "./nav-links";
+import { NavLinksList } from "./nav-links-list";
 
 export function Navbar({
   clinicName,
@@ -32,18 +33,7 @@ export function Navbar({
           {clinicName}
         </Link>
         <nav aria-label="Main" className="hidden lg:block">
-          <ul className="flex items-center gap-8 text-sm font-medium">
-            {navLinks.map((link) => (
-              <li key={link.href}>
-                <Link
-                  href={link.href}
-                  className="transition-colors hover:text-accent"
-                >
-                  {link.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <NavLinksList />
         </nav>
         <div className="hidden lg:block">
           <ButtonLink href={bookingHref}>Book Appointment</ButtonLink>

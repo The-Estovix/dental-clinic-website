@@ -34,7 +34,7 @@ export function HelpSelector() {
           Select one option that best describes your need.
         </p>
       </div>
-      <Stagger className="mt-10 grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
+      <Stagger className="mt-10 grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 sm:gap-4 lg:grid-cols-4">
         {needs.map(({ label, Icon }) => (
           <StaggerItem key={label}>
             <Link
@@ -47,7 +47,7 @@ export function HelpSelector() {
               >
                 <Icon className="size-5" />
               </span>
-              <span className="flex-1 font-medium">{label}</span>
+              <span className="min-w-0 flex-1 font-medium">{label}</span>
               <ArrowUpRight
                 aria-hidden="true"
                 className="size-4 shrink-0 text-navy/30 transition-colors duration-300 group-hover:text-accent"

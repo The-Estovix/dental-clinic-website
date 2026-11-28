@@ -15,7 +15,7 @@ const branches = getBranches();
 describe("EnquiryForm", () => {
   it("needs a phone or email and a message", async () => {
     const user = userEvent.setup();
-    render(<EnquiryForm branches={branches} />);
+    render(<EnquiryForm branches={branches} whatsappNumber="" email="" />);
     await user.type(screen.getByLabelText("Your name"), "Asha Nair");
     await user.click(screen.getByRole("button", { name: "Send message" }));
     expect(
@@ -28,7 +28,7 @@ describe("EnquiryForm", () => {
   it("sends a valid enquiry and confirms it", async () => {
     submitEnquiry.mockResolvedValue({ ok: true, name: "Asha Nair" });
     const user = userEvent.setup();
-    render(<EnquiryForm branches={branches} />);
+    render(<EnquiryForm branches={branches} whatsappNumber="" email="" />);
     await user.type(screen.getByLabelText("Your name"), "Asha Nair");
     await user.type(screen.getByLabelText("Email"), "asha@example.com");
     await user.type(screen.getByLabelText("Your message"), "Do you do braces?");

@@ -23,7 +23,7 @@ export function Hero({ hero }: { hero: HeroData }) {
       <Container className="grid items-center gap-10 py-12 sm:py-16 lg:grid-cols-[1.05fr_1fr] lg:gap-16 lg:py-20">
         <div>
           <Reveal>
-            <h1 className="text-5xl sm:text-6xl xl:text-7xl">{hero.heading}</h1>
+            <h1 className="text-5xl sm:text-6xl">{hero.heading}</h1>
           </Reveal>
           <Reveal delay={0.1}>
             <p className="mt-6 max-w-prose text-lg text-navy/80">

@@ -39,7 +39,11 @@ export default async function Home() {
       <Doctors doctors={doctors} branches={branches} />
       <Gallery items={media} />
       <Testimonials items={testimonials} />
-      <EnquiryForm branches={branches} />
+      <EnquiryForm
+        branches={branches}
+        whatsappNumber={settings.whatsappNumber}
+        email={settings.email}
+      />
     </main>
   );
 }

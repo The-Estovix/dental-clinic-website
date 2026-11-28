@@ -3,11 +3,14 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ButtonLink } from "@/components/ui/button";
+import { cn } from "@/lib/cn";
 import { bookingHref, navLinks } from "./nav-links";
+import { useActiveHref } from "./use-active-link";
 
 export function MobileMenu() {
   const [open, setOpen] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
+  const active = useActiveHref();
 
   useEffect(() => {
     if (!open) return;
@@ -45,7 +48,11 @@ export function MobileMenu() {
                 <Link
                   href={link.href}
                   onClick={() => setOpen(false)}
-                  className="block rounded-control px-3 py-3 text-lg hover:bg-tint"
+                  aria-current={link.href === active ? "true" : undefined}
+                  className={cn(
+                    "block rounded-control px-3 py-3 text-lg hover:bg-tint",
+                    link.href === active && "bg-tint font-medium text-accent",
+                  )}
                 >
                   {link.label}
                 </Link>
