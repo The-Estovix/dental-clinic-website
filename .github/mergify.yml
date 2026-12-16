@@ -1,0 +1,52 @@
+# Mergify rules for the Dental Clinic website.
+# Both CI jobs must pass before a PR can enter a merge queue.
+
+pull_request_rules:
+  - name: Queue Dependabot PRs when all CI checks pass
+    conditions:
+      - author=dependabot[bot]
+      - base=main
+      - check-success=lint-typecheck-build
+      - check-success=e2e
+    actions:
+      queue:
+        name: dependabot
+
+  - name: Label PRs with failing CI
+    conditions:
+      - check-failure=lint-typecheck-build
+      - or:
+          - check-failure=e2e
+    actions:
+      label:
+        add:
+          - ci-failing
+
+  - name: Warn on merge conflicts
+    conditions:
+      - conflict
+    actions:
+      comment:
+        message: "This PR has merge conflicts with the base branch. Please update/rebase the branch and rerun CI."
+
+queue_rules:
+  - name: dependabot
+    queue_conditions:
+      - author=dependabot[bot]
+      - base=main
+      - check-success=lint-typecheck-build
+      - check-success=e2e
+    merge_conditions:
+      - check-success=lint-typecheck-build
+      - check-success=e2e
+    merge_method: merge
+
+  - name: default
+    queue_conditions:
+      - check-success=lint-typecheck-build
+      - check-success=e2e
+      - "#approved-reviews-by>=1"
+    merge_conditions:
+      - check-success=lint-typecheck-build
+      - check-success=e2e
+    merge_method: merge
