@@ -2,7 +2,7 @@ import { useId, type ComponentProps, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
 export const control =
-  "w-full rounded-control border border-line bg-surface px-4 py-3 text-base text-navy placeholder:text-navy/70 transition-colors focus-visible:border-accent disabled:opacity-50 aria-[invalid=true]:border-danger";
+  "w-full rounded-control border border-line bg-surface px-4 py-3 text-base text-navy shadow-sm placeholder:text-navy/40 transition-[border-color,box-shadow] duration-200 focus-visible:border-accent focus-visible:shadow-[0_0_0_3px_rgb(15_118_110_/_0.12)] disabled:cursor-not-allowed disabled:opacity-50 aria-[invalid=true]:border-danger aria-[invalid=true]:focus-visible:shadow-[0_0_0_3px_rgb(155_44_44_/_0.12)]";
 
 type FieldShellProps = {
   label: string;

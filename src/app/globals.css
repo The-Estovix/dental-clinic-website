@@ -1,9 +1,9 @@
 @import "tailwindcss";
 
 /*
- * Design tokens: "calm clinical". Mostly white and neutral, navy for text and primary actions,
- * one teal accent. Contrast on white: ink 17:1, navy 14:1, accent 5.5:1 (safe for text and
- * for white text on accent buttons). accent-bright is for decoration on dark backgrounds only.
+ * Design tokens: calm clinical. Keep the established navy and teal identity while
+ * giving shared components a consistent surface, radius and elevation vocabulary.
+ * Shared tokens keep the public site and dashboard on the same visual system.
  */
 @theme {
   --color-ink: #0a1a2f;
@@ -22,9 +22,10 @@
 
   --radius-control: 0.625rem;
   --radius-card: 1rem;
+  --radius-panel: 1.25rem;
 
-  /* Cards use a 1px hairline instead of a drop shadow; lift adds a soft accent edge and depth. */
   --shadow-card: 0 0 0 1px var(--color-line);
+  --shadow-panel: 0 12px 36px rgb(10 26 47 / 0.06);
   --shadow-lift:
     0 0 0 1px rgb(15 118 110 / 0.35), 0 12px 32px rgb(10 26 47 / 0.08);
 
@@ -32,14 +33,19 @@
 }
 
 html {
+  color-scheme: light;
   background: var(--color-surface);
   color: var(--color-navy);
   scroll-behavior: smooth;
+  text-rendering: optimizeLegibility;
 }
 
 body {
+  min-height: 100vh;
   font-family: var(--font-sans);
   line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 h1,
@@ -62,7 +68,6 @@ h3 {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  /* Reveal and Stagger start offset; reduced-motion visitors see everything in place. */
   [data-reveal] {
     transform: none !important;
   }
