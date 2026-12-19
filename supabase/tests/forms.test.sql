@@ -31,9 +31,11 @@ select throws_ok(
 );
 
 reset role;
-select like(
-  pg_get_functiondef('public.take_form_slot(text,integer,interval)'::regprocedure),
-  '%pg_advisory_xact_lock%',
+select ok(
+  position(
+    'pg_advisory_xact_lock'
+    in pg_get_functiondef('public.take_form_slot(text,integer,interval)'::regprocedure)
+  ) > 0,
   'rate-limit checks serialize concurrent requests for the same visitor'
 );
 select is(
