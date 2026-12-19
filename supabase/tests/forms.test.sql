@@ -1,6 +1,6 @@
 -- Form protection checks (Phase 6). Run with `npm run db:test`.
 begin;
-select plan(12);
+select plan(13);
 
 -- Only the server (service role) may take a slot; visitors cannot call the function themselves.
 set local role anon;
@@ -31,6 +31,13 @@ select throws_ok(
 );
 
 reset role;
+select ok(
+  position(
+    'pg_advisory_xact_lock'
+    in pg_get_functiondef('public.take_form_slot(text,integer,interval)'::regprocedure)
+  ) > 0,
+  'rate-limit checks serialize concurrent requests for the same visitor'
+);
 select is(
   (select count(*) from pg_publication_tables
    where pubname = 'supabase_realtime' and schemaname = 'public' and tablename in ('appointments', 'enquiries')),
