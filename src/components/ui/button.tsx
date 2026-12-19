@@ -6,17 +6,19 @@ type Variant = "primary" | "outline" | "soft";
 type Size = "md" | "lg";
 
 const base =
-  "inline-flex items-center justify-center gap-2 rounded-full font-medium transition-colors duration-200 disabled:pointer-events-none disabled:opacity-50";
+  "inline-flex items-center justify-center gap-2 rounded-full font-medium transition-[background-color,color,border-color,box-shadow,transform] duration-200 disabled:pointer-events-none disabled:opacity-50 motion-reduce:transition-none";
 
 const variants: Record<Variant, string> = {
-  primary: "bg-navy text-cloud hover:bg-ink",
-  outline: "border border-navy text-navy hover:bg-navy hover:text-cloud",
-  soft: "bg-tint text-navy hover:bg-tint-strong",
+  primary:
+    "bg-navy text-cloud shadow-sm hover:-translate-y-0.5 hover:bg-ink hover:shadow-md active:translate-y-0",
+  outline:
+    "border border-navy/20 bg-surface text-navy hover:-translate-y-0.5 hover:border-navy hover:bg-cloud active:translate-y-0",
+  soft: "bg-tint text-navy hover:-translate-y-0.5 hover:bg-tint-strong active:translate-y-0",
 };
 
 const sizes: Record<Size, string> = {
-  md: "h-11 px-6 text-sm",
-  lg: "h-14 px-8 text-base",
+  md: "min-h-11 px-6 text-sm",
+  lg: "min-h-14 px-8 text-base",
 };
 
 type StyleOptions = { variant?: Variant; size?: Size; className?: string };
