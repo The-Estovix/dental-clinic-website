@@ -55,11 +55,39 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Start local Supabase
+        run: npx supabase start
+
+      - name: Reset database and run database tests
+        run: |
+          npm run db:reset
+          npm run db:test
+
+      - name: Configure local Supabase and E2E credentials
+        shell: bash
+        run: |
+          eval "$(npx supabase status -o env)"
+          {
+            echo "NEXT_PUBLIC_SUPABASE_URL=$API_URL"
+            echo "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=$ANON_KEY"
+            echo "SUPABASE_SERVICE_ROLE_KEY=$SERVICE_ROLE_KEY"
+            echo "NEXT_PUBLIC_SITE_URL=http://localhost:3000"
+            echo "E2E_ADMIN_EMAIL=e2e-owner@example.com"
+            echo "E2E_ADMIN_PASSWORD=local-e2e-password-2026"
+          } >> "$GITHUB_ENV"
+
+      - name: Create local E2E owner
+        run: node scripts/create-owner.mjs "$E2E_ADMIN_EMAIL" "$E2E_ADMIN_PASSWORD"
+
       - name: Install Playwright browsers
         run: npx playwright install --with-deps chromium
 
-      - name: Run Playwright tests
+      - name: Run Playwright tests against local Supabase
         run: npm run test:e2e
+
+      - name: Stop local Supabase
+        if: always()
+        run: npx supabase stop
 
       - uses: actions/upload-artifact@v7
         if: failure()
