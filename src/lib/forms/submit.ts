@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { createHmac } from "node:crypto";
 import { headers } from "next/headers";
 import { createPublicClient, hasSupabaseEnv } from "@/lib/supabase/public";
 import { createServiceClient, hasServiceEnv } from "@/lib/supabase/service";
@@ -29,14 +29,17 @@ export function formValues(formData: FormData) {
   return values;
 }
 
-/** A hash of the caller's address, so the rate limit table never holds a raw IP. */
+/** A keyed hash of the caller's address; the database never stores a raw or easily guessable IP hash. */
 export async function visitorKey(form: string) {
   const h = await headers();
   const ip =
     h.get("x-forwarded-for")?.split(",")[0]?.trim() ||
     h.get("x-real-ip") ||
     "unknown";
-  return `${form}:${createHash("sha256").update(ip).digest("hex").slice(0, 40)}`;
+  const secret = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!secret) throw new Error("Missing SUPABASE_SERVICE_ROLE_KEY for visitor hashing.");
+  const digest = createHmac("sha256", secret).update(ip).digest("hex").slice(0, 40);
+  return `${form}:${digest}`;
 }
 
 /** The forms need both the public client (published-row checks) and the server key (insert). */
