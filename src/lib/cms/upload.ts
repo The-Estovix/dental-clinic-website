@@ -107,7 +107,9 @@ export function parseStorageUrl(url: string | null | undefined) {
     const segments = path.split("/");
     if (
       !path ||
-      segments.some((segment) => !segment || segment === "." || segment === "..")
+      segments.some(
+        (segment) => !segment || segment === "." || segment === "..",
+      )
     ) {
       return null;
     }
