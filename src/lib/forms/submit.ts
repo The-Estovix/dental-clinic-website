@@ -37,8 +37,13 @@ export async function visitorKey(form: string) {
     h.get("x-real-ip") ||
     "unknown";
   const secret = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!secret) throw new Error("Missing SUPABASE_SERVICE_ROLE_KEY for visitor hashing.");
-  const digest = createHmac("sha256", secret).update(ip).digest("hex").slice(0, 40);
+  if (!secret) {
+    throw new Error("Missing SUPABASE_SERVICE_ROLE_KEY for visitor hashing.");
+  }
+  const digest = createHmac("sha256", secret)
+    .update(ip)
+    .digest("hex")
+    .slice(0, 40);
   return `${form}:${digest}`;
 }
 
