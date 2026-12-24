@@ -1,12 +1,21 @@
 "use client";
 
-import { useState, useTransition, type ReactNode } from "react";
+import { useRef, useState, useTransition, type ReactNode } from "react";
+import { GripVertical } from "lucide-react";
+import { motion } from "motion/react";
 import { reorderRows } from "@/app/dashboard/(shell)/actions";
 
 export type SortableItem = { id: string; label: string; content: ReactNode };
 
 export function moveItem<T>(list: T[], from: number, to: number) {
-  if (to < 0 || to >= list.length || from === to) return list;
+  if (
+    from < 0 ||
+    from >= list.length ||
+    to < 0 ||
+    to >= list.length ||
+    from === to
+  )
+    return list;
   const next = [...list];
   next.splice(to, 0, next.splice(from, 1)[0]);
   return next;
@@ -25,7 +34,9 @@ export function SortableList({
 }) {
   const [order, setOrder] = useState(items);
   const [seen, setSeen] = useState(items);
-  const [dragging, setDragging] = useState<number | null>(null);
+  const [dragging, setDragging] = useState<string | null>(null);
+  const [dropTarget, setDropTarget] = useState<string | null>(null);
+  const saving = useRef(false);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const [pending, start] = useTransition();
@@ -37,10 +48,11 @@ export function SortableList({
   }
 
   function move(from: number, to: number) {
-    if (pending) return;
+    if (saving.current || pending || from < 0 || from >= order.length) return;
     const next = moveItem(order, from, to);
     if (next === order) return;
     const previous = order;
+    saving.current = true;
     setOrder(next);
     setError(null);
     setSaved(false);
@@ -59,9 +71,16 @@ export function SortableList({
       } catch {
         setOrder(previous);
         setError("Could not save the new order. Try again.");
+      } finally {
+        saving.current = false;
       }
     });
   }
+
+  const resetDrag = () => {
+    setDragging(null);
+    setDropTarget(null);
+  };
 
   return (
     <div className="flex flex-col gap-3">
@@ -77,26 +96,54 @@ export function SortableList({
       )}
       <ol aria-busy={pending} className="flex flex-col gap-3">
         {order.map((item, index) => (
-          <li
+          <motion.li
             key={item.id}
+            layout="position"
+            transition={{ layout: { duration: 0.2, ease: "easeOut" } }}
             draggable={!pending}
-            onDragStart={() => setDragging(index)}
-            onDragOver={(event) => event.preventDefault()}
-            onDrop={() => {
-              if (dragging !== null) move(dragging, index);
-              setDragging(null);
+            onDragStartCapture={(event) => {
+              if (pending) {
+                event.preventDefault();
+                return;
+              }
+              if (event.dataTransfer) {
+                event.dataTransfer.effectAllowed = "move";
+                event.dataTransfer.setData("text/plain", item.id);
+              }
+              setDragging(item.id);
             }}
-            onDragEnd={() => setDragging(null)}
-            className="flex items-center gap-3 rounded-card border border-line bg-surface p-4 data-[dragging=true]:opacity-50"
-            data-dragging={dragging === index}
+            onDragOver={(event) => {
+              if (dragging === null || pending) return;
+              event.preventDefault();
+              if (event.dataTransfer) event.dataTransfer.dropEffect = "move";
+              setDropTarget(item.id);
+            }}
+            onDrop={(event) => {
+              if (dragging !== null) {
+                event.preventDefault();
+                move(
+                  order.findIndex((row) => row.id === dragging),
+                  index,
+                );
+              }
+              resetDrag();
+            }}
+            onDragEndCapture={resetDrag}
+            className="flex items-center gap-2 rounded-card border border-line bg-surface p-3 sm:gap-3 sm:p-4 data-[dragging=true]:opacity-50 data-[drop-target=true]:border-accent data-[drop-target=true]:ring-2 data-[drop-target=true]:ring-accent/30"
+            data-dragging={dragging === item.id}
+            data-drop-target={dragging !== item.id && dropTarget === item.id}
           >
+            <GripVertical
+              aria-hidden="true"
+              className="hidden size-5 shrink-0 cursor-grab text-navy/60 sm:block"
+            />
             <div className="flex flex-col gap-1">
               <button
                 type="button"
                 aria-label={`Move ${item.label} up`}
                 disabled={index === 0 || pending}
                 onClick={() => move(index, index - 1)}
-                className="rounded-control border border-line px-2 py-0.5 text-sm disabled:opacity-40"
+                className="grid min-h-9 min-w-9 place-items-center rounded-control border border-line text-sm hover:bg-tint disabled:opacity-40"
               >
                 ↑
               </button>
@@ -105,13 +152,13 @@ export function SortableList({
                 aria-label={`Move ${item.label} down`}
                 disabled={index === order.length - 1 || pending}
                 onClick={() => move(index, index + 1)}
-                className="rounded-control border border-line px-2 py-0.5 text-sm disabled:opacity-40"
+                className="grid min-h-9 min-w-9 place-items-center rounded-control border border-line text-sm hover:bg-tint disabled:opacity-40"
               >
                 ↓
               </button>
             </div>
             <div className="min-w-0 flex-1">{item.content}</div>
-          </li>
+          </motion.li>
         ))}
       </ol>
     </div>

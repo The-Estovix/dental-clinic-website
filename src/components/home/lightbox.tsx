@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type RefObject } from "react";
 import { Button } from "@/components/ui/button";
 import type { MediaItem } from "@/data/types";
 import {
@@ -13,6 +13,7 @@ import { GalleryVideo } from "./gallery-video";
 
 type LightboxProps = {
   items: MediaItem[];
+  opener: RefObject<HTMLButtonElement | null>;
   // Index into items, or null when closed.
   index: number | null;
   onClose: () => void;
@@ -21,7 +22,13 @@ type LightboxProps = {
 
 // Built on the native dialog element, which traps focus, closes on Escape and returns
 // focus to the tile that opened it.
-export function Lightbox({ items, index, onClose, onChange }: LightboxProps) {
+export function Lightbox({
+  items,
+  opener,
+  index,
+  onClose,
+  onChange,
+}: LightboxProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const item = index === null ? null : items[index];
   const url = item ? galleryMediaUrl(item.url) : null;
@@ -30,9 +37,54 @@ export function Lightbox({ items, index, onClose, onChange }: LightboxProps) {
   useEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;
-    if (index !== null && !dialog.open) dialog.showModal();
-    if (index === null && dialog.open) dialog.close();
-  }, [index]);
+    if (index !== null && !dialog.open) {
+      const source = opener.current?.getBoundingClientRect();
+      dialog.showModal();
+      // Animate the native modal itself from its opener. This avoids snapshotting a
+      // top-layer dialog or delaying focus/keyboard access while an animation runs.
+      if (
+        source &&
+        typeof dialog.animate === "function" &&
+        typeof window.matchMedia === "function" &&
+        !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      ) {
+        const target = dialog.getBoundingClientRect();
+        if (
+          source.width > 0 &&
+          source.height > 0 &&
+          target.width > 0 &&
+          target.height > 0
+        ) {
+          const x =
+            source.left + source.width / 2 - (target.left + target.width / 2);
+          const y =
+            source.top + source.height / 2 - (target.top + target.height / 2);
+          const scale = Math.max(
+            0.25,
+            Math.min(
+              1,
+              source.width / target.width,
+              source.height / target.height,
+            ),
+          );
+          dialog.animate(
+            [
+              {
+                transform: `translate(${x}px, ${y}px) scale(${scale})`,
+                opacity: 0.7,
+              },
+              { transform: "none", opacity: 1 },
+            ],
+            { duration: 220, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" },
+          );
+        }
+      }
+    }
+    if (index === null && dialog.open) {
+      dialog.getAnimations?.().forEach((animation) => animation.cancel());
+      dialog.close();
+    }
+  }, [index, opener]);
 
   function step(delta: number) {
     if (index === null) return;
@@ -43,7 +95,13 @@ export function Lightbox({ items, index, onClose, onChange }: LightboxProps) {
     <dialog
       ref={ref}
       aria-label="Gallery viewer"
-      onClose={onClose}
+      onClose={() => {
+        ref.current
+          ?.getAnimations?.()
+          .forEach((animation) => animation.cancel());
+        onClose();
+        opener.current?.focus({ preventScroll: true });
+      }}
       onClick={(event) => {
         if (event.target === ref.current) onClose();
       }}
@@ -59,7 +117,11 @@ export function Lightbox({ items, index, onClose, onChange }: LightboxProps) {
     >
       {item && (
         <div>
-          <div className="relative aspect-[4/3] overflow-hidden rounded-control bg-tint">
+          <div
+            key={item.id}
+            data-gallery-media
+            className="relative aspect-[4/3] overflow-hidden rounded-control bg-tint"
+          >
             {url && item.type === "video" ? (
               <GalleryVideo key={item.id + url} src={url} label={label} />
             ) : url && item.type === "image" ? (
@@ -97,10 +159,18 @@ export function Lightbox({ items, index, onClose, onChange }: LightboxProps) {
             </a>
           )}
           <div className="mt-4 flex flex-wrap gap-3">
-            <Button variant="outline" onClick={() => step(-1)}>
+            <Button
+              variant="outline"
+              disabled={items.length < 2}
+              onClick={() => step(-1)}
+            >
               Previous
             </Button>
-            <Button variant="outline" onClick={() => step(1)}>
+            <Button
+              variant="outline"
+              disabled={items.length < 2}
+              onClick={() => step(1)}
+            >
               Next
             </Button>
             <Button className="ml-auto" onClick={onClose}>
