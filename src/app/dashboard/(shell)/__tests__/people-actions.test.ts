@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   argOf,
   createFakeDb,
@@ -50,6 +50,7 @@ const fields = {
 };
 
 beforeEach(() => {
+  vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "http://x");
   vi.clearAllMocks();
   assertAdmin.mockResolvedValue({ ok: true });
   handler = (q) => {
@@ -59,6 +60,8 @@ beforeEach(() => {
   };
   db = createFakeDb((q) => handler(q));
 });
+
+afterEach(() => vi.unstubAllEnvs());
 
 describe("savePerson", () => {
   it("requires an admin", async () => {

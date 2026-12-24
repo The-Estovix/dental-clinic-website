@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   parseStorageUrl,
   removeMedia,
@@ -7,6 +7,10 @@ import {
   sniffType,
   validateUpload,
 } from "../upload";
+
+beforeEach(() => {
+  process.env.NEXT_PUBLIC_SUPABASE_URL = "http://x";
+});
 
 const JPEG = [0xff, 0xd8, 0xff, 0xe0, 0, 0, 0, 0, 0, 0, 0, 0];
 const PNG = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0];
@@ -87,6 +91,16 @@ describe("parseStorageUrl", () => {
       parseStorageUrl("http://x/storage/v1/object/public/images/doctors/a.jpg"),
     ).toEqual({ bucket: "images", path: "doctors/a.jpg" });
     expect(parseStorageUrl("https://cdn.example.com/a.jpg")).toBeNull();
+    expect(
+      parseStorageUrl(
+        "https://attacker.example/storage/v1/object/public/images/doctors/a.jpg",
+      ),
+    ).toBeNull();
+    expect(
+      parseStorageUrl(
+        "http://x/storage/v1/object/public/images/doctors/%E0%A4%A.jpg",
+      ),
+    ).toBeNull();
     expect(parseStorageUrl(null)).toBeNull();
   });
 });

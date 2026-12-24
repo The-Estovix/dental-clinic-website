@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const assertAdmin = vi.fn();
 vi.mock("@/lib/auth/admin", () => ({ assertAdmin: () => assertAdmin() }));
@@ -42,12 +42,15 @@ const A = "11111111-1111-4111-8111-111111111111";
 const B = "22222222-2222-4222-8222-222222222222";
 
 beforeEach(() => {
+  vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "http://x");
   vi.clearAllMocks();
   calls.length = 0;
   selectResult = null;
   writeError = null;
   assertAdmin.mockResolvedValue({ ok: true });
 });
+
+afterEach(() => vi.unstubAllEnvs());
 
 describe("shared actions", () => {
   it.each([

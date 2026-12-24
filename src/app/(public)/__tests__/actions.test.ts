@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { createHmac } from "node:crypto";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 let hasEnv = true;
@@ -65,6 +66,7 @@ const enquiry = {
 beforeEach(() => {
   vi.clearAllMocks();
   hasEnv = true;
+  process.env.SUPABASE_SERVICE_ROLE_KEY = "test-service-role-key";
   published = true;
   rpc.mockResolvedValue({ data: true, error: null });
   insert.mockResolvedValue({ error: null });
@@ -120,7 +122,11 @@ describe("submitAppointment", () => {
     await submitAppointment({}, form(booking));
     const args = rpc.mock.calls[0];
     expect(args[0]).toBe("take_form_slot");
-    expect(args[1].p_key).toMatch(/^appointment:[0-9a-f]{40}$/);
+    const expected = createHmac("sha256", "test-service-role-key")
+      .update("203.0.113.9")
+      .digest("hex")
+      .slice(0, 40);
+    expect(args[1].p_key).toBe("appointment:" + expected);
     expect(args[1].p_key).not.toContain("203.0.113.9");
   });
 

@@ -90,12 +90,33 @@ export async function uploadMedia(
 /** Bucket and path when the URL points at one of our own buckets. */
 export function parseStorageUrl(url: string | null | undefined) {
   if (!url) return null;
-  const match = url.match(
-    /\/storage\/v1\/object\/public\/(images|videos)\/(.+?)(?:\?.*)?$/,
-  );
-  return match
-    ? { bucket: match[1], path: decodeURIComponent(match[2]) }
-    : null;
+  const projectUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  if (!projectUrl) return null;
+
+  try {
+    const candidate = new URL(url);
+    const project = new URL(projectUrl);
+    if (candidate.origin !== project.origin) return null;
+
+    const match = candidate.pathname.match(
+      /^\/storage\/v1\/object\/public\/(images|videos)\/(.+)$/,
+    );
+    if (!match) return null;
+
+    const path = decodeURIComponent(match[2]);
+    const segments = path.split("/");
+    if (
+      !path ||
+      segments.some(
+        (segment) => !segment || segment === "." || segment === "..",
+      )
+    ) {
+      return null;
+    }
+    return { bucket: match[1], path };
+  } catch {
+    return null;
+  }
 }
 
 /** Deletes files we host. Links to other hosts are left alone. Failures are ignored: an orphan file is harmless. */
