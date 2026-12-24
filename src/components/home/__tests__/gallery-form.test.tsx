@@ -1,8 +1,8 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { getBranches, getMedia, getTestimonials } from "@/data";
-import type { Testimonial } from "@/data/types";
+import type { MediaItem, Testimonial } from "@/data/types";
 import { AppointmentForm } from "../appointment-form";
 import { Gallery } from "../gallery";
 import { Testimonials } from "../testimonials";
@@ -68,6 +68,87 @@ describe("Gallery", () => {
 
     await user.click(screen.getByRole("button", { name: "Close" }));
     expect(dialog).not.toHaveAttribute("open");
+  });
+
+  const testVideo: MediaItem = {
+    ...items[0],
+    type: "video",
+    id: "test-video",
+    caption: "Clinic tour",
+    url: "https://example.test/tour.mp4",
+  };
+
+  it("does not load gallery video media until opened, offers native playback, and removes the player when closed", async () => {
+    const { container } = render(<Gallery items={[testVideo]} />);
+    expect(container.querySelector("video, iframe, img")).toBeNull();
+    await userEvent.click(
+      screen.getByRole("button", { name: "Open Clinic tour" }),
+    );
+    const video = screen.getByLabelText("Clinic tour");
+    expect(video.tagName).toBe("VIDEO");
+    expect(video).toHaveAttribute("src", testVideo.url);
+    expect(video).toHaveAttribute("controls");
+    expect(video).not.toHaveAttribute("autoplay");
+    expect(
+      screen.getByRole("link", { name: "Open video source" }),
+    ).toHaveAttribute("href", testVideo.url);
+    fireEvent.error(video);
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "This video could not be played here",
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Close" }));
+    expect(container.querySelector("video, iframe")).toBeNull();
+  });
+
+  it.each([
+    [
+      "https://youtu.be/abcdefghijk",
+      "https://www.youtube-nocookie.com/embed/abcdefghijk",
+    ],
+    [
+      "https://www.instagram.com/reel/testCode123/",
+      "https://www.instagram.com/reel/testCode123/embed",
+    ],
+  ])(
+    "uses an approved embed for hosted provider links",
+    async (url, expected) => {
+      const { container } = render(<Gallery items={[{ ...testVideo, url }]} />);
+      expect(container.querySelector("iframe")).toBeNull();
+      await userEvent.click(
+        screen.getByRole("button", { name: "Open Clinic tour" }),
+      );
+      expect(screen.getByTitle("Clinic tour")).toHaveAttribute("src", expected);
+      await userEvent.click(screen.getByRole("button", { name: "Close" }));
+      expect(container.querySelector("iframe")).toBeNull();
+    },
+  );
+
+  it("renders hosted images directly, without passing them through the Next image optimizer", async () => {
+    const hostedImage = {
+      ...items[0],
+      url: "https://images.example.test/photo.png",
+    };
+    render(<Gallery items={[hostedImage]} />);
+    expect(
+      screen.getByRole("img", { name: hostedImage.caption }),
+    ).toHaveAttribute("src", hostedImage.url);
+    await userEvent.click(
+      screen.getByRole("button", { name: `Open ${hostedImage.caption}` }),
+    );
+    expect(
+      screen
+        .getAllByRole("img", { name: hostedImage.caption })
+        .every((image) => image.getAttribute("src") === hostedImage.url),
+    ).toBe(true);
+  });
+
+  it("provides a useful accessible name for media without a caption", () => {
+    render(
+      <Gallery items={[{ ...testVideo, caption: "", category: "Clinic" }]} />,
+    );
+    expect(
+      screen.getByRole("button", { name: "Open Clinic video" }),
+    ).toBeInTheDocument();
   });
 
   it("renders nothing when there is no media", () => {

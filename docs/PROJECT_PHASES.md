@@ -28,6 +28,8 @@ PR #86 merged into `develop` following [passing CI](https://github.com/The-Estov
 
 - PR #88 implemented Phase 8A and 8B and refreshed vulnerable development dependencies; [CI](https://github.com/The-Estovix/dental-clinic-website/actions/runs/51577454303) passed 380 unit and 77 database tests, with 43 Playwright tests passing and one pre-existing reorder test succeeding on retry. The follow-up makes reorder persistence visible and prevents concurrent drag operations.
 
+- PR #89 connected uploaded branch media to the public site, improved dashboard layout and certified the tested desktop/mobile accessibility, keyboard and responsive flows. [CI](https://github.com/The-Estovix/dental-clinic-website/actions/runs/51578490483) passed 385 unit tests, 77 database tests and 49 Playwright tests (one oversized-file test required a retry; the gallery follow-up disables file inputs until hydration). The reorder persistence regression passed.
+
 ## Changes since 2026-11-08 (checked 2026-11-29)
 
 All of this is merged to `main`. Where a phase section below still describes the earlier state, this list wins.
@@ -284,7 +286,7 @@ Ask the owner at the start: video hosting choice, based on real file sizes. Not 
 - Branches: address, phones, hours, map link, photos
 - Services: details, images, sub-treatments, and which branches offer each one
 - Doctors and staff: photo upload, qualifications, bio, which branches
-- Gallery: image and video upload or hosted link, categories, reorder
+- Gallery: image and video upload or hosted link, categories, reorder; published videos open in a click-to-play lightbox (native player or supported embeds), and hosted images load directly rather than through the storage-only optimizer.
 - Testimonials: add, edit, delete, approve, hide
 - Draft versus published, and preview where practical
 
