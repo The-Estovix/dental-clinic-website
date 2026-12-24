@@ -105,11 +105,13 @@ export function BranchesSection({
                     </ul>
                   </>
                 )}
-                <div className="mt-auto pt-6">
-                  <ButtonLink href={branch.mapUrl} variant="outline">
-                    Get directions
-                  </ButtonLink>
-                </div>
+                {branch.mapUrl && (
+                  <div className="mt-auto pt-6">
+                    <ButtonLink href={branch.mapUrl} variant="outline">
+                      Get directions
+                    </ButtonLink>
+                  </div>
+                )}
               </Card>
             </li>
           );

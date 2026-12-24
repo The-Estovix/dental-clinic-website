@@ -88,6 +88,22 @@ describe("Footer", () => {
 });
 
 describe("StickyContactBar", () => {
+  it("omits unconfigured contact methods", () => {
+    const { rerender } = render(<StickyContactBar phone="tel:+911" />);
+    expect(screen.getByRole("link", { name: "Call" })).toBeVisible();
+    expect(
+      screen.queryByRole("link", { name: "WhatsApp" }),
+    ).not.toBeInTheDocument();
+    rerender(<StickyContactBar whatsapp="https://wa.me/911" />);
+    expect(
+      screen.queryByRole("link", { name: "Call" }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "WhatsApp" })).toBeVisible();
+    rerender(<StickyContactBar />);
+    expect(
+      screen.queryByRole("region", { name: "Quick contact" }),
+    ).not.toBeInTheDocument();
+  });
   it("offers call and WhatsApp links", () => {
     render(<StickyContactBar phone="tel:+911" whatsapp="https://wa.me/911" />);
     expect(screen.getByRole("link", { name: "Call" })).toHaveAttribute(

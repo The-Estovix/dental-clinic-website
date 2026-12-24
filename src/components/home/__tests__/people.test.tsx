@@ -79,6 +79,18 @@ describe("BranchesSection", () => {
     ).toHaveAttribute("src", expect.stringContaining("clinic-one.png"));
   });
 
+  it("does not render an empty map link", () => {
+    render(
+      <BranchesSection
+        branches={[{ ...getBranches()[0], mapUrl: "" }]}
+        servicesByBranch={{}}
+      />,
+    );
+    expect(
+      screen.queryByRole("link", { name: "Get directions" }),
+    ).not.toBeInTheDocument();
+  });
+
   it("renders nothing when there are no branches", () => {
     const { container } = render(
       <BranchesSection branches={[]} servicesByBranch={{}} />,
