@@ -28,6 +28,12 @@ export function ShellFrame({
   return (
     <NotificationsProvider initial={unread}>
       <div className="flex flex-1 flex-col bg-cloud md:flex-row">
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-navy focus:px-5 focus:py-3 focus:text-white"
+        >
+          Skip to content
+        </a>
         <aside
           className={cn(
             "flex flex-col gap-4 border-b border-line bg-surface p-4 transition-[width] duration-300 md:sticky md:top-0 md:h-screen md:shrink-0 md:overflow-y-auto md:border-r md:border-b-0 md:p-5",
@@ -49,7 +55,7 @@ export function ShellFrame({
                 )}
               >
                 Diligent Dental Studio
-                <span className="block text-xs font-normal text-navy/60">
+                <span className="block text-xs font-normal text-navy/70">
                   Admin
                 </span>
               </p>
@@ -107,7 +113,13 @@ export function ShellFrame({
                 </span>
                 <p className="min-w-0 break-all text-navy/80">{email}</p>
               </div>
-              {signOut}
+              <div
+                className={cn(
+                  collapsed && "md:[&_button]:px-2 md:[&_button_span]:sr-only",
+                )}
+              >
+                {signOut}
+              </div>
             </div>
           </div>
         </aside>

@@ -26,6 +26,8 @@ Design direction: "calm clinical", refreshed on `feat/design-refresh`. White and
 
 PR #86 merged into `develop` following [passing CI](https://github.com/The-Estovix/dental-clinic-website/actions/runs/51576134540): 364 unit tests, 77 local Supabase database tests and 43 Playwright tests (with a real local admin account), formatting, lint, typecheck and production build. This supersedes the older "browser tests not yet run" notes below for the tested flows. In particular, CMS browser coverage, published/hidden treatments, appointment/enquiry status changes and realtime notification now run in CI. Hosted-project validation, owner sign-off, real-media Lighthouse checks and full coverage of any untested flows remain open. Security hardening adds atomic rate limiting, keyed visitor identifiers and origin-restricted storage deletion. `main` remains unchanged.
 
+- PR #88 implemented Phase 8A and 8B and refreshed vulnerable development dependencies; [CI](https://github.com/The-Estovix/dental-clinic-website/actions/runs/51577454303) passed 380 unit and 77 database tests, with 43 Playwright tests passing and one pre-existing reorder test succeeding on retry. The follow-up makes reorder persistence visible and prevents concurrent drag operations.
+
 ## Changes since 2026-11-08 (checked 2026-11-29)
 
 All of this is merged to `main`. Where a phase section below still describes the earlier state, this list wins.
@@ -348,7 +350,7 @@ Ask the owner at the start: a reference site or two they like, and whether the b
 - [ ] Build tokens and motion primitives
 - [ ] Restyle the public sections
 - [ ] Restyle the dashboard
-- [ ] Re-run accessibility, performance and responsive checks
+- [ ] Re-run accessibility, performance and responsive checks (dashboard desktop/mobile axe, responsive navigation and keyboard skip-link checks are now included in Playwright; real-media Lighthouse remains a launch gate)
 
 **Gate**
 
@@ -374,7 +376,7 @@ Decisions
 **Sub-phases**
 
 - [x] 5A Homepage on live data: database reads for settings, branches, treatments, doctors, gallery and testimonials, published rows only, hide-when-empty kept, unit tests for the read layer.
-- [x] 5B Branch and treatment pages: `/branches/[slug]` and `/treatments/[slug]` with details, related treatments or branches, metadata and not-found handling; homepage cards link to them.
+- [x] 5B Branch and treatment pages: `/branches/[slug]` and `/treatments/[slug]` with details, related treatments or branches, metadata and not-found handling; homepage cards link to them. Uploaded branch photos now appear on the homepage card and branch detail page, with optimized lazy-loaded images and no empty placeholders.
 - [x] 5C Cache revalidation: every dashboard save, show or hide, delete and reorder expires the site cache tag.
 - [x] 5D End-to-end tests and gate (partly): `e2e/live-site.spec.ts` (publish, hide, 404, not-found page; needs an admin account). Checked by hand against the local database on a production build: pages return 200, unknown slugs return 404. Lighthouse re-check and owner review still to do.
 

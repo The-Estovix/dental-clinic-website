@@ -31,7 +31,7 @@ export function Sidebar({
             {group && (
               <p
                 className={cn(
-                  "px-4 pt-5 pb-1 text-xs font-semibold tracking-wide text-navy/60 uppercase",
+                  "px-4 pt-5 pb-1 text-xs font-semibold tracking-wide text-navy/70 uppercase",
                   collapsed &&
                     "md:mx-3 md:border-t md:border-line md:px-0 md:pt-4 md:text-[0px]",
                 )}
@@ -49,7 +49,7 @@ export function Sidebar({
                 active
                   ? "font-semibold text-accent"
                   : "text-navy/80 hover:bg-cloud hover:text-navy",
-                collapsed && "justify-center px-0",
+                collapsed && "md:justify-center md:px-0",
               )}
             >
               {active && (
@@ -61,7 +61,7 @@ export function Sidebar({
                 />
               )}
               <Icon aria-hidden="true" className="relative size-5 shrink-0" />
-              <span className={cn("relative", collapsed && "sr-only")}>
+              <span className={cn("relative", collapsed && "md:sr-only")}>
                 {label}
               </span>
               {count > 0 && (
@@ -69,7 +69,8 @@ export function Sidebar({
                   className={cn(
                     "relative ml-auto min-w-6 rounded-full px-2 py-0.5 text-center text-xs font-semibold",
                     "bg-accent text-white",
-                    collapsed && "absolute top-1 right-2 ml-0 min-w-5 px-1",
+                    collapsed &&
+                      "md:absolute md:top-1 md:right-2 md:ml-0 md:min-w-5 md:px-1",
                   )}
                 >
                   <span aria-hidden="true">{count > 99 ? "99+" : count}</span>

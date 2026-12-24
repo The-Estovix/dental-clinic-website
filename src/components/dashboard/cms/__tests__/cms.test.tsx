@@ -47,6 +47,46 @@ const items = ["a", "b", "c"].map((id) => ({
 }));
 
 describe("SortableList", () => {
+  it("announces saving and confirms persistence before allowing another reorder", async () => {
+    let resolve!: (value: { ok: boolean }) => void;
+    reorderRows.mockImplementationOnce(
+      () =>
+        new Promise((r) => {
+          resolve = r;
+        }),
+    );
+    render(<SortableList table="services" items={items} />);
+    await userEvent.click(screen.getByRole("button", { name: "Move A down" }));
+    expect(screen.getByRole("status")).toHaveTextContent("Saving order");
+    expect(screen.getByRole("button", { name: "Move B down" })).toBeDisabled();
+    expect(
+      screen
+        .getAllByRole("listitem")
+        .every((row) => row.getAttribute("draggable") === "false"),
+    ).toBe(true);
+    resolve({ ok: true });
+    await waitFor(() =>
+      expect(screen.getByRole("status")).toHaveTextContent("Order saved."),
+    );
+    expect(screen.getByRole("list")).toHaveAttribute("aria-busy", "false");
+  });
+
+  it("rolls back and reports a rejected reorder request", async () => {
+    reorderRows.mockRejectedValueOnce(new Error("Unavailable"));
+    render(<SortableList table="services" items={items} />);
+    await userEvent.click(screen.getByRole("button", { name: "Move A down" }));
+    await waitFor(() =>
+      expect(screen.getByRole("alert")).toHaveTextContent(
+        "Could not save the new order.",
+      ),
+    );
+    expect(
+      screen
+        .getAllByRole("listitem")
+        .map((row) => row.querySelector("span")?.textContent),
+    ).toEqual(["Row a", "Row b", "Row c"]);
+  });
+
   it("reorders with the move buttons and saves the new order", async () => {
     render(<SortableList table="services" items={items} />);
     await userEvent.click(screen.getByRole("button", { name: "Move A down" }));

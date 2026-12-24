@@ -1,3 +1,4 @@
+import { LogOut } from "lucide-react";
 import { logout } from "@/app/dashboard/login/actions";
 import { ShellFrame } from "@/components/dashboard/shell-frame";
 import { Button } from "@/components/ui/button";
@@ -22,7 +23,8 @@ export default async function ShellLayout({
       signOut={
         <form action={logout}>
           <Button type="submit" variant="outline" className="w-full">
-            Sign out
+            <LogOut aria-hidden="true" className="size-5 shrink-0" />
+            <span>Sign out</span>
           </Button>
         </form>
       }
