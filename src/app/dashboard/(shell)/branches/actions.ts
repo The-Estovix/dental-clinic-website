@@ -19,7 +19,6 @@ import {
   lines,
   text,
 } from "@/lib/cms/form";
-import { nextSortOrder, syncLinks } from "@/lib/cms/links";
 import type { CmsState } from "@/lib/cms/types";
 import { removeMedia, uploadMedia } from "@/lib/cms/upload";
 import { createClient } from "@/lib/supabase/server";
@@ -103,52 +102,41 @@ export async function saveBranch(
     opening_hours: hours.data,
     photo_urls: [...kept, ...uploaded],
     is_published: b.isPublished,
-    is_placeholder: false,
   };
 
-  const saved = id
-    ? await supabase
-        .from("branches")
-        .update(row)
-        .eq("id", id)
-        .select("id")
-        .maybeSingle()
-    : await supabase
-        .from("branches")
-        .insert({
-          ...row,
-          sort_order: await nextSortOrder(supabase, "branches"),
-        })
-        .select("id")
-        .maybeSingle();
+  const saved = await supabase.rpc("save_catalog_content", {
+    p_table: "branches",
+    p_id: id || null,
+    p_values: row,
+    p_related_ids: b.serviceIds,
+  });
 
   if (saved.error || !saved.data) {
-    await removeMedia(supabase, uploaded);
+    // Only discard newly uploaded files when the transaction is known to have failed.
+    // An unconfirmed network response may have committed, so keep the file in that case.
+    if (!saved.error || /^[0-9A-Z]{5}$/.test(saved.error.code)) {
+      await removeMedia(supabase, uploaded);
+    }
     if (isUniqueViolation(saved.error)) {
       return failure(formData, "", {
         slug: "That web address is already used by another branch.",
       });
     }
-    return failure(formData, "Could not save. Try again.");
+    if (saved.error?.code === "23503") {
+      return failure(
+        formData,
+        "A selected relationship no longer exists. Refresh the form and choose again.",
+      );
+    }
+    return failure(
+      formData,
+      "Could not confirm the save. Refresh the list before trying again.",
+    );
   }
 
-  const linked = await syncLinks(
-    supabase,
-    "branch_services",
-    "branch_id",
-    saved.data.id,
-    "service_id",
-    b.serviceIds,
-  );
   await removeMedia(supabase, removed);
   revalidatePath("/dashboard", "layout");
   revalidateSite();
-  if (!linked) {
-    return failure(
-      formData,
-      "The branch was saved, but its treatments could not be updated. Try again.",
-    );
-  }
 
   if (!id) redirect("/dashboard/branches");
   return { ok: true, message: "Saved." };

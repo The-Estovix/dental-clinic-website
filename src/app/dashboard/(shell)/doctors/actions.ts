@@ -6,7 +6,6 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { assertAdmin } from "@/lib/auth/admin";
 import { checked, failure, ids, invalid, text } from "@/lib/cms/form";
-import { nextSortOrder, syncLinks } from "@/lib/cms/links";
 import { PERSON_LABELS, personSchema } from "@/lib/cms/people-schema";
 import type { CmsState } from "@/lib/cms/types";
 import { removeMedia, resolveMedia } from "@/lib/cms/upload";
@@ -72,47 +71,36 @@ export async function savePerson(
     bio: p.bio,
     photo_url: photo.url,
     is_published: p.isPublished,
-    is_placeholder: false,
   };
 
-  const saved = id
-    ? await supabase
-        .from("doctors")
-        .update(row)
-        .eq("id", id)
-        .select("id")
-        .maybeSingle()
-    : await supabase
-        .from("doctors")
-        .insert({
-          ...row,
-          sort_order: await nextSortOrder(supabase, "doctors"),
-        })
-        .select("id")
-        .maybeSingle();
+  const saved = await supabase.rpc("save_catalog_content", {
+    p_table: "doctors",
+    p_id: id || null,
+    p_values: row,
+    p_related_ids: p.branchIds,
+  });
 
   if (saved.error || !saved.data) {
-    if (photo.url !== currentPhoto) await removeMedia(supabase, [photo.url]);
-    return failure(formData, "Could not save. Try again.");
+    // Only discard newly uploaded files when the transaction is known to have failed.
+    // An unconfirmed network response may have committed, so keep the file in that case.
+    if (!saved.error || /^[0-9A-Z]{5}$/.test(saved.error.code)) {
+      if (photo.url !== currentPhoto) await removeMedia(supabase, [photo.url]);
+    }
+    if (saved.error?.code === "23503") {
+      return failure(
+        formData,
+        "A selected relationship no longer exists. Refresh the form and choose again.",
+      );
+    }
+    return failure(
+      formData,
+      "Could not confirm the save. Refresh the list before trying again.",
+    );
   }
 
-  const linked = await syncLinks(
-    supabase,
-    "doctor_branches",
-    "doctor_id",
-    saved.data.id,
-    "branch_id",
-    p.branchIds,
-  );
   await removeMedia(supabase, [photo.stale]);
   revalidatePath("/dashboard", "layout");
   revalidateSite();
-  if (!linked) {
-    return failure(
-      formData,
-      "Saved, but the branches could not be updated. Try again.",
-    );
-  }
 
   if (!id) redirect(labels.path);
   return { ok: true, message: "Saved." };

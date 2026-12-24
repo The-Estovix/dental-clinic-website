@@ -53,11 +53,7 @@ beforeEach(() => {
   vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "http://x");
   vi.clearAllMocks();
   assertAdmin.mockResolvedValue({ ok: true });
-  handler = (q) => {
-    if (q.table === "doctor_branches") return { data: [] };
-    if (used(q, "insert") || used(q, "update")) return { data: { id: ID } };
-    return { data: null };
-  };
+  handler = (q) => (used(q, "rpc") ? { data: ID } : { data: null });
   db = createFakeDb((q) => handler(q));
 });
 
@@ -74,27 +70,27 @@ describe("savePerson", () => {
     await expect(
       savePerson({}, form({ ...fields, photo: jpeg("rao.jpg") })),
     ).rejects.toThrow("REDIRECT:/dashboard/doctors");
-    const [insert] = db.writes("doctors", "insert");
-    expect(argOf(insert, "insert")).toMatchObject({
-      type: "doctor",
-      name: "Dr Rao",
-      is_published: true,
-      sort_order: 0,
+    const [rpc] = db.queries;
+    expect(argOf(rpc, "rpc")).toMatchObject({
+      p_table: "doctors",
+      p_id: null,
+      p_related_ids: [BRANCH],
+      p_values: {
+        type: "doctor",
+        name: "Dr Rao",
+        is_published: true,
+        photo_url: expect.stringMatching(/people\/.+\.jpg$/),
+      },
     });
-    expect(
-      (argOf(insert, "insert") as { photo_url: string }).photo_url,
-    ).toMatch(/people\/.+\.jpg$/);
-    expect(argOf(db.writes("doctor_branches", "insert")[0], "insert")).toEqual([
-      { doctor_id: ID, branch_id: BRANCH },
-    ]);
+    expect(db.queries).toHaveLength(1);
   });
 
   it("adds staff to the same table and returns to the staff list", async () => {
     await expect(
       savePerson({}, form({ ...fields, type: "staff", name: "Meera" })),
     ).rejects.toThrow("REDIRECT:/dashboard/staff");
-    expect(argOf(db.writes("doctors", "insert")[0], "insert")).toMatchObject({
-      type: "staff",
+    expect(argOf(db.queries[0], "rpc")).toMatchObject({
+      p_values: { type: "staff" },
     });
   });
 
@@ -107,7 +103,7 @@ describe("savePerson", () => {
       const r = await savePerson({}, form({ ...fields, ...patch }));
       expect(r.ok).toBe(false);
     }
-    expect(db.writes("doctors", "insert")).toHaveLength(0);
+    expect(db.queries.filter((q) => used(q, "rpc"))).toHaveLength(0);
   });
 
   it("rejects a photo that is not an image", async () => {
@@ -119,14 +115,14 @@ describe("savePerson", () => {
       }),
     );
     expect(r.fieldErrors?.photo).toMatch(/Wrong file type/);
-    expect(db.writes("doctors", "insert")).toHaveLength(0);
+    expect(db.queries.filter((q) => used(q, "rpc"))).toHaveLength(0);
   });
 
   it("will not edit a person through the wrong list (type mismatch)", async () => {
     handler = () => ({ data: null });
     const r = await savePerson({}, form({ ...fields, id: ID, type: "staff" }));
     expect(r.error).toMatch(/no longer exists/);
-    expect(db.writes("doctors", "update")).toHaveLength(0);
+    expect(db.queries.filter((q) => used(q, "rpc"))).toHaveLength(0);
   });
 
   it("edits in place and replaces the old photo", async () => {
@@ -134,17 +130,21 @@ describe("savePerson", () => {
     handler = (q) =>
       q.table === "doctors" && !used(q, "update")
         ? { data: { photo_url: old } }
-        : q.table === "doctor_branches"
-          ? { data: [{ branch_id: BRANCH }] }
-          : { data: { id: ID } };
+        : { data: ID };
     const r = await savePerson(
       {},
       form({ ...fields, id: ID, photo: jpeg("new.jpg") }),
     );
     expect(r).toMatchObject({ ok: true });
     expect(db.remove).toHaveBeenCalledWith(["people/old.jpg"]);
-    // Branch link unchanged, so no link writes.
-    expect(db.writes("doctor_branches", "insert")).toHaveLength(0);
-    expect(db.writes("doctor_branches", "delete")).toHaveLength(0);
+    expect(
+      argOf(
+        db.queries.find((q) => used(q, "rpc"))!,
+        "rpc",
+      ),
+    ).toMatchObject({ p_id: ID, p_related_ids: [BRANCH] });
+    expect(
+      db.queries.filter((q) => q.table === "doctor_branches"),
+    ).toHaveLength(0);
   });
 });

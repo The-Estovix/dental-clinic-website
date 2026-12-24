@@ -104,6 +104,44 @@ test.describe("content management", () => {
     await deleteFromList(page, second);
   });
 
+  test("treatments: selections survive validation, edit and reload", async ({
+    page,
+  }) => {
+    const title = `Linked treatment ${run}`;
+    await page.goto("/dashboard/services/new");
+    const kottayam = page.getByRole("checkbox", {
+      name: "Kottayam",
+      exact: true,
+    });
+    const kochi = page.getByRole("checkbox", { name: "Kochi", exact: true });
+    await kottayam.check();
+    await kochi.check();
+    await page.getByRole("button", { name: "Add treatment" }).click();
+    await expect(page.getByText(/Fix the highlighted fields/)).toBeVisible();
+    await expect(kottayam).toBeChecked();
+    await expect(kochi).toBeChecked();
+    await page.getByLabel("Treatment name").fill(title);
+    await page.getByRole("button", { name: "Add treatment" }).click();
+    await expect(page).toHaveURL(/\/dashboard\/services$/);
+    await page.getByRole("link", { name: `Edit ${title}` }).click();
+    await expect(kottayam).toBeChecked();
+    await expect(kochi).toBeChecked();
+    await kottayam.uncheck();
+    await page.getByLabel("Short description").fill("Updated description");
+    await page.getByRole("button", { name: "Save changes" }).click();
+    await expect(
+      page.getByRole("status", { name: "Save confirmation" }),
+    ).toHaveText("Saved.");
+    await page.reload();
+    await expect(kottayam).not.toBeChecked();
+    await expect(kochi).toBeChecked();
+    await expect(page.getByLabel("Short description")).toHaveValue(
+      "Updated description",
+    );
+    await page.goto("/dashboard/services");
+    await deleteFromList(page, title);
+  });
+
   test("treatments: a duplicate web address is explained", async ({ page }) => {
     const title = `Dup ${run}`;
     for (const expectRedirect of [true, false]) {

@@ -146,7 +146,7 @@ export function BranchForm({
           legend="Treatments offered here"
           name="serviceIds"
           options={services}
-          selected={saved.serviceIds}
+          selected={state.lists?.serviceIds ?? saved.serviceIds}
           emptyText="Add treatments first, then choose which ones this branch offers."
         />
       </Card>
