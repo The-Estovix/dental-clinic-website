@@ -19,10 +19,8 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function BookAppointmentPage({
   searchParams,
 }: PageProps<"/book-appointment">) {
-  const [{ settings, branches, services }, query] = await Promise.all([
-    getSiteData(),
-    searchParams,
-  ]);
+  const [{ settings, branches, services, servicesByBranch }, query] =
+    await Promise.all([getSiteData(), searchParams]);
   const first = (value: string | string[] | undefined) =>
     Array.isArray(value) ? value[0] : value;
   const initialBranchId =
@@ -37,6 +35,7 @@ export default async function BookAppointmentPage({
         key={JSON.stringify([initialBranchId, initialServiceId, reason])}
         branches={branches}
         services={services}
+        servicesByBranch={servicesByBranch}
         whatsappNumber={settings.whatsappNumber}
         initialBranchId={initialBranchId}
         initialServiceId={initialServiceId}

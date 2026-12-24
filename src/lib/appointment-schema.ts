@@ -6,10 +6,16 @@ export const timeSlots = [
   { value: "evening", label: "Evening" },
 ] as const;
 
-// Local calendar date as YYYY-MM-DD, the format a date input produces.
+// Bookings refer to the clinics' local calendar day, even for overseas visitors or a UTC server.
 export function todayISO(now = new Date()) {
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Kolkata",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(now);
+  const part = (type: string) => parts.find((p) => p.type === type)?.value;
+  return `${part("year")}-${part("month")}-${part("day")}`;
 }
 
 export const CONSENT_TEXT =
@@ -44,6 +50,10 @@ export const appointmentSchema = z.object({
   serviceId: z.string(),
   preferredDate: z
     .string()
+    .refine(
+      (value) => value === "" || z.iso.date().safeParse(value).success,
+      "Enter a valid date",
+    )
     .refine(
       (value) => value === "" || value >= todayISO(),
       "Choose today or a later date",

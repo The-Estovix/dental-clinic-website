@@ -38,6 +38,7 @@ type AppointmentFormProps = {
   branches: Branch[];
   // Omitted until services are wired in; the treatment field only shows when there are some.
   services?: ServiceOption[];
+  servicesByBranch?: Record<string, ServiceOption[]>;
   // Digits or a formatted number; adds a WhatsApp option beside the phone number.
   whatsappNumber?: string;
   initialBranchId?: string;
@@ -67,6 +68,7 @@ function formatDate(iso: string) {
 export function AppointmentForm({
   branches,
   services = [],
+  servicesByBranch,
   whatsappNumber,
   initialBranchId = "",
   initialServiceId = "",
@@ -85,6 +87,30 @@ export function AppointmentForm({
 
   // Links from a branch page, a treatment page or the help cards arrive with the choice made.
   const [branchId, setBranchId] = useState(initialBranchId);
+  const optionsFor = (branch: string) =>
+    branch && servicesByBranch ? (servicesByBranch[branch] ?? []) : services;
+  const [serviceId, setServiceId] = useState(() =>
+    optionsFor(initialBranchId).some(
+      (service) => service.id === initialServiceId,
+    )
+      ? initialServiceId
+      : "",
+  );
+  const [treatmentNotice, setTreatmentNotice] = useState("");
+  const availableServices = optionsFor(branchId);
+
+  function changeBranch(nextBranch: string) {
+    setBranchId(nextBranch);
+    if (
+      serviceId &&
+      !optionsFor(nextBranch).some((service) => service.id === serviceId)
+    ) {
+      setServiceId("");
+      setTreatmentNotice(
+        "The previously selected treatment is not offered at this branch. Please choose another treatment or leave it unspecified.",
+      );
+    } else setTreatmentNotice("");
+  }
   const reason = initialReason.slice(0, 60);
 
   // Move focus to the first invalid field, or to the success message.
@@ -277,6 +303,8 @@ export function AppointmentForm({
                   setSubmitted(null);
                   setServerError(null);
                   setBranchId("");
+                  setServiceId("");
+                  setTreatmentNotice("");
                   setAttempt(0);
                 }}
               >
@@ -326,7 +354,7 @@ export function AppointmentForm({
                 label="Branch"
                 name="branchId"
                 value={branchId}
-                onChange={(event) => setBranchId(event.target.value)}
+                onChange={(event) => changeBranch(event.target.value)}
                 required
                 error={errors.branchId}
               >
@@ -338,19 +366,30 @@ export function AppointmentForm({
                 ))}
               </Select>
               {services.length > 0 ? (
-                <Select
-                  label="Treatment (optional)"
-                  name="serviceId"
-                  defaultValue={initialServiceId}
-                  error={errors.serviceId}
-                >
-                  <option value="">Not sure yet</option>
-                  {services.map((service) => (
-                    <option key={service.id} value={service.id}>
-                      {service.title}
-                    </option>
-                  ))}
-                </Select>
+                <div>
+                  <Select
+                    label="Treatment (optional)"
+                    name="serviceId"
+                    value={serviceId}
+                    onChange={(event) => {
+                      setServiceId(event.target.value);
+                      setTreatmentNotice("");
+                    }}
+                    error={errors.serviceId}
+                  >
+                    <option value="">Not sure yet</option>
+                    {availableServices.map((service) => (
+                      <option key={service.id} value={service.id}>
+                        {service.title}
+                      </option>
+                    ))}
+                  </Select>
+                  {treatmentNotice && (
+                    <p role="status" className="mt-2 text-sm text-navy/80">
+                      {treatmentNotice}
+                    </p>
+                  )}
+                </div>
               ) : (
                 <input type="hidden" name="serviceId" value="" />
               )}

@@ -73,3 +73,13 @@ describe("validateAppointment", () => {
     );
   });
 });
+
+it("uses the clinic's calendar date on UTC rollover", () => {
+  expect(todayISO(new Date("2026-12-24T18:29:59Z"))).toBe("2026-12-24");
+  expect(todayISO(new Date("2026-12-24T18:30:00Z"))).toBe("2026-12-25");
+});
+it("rejects malformed and impossible future dates", () => {
+  for (const preferredDate of ["zzz", "2099-02-30", "2099-13-01", "2099-1-1"]) {
+    expect(validateAppointment({ ...valid, preferredDate }).ok).toBe(false);
+  }
+});

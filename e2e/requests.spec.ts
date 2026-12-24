@@ -23,7 +23,7 @@ async function book(page: Page, name: string) {
   ).toBeEnabled();
   await form.getByLabel("Full name").fill(name);
   await form.getByLabel("Phone").fill("9876543210");
-  await form.getByLabel("Branch").selectOption({ index: 1 });
+  await form.getByLabel("Branch").selectOption({ label: "Kottayam" });
   await form.getByLabel(/I agree/).check();
   await form.getByRole("button", { name: "Request appointment" }).click();
   await expect(form.getByRole("status")).toContainText(`Thank you, ${name}`);
@@ -33,6 +33,36 @@ test.describe("requests", () => {
   test.skip(!email || !password, "Set E2E_ADMIN_EMAIL and E2E_ADMIN_PASSWORD");
 
   const run = Date.now().toString(36);
+
+  test("booking options match the chosen branch and never retain an unavailable treatment", async ({
+    page,
+  }) => {
+    await page.goto(
+      "/book-appointment?branch=kottayam&treatment=root-canal-treatment",
+    );
+    const form = page.locator("#appointment");
+    await expect(
+      form.getByRole("button", { name: "Request appointment" }),
+    ).toBeEnabled();
+    const treatment = form.getByLabel("Treatment (optional)");
+    await expect(treatment.locator("option:checked")).toHaveText(
+      "Root canal treatment",
+    );
+    await form.getByLabel("Branch").selectOption({ label: "Kochi" });
+    await expect(treatment.locator("option:checked")).toHaveText(
+      "Not sure yet",
+    );
+    await expect(
+      treatment.locator("option").filter({ hasText: "Root canal treatment" }),
+    ).toHaveCount(0);
+    await expect(
+      form.getByText(/previously selected treatment is not offered/),
+    ).toBeVisible();
+    await treatment.selectOption({ label: "General dentistry" });
+    await expect(
+      form.getByText(/previously selected treatment is not offered/),
+    ).toHaveCount(0);
+  });
 
   test("a booking shows in the dashboard and its status can be changed", async ({
     page,
