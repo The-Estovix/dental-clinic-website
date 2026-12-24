@@ -73,6 +73,26 @@ test("reduced motion shows sections in place, not sliding", async ({
   expect(transform).toBe("none");
 });
 
+test("hero scroll motion is opt-in on desktop and disabled for reduced motion", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  const media = page.locator("[data-hero-media-visual]");
+  await expect(media).toBeVisible();
+  const supportsScroll = await page.evaluate(() =>
+    CSS.supports("animation-timeline: scroll()"),
+  );
+  if (supportsScroll)
+    await expect(media).toHaveCSS("animation-name", "hero-media-scroll");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(media).toHaveCSS("animation-name", "none");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.setViewportSize({ width: 375, height: 800 });
+  await expect(media).toHaveCSS("animation-name", "none");
+});
+
 test("unknown pages show a helpful 404 with a way home", async ({ page }) => {
   const response = await page.goto("/no-such-page");
   expect(response?.status()).toBe(404);
