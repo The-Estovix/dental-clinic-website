@@ -18,6 +18,8 @@
     "db:stop": "supabase stop",
     "db:reset": "supabase db reset",
     "db:test": "supabase test db",
+    "release:check": "node scripts/check-release-env.mjs",
+    "test:release": "node --test scripts/release-env.test.mjs",
     "db:types": "supabase gen types typescript --local > src/lib/supabase/database.types.ts"
   },
   "dependencies": {

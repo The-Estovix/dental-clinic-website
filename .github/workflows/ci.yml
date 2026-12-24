@@ -27,6 +27,12 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Dependency vulnerability audit
+        run: npm audit --audit-level=high
+
+      - name: Release preflight tests
+        run: npm run test:release
+
       - name: Format check
         run: npm run format:check
 
@@ -43,6 +49,10 @@ jobs:
         run: npm run build
 
   e2e:
+    # Supabase and Playwright use fixed local ports. Queue these jobs across PRs.
+    concurrency:
+      group: dental-clinic-e2e
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7

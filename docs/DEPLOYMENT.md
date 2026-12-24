@@ -1,6 +1,6 @@
 # Deployment runbook (Phase 7C)
 
-Steps to put the site live once the owner provides the accounts. Nothing here has been run yet: the hosted Supabase project, the Vercel project and the domain do not exist. Last checked against the code on 2026-11-29 (booking page, server-only form saving, new design). Tick the boxes as you go and note any change in [PROJECT_PHASES.md](PROJECT_PHASES.md).
+Steps to put the site live once the owner provides the accounts. Hosted Supabase, Vercel and domain setup have not been verified. Last updated 2026-12-24. Tick the boxes as you go and note any change in [PROJECT_PHASES.md](PROJECT_PHASES.md).
 
 ## Before you start (from the owner)
 
@@ -39,17 +39,26 @@ Steps to put the site live once the owner provides the accounts. Nothing here ha
 
 `SUPABASE_SERVICE_ROLE_KEY` lets the server save booking and enquiry forms, because visitors can no longer insert rows directly (this stops anyone with the public key from skipping the rate limit). It has no `NEXT_PUBLIC_` prefix, so it is never sent to the browser. Mark it Sensitive in Vercel, never print it in logs, and never use it anywhere else in the app. Without it the forms show the "please call us" message.
 
-3. Add the domain under Domains and set the DNS records Vercel shows. Wait for the certificate.
-4. Deploy, then confirm `NEXT_PUBLIC_SITE_URL` matches the domain exactly. The password reset link and canonical URLs are built only from it in production.
-5. Keep `SITE_INDEXING_ENABLED` unset or false during review. After launch approval, confirm Settings and all published branch/treatment content, set `SITE_INDEXING_ENABLED=true` for **Production only**, and redeploy. Check `/robots.txt`, `/sitemap.xml`, canonical tags and branch JSON-LD on the actual domain. Preview deployments remain noindex; submit the sitemap to Search Console only after the check.
+3. Before a hosted deploy, run the configuration-shape check using environment values supplied securely by the owner (never paste secrets into chat or logs): `node --env-file=.env.local scripts/check-release-env.mjs --mode staging` for an isolated preview project, and `--mode production` for the approved production environment. This does not authenticate to Supabase; validate credentials, migrations and content separately. Do not enable indexing for preview. See [RELEASE_READINESS.md](RELEASE_READINESS.md).
+4. Add the domain under Domains and set the DNS records Vercel shows. Wait for the certificate.
+5. Deploy, then confirm `NEXT_PUBLIC_SITE_URL` matches the domain exactly. The password reset link and canonical URLs are built only from it in production.
+6. Keep `SITE_INDEXING_ENABLED` unset or false during review. After launch approval, confirm Settings and all published branch/treatment content, set `SITE_INDEXING_ENABLED=true` for **Production only**, and redeploy. Check `/robots.txt`, `/sitemap.xml`, canonical tags and branch JSON-LD on the actual domain. Preview deployments remain noindex; submit the sitemap to Search Console only after the check.
 
 ## 3. Owner account
 
-Run from a trusted computer, once, with the service key typed on the command line only (not saved in any file):
+Run from a trusted computer once, with the hosted URL already set and the secrets entered in non-echoing prompts rather than in shell history or command arguments:
 
+```bash
+(
+  export NEXT_PUBLIC_SUPABASE_URL="https://your-project.supabase.co"
+  read -rsp "Service role key: " SUPABASE_SERVICE_ROLE_KEY; echo
+  read -rsp "Owner password: " OWNER_PASSWORD; echo
+  export SUPABASE_SERVICE_ROLE_KEY OWNER_PASSWORD
+  node scripts/create-owner.mjs "owner@example.com"
+)
 ```
-SUPABASE_SERVICE_ROLE_KEY=<secret key> NEXT_PUBLIC_SUPABASE_URL=<project url> node scripts/create-owner.mjs <owner email> <password>
-```
+
+Replace the example URL and email before running. The subshell discards the secret environment values when it exits.
 
 - [ ] Open Authentication, Users in Supabase and confirm only the owner account exists
 - [ ] Log in at `/dashboard/login` and change the password if it was shared

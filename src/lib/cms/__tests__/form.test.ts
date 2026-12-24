@@ -28,6 +28,10 @@ describe("httpsUrl", () => {
     "javascript:alert(1)",
     "data:text/html,x",
     "nope",
+    "https://user:password@example.com",
+    "https://",
+    "https:example.com",
+    "https://exa\tmple.com",
   ])("rejects %j", (v) => {
     expect(schema.safeParse(v).success).toBe(false);
   });
@@ -47,6 +51,11 @@ describe("linkTarget", () => {
   it.each([
     "javascript:alert(1)",
     "//evil.com",
+    "/\\evil.com",
+    "/\tevil.com",
+    "https://",
+    "https:example.com",
+    "https://user:pass@example.com",
     "http://a.co",
     "contact",
     "data:x",

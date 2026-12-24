@@ -6,25 +6,27 @@ Living tracker for the Diligent Dental Studio website. Details and reasoning are
 
 Development quality follow-up (2026-12-24): route and gallery motion, animated accessible CMS reorder, atomic admin-only database reorder, recoverable CMS transport errors, pre-hydration enquiry guard, duplicate in-flight submission protection, and appointment internal-note retention. Hosted migration application, real clinic media, owner acceptance and production release are separate launch gates.
 
-Status values: Not started, In progress, Done (gate passed and owner approved).
+Status values: Not started, In progress, Development ready (implementation and CI, launch/owner gate pending), Done (gate passed and owner approved).
 
-| Phase | Name                                   | Status      | Finished   |
-| ----- | -------------------------------------- | ----------- | ---------- |
-| 0     | Foundation                             | Done        | 2026-10-26 |
-| 1     | Public homepage (placeholder data)     | Done        | 2026-10-27 |
-| 1F    | Phase 1 follow-ups                     | Not started |            |
-| 2     | Database and storage                   | In progress |            |
-| 3     | Login and dashboard shell              | Done        | 2026-10-28 |
-| 4     | Content management                     | In progress |            |
-| 4R    | Design refresh and motion              | In progress |            |
-| 5     | Public site on live data               | In progress |            |
-| 6     | Appointments, enquiries, notifications | In progress |            |
-| 7     | Hardening and launch                   | In progress |            |
-| 8     | SEO                                    | In progress |            |
+| Phase | Name                                   | Status            | Finished   |
+| ----- | -------------------------------------- | ----------------- | ---------- |
+| 0     | Foundation                             | Done              | 2026-10-26 |
+| 1     | Public homepage (placeholder data)     | Development ready |            |
+| 1F    | Phase 1 follow-ups                     | In progress       |            |
+| 2     | Database and storage                   | Development ready |            |
+| 3     | Login and dashboard shell              | Done              | 2026-10-28 |
+| 4     | Content management                     | Development ready |            |
+| 4R    | Design refresh and motion              | Development ready |            |
+| 5     | Public site on live data               | Development ready |            |
+| 6     | Appointments, enquiries, notifications | Development ready |            |
+| 7     | Hardening and launch                   | Development ready |            |
+| 8     | SEO                                    | Development ready |            |
 
 Design direction: "calm clinical", refreshed on `feat/design-refresh`. White and neutral surfaces, navy `#052659` for text and primary actions, one teal accent `#0F766E` (tints `#E6F5F2` and `#B9E3DC`), hairline card borders instead of shadows. Font: Geist. The first-visit splash screen was removed.
 
 ## Develop validation (2026-12-24)
+
+See [Release readiness](RELEASE_READINESS.md) for the remaining owner, staging and launch gates. Phase 5 [CI](https://github.com/The-Estovix/dental-clinic-website/actions/runs/51590498373) passed and PR #97 was merged.
 
 PR #86 merged into `develop` following [passing CI](https://github.com/The-Estovix/dental-clinic-website/actions/runs/51576134540): 364 unit tests, 77 local Supabase database tests and 43 Playwright tests (with a real local admin account), formatting, lint, typecheck and production build. This supersedes the older "browser tests not yet run" notes below for the tested flows. In particular, CMS browser coverage, published/hidden treatments, appointment/enquiry status changes and realtime notification now run in CI. Hosted-project validation, owner sign-off, real-media Lighthouse checks and full coverage of any untested flows remain open. Security hardening adds atomic rate limiting, keyed visitor identifiers and origin-restricted storage deletion. `main` remains unchanged.
 
@@ -41,6 +43,10 @@ PR #86 merged into `develop` following [passing CI](https://github.com/The-Estov
 - PR #93 [CI](https://github.com/The-Estovix/dental-clinic-website/actions/runs/51583467032) passed 405 unit, 77 database and 55 Playwright tests without retries.
 
 - PR #94 [CI](https://github.com/The-Estovix/dental-clinic-website/actions/runs/51586042495) passed 410 unit, 87 database and 59 Playwright tests without retries.
+
+- PR #95 [CI](https://github.com/The-Estovix/dental-clinic-website/actions/runs/51589631480) passed 412 unit, 100 database and 60 Playwright tests. The catalog row and its relationships now save atomically.
+- Ordered development follow-ups: [Phase 5 PR #97](https://github.com/The-Estovix/dental-clinic-website/pull/97) (real data guard, contact links and branch publication) and [Phase 6 PR #96](https://github.com/The-Estovix/dental-clinic-website/pull/96) (branch-aware treatments, clinic-local date validation) are integrated in dependency order; green CI is required before each merge. Phase 7 adds release preflight, a dependency audit and link-target hardening; owner and hosted release gates remain open.
+- [Release readiness checklist](RELEASE_READINESS.md): separates all development verification from owner acceptance, hosted setup, production launch and external SEO work.
 
 ## Changes since 2026-11-08 (checked 2026-11-29)
 
@@ -123,7 +129,7 @@ Status: Done (2026-10-26)
 
 ## Phase 1: Public homepage (placeholder data)
 
-Status: Done (2026-10-27; 1A to 1E complete and owner approved)
+Status: Development ready (1A to 1E implemented; see the Phase 1F gate for owner approval evidence and real-media Lighthouse).
 
 Ask the owner at the start: privacy policy and form consent text, and whether testimonials exist. (Answered: consent text waits for Phase 6, testimonials are still to be confirmed so the section hides when empty.)
 
@@ -166,21 +172,21 @@ Ask the owner at the start: privacy policy and form consent text, and whether te
 - [x] Responsive check (mobile, tablet, desktop)
 - [x] Keyboard and accessibility check
 - [x] Lighthouse: mobile performance 90+, accessibility, best practices and SEO 95+ (measured 94, 100, 100, 100 on the placeholder page; re-check once the real hero media is added)
-- [x] Owner approves (2026-10-27)
+- [ ] Owner approval evidence: see Phase 1F gate (previously recorded as 2026-10-27, not independently verified).
 
 ---
 
 ## Phase 1F: Phase 1 follow-ups
 
-Status: Not started
+Status: In progress (owner approval and real media pending)
 
 Open items found in the Phase 1 review that must be closed before Phase 1 counts as fully done.
 
 **Actions**
 
-- [ ] Confirm the owner's Phase 1 approval is real, and record when and how it was given (the tracker currently says approved on 2026-10-27 but the repo holds no evidence)
+- [ ] Confirm the owner's Phase 1 approval is real, and record when and how it was given (the previous tracker recorded 2026-10-27 but the repo holds no evidence)
 - [ ] Re-run Lighthouse once the real hero media is added; mobile performance must stay at 90+ (the 94, 100, 100, 100 scores are from the placeholder page)
-- [ ] Keep Phase 1 approval in one place (the Gate checkbox) and make the table row and Status line point to it, so the three cannot drift apart
+- [x] Keep Phase 1 approval in one place (the Phase 1F gate); the Phase 1 status and top table now refer to development readiness.
 
 **Gate**
 
@@ -192,7 +198,7 @@ Open items found in the Phase 1 review that must be closed before Phase 1 counts
 
 ## Phase 2: Database and storage
 
-Status: In progress (2A to 2E done; waiting on owner approval and the hosted Supabase project)
+Status: Development ready (2A to 2E done; waiting on owner approval and the hosted Supabase project)
 
 Pending sub-phases: none. Remaining: owner approval of the Phase 2 gate, then creating the hosted project and pushing the migrations.
 
@@ -270,7 +276,7 @@ Status: Done (2026-10-28; 3A to 3D complete and owner approved)
 
 ## Phase 4: Content management
 
-Status: In progress (4A to 4F implemented; local Supabase browser coverage runs in CI, owner acceptance remains). The catalog save follow-up makes entity plus relationship writes atomic and preserves multiple selections on failed validation.
+Status: Development ready (4A to 4F implemented; local Supabase browser coverage runs in CI, owner acceptance remains). The catalog save follow-up makes entity plus relationship writes atomic and preserves multiple selections on failed validation.
 
 Ask the owner at the start: video hosting choice, based on real file sizes. Not answered yet, so both are supported: upload to the `videos` bucket (50 MB) or paste an https link to a hosted video.
 
@@ -308,11 +314,11 @@ Ask the owner at the start: video hosting choice, based on real file sizes. Not 
 - [x] Build upload with type and size validation on the server
 - [x] Build drag-to-reorder (drag, or Move up and Move down buttons)
 - [x] Add success, error and confirm-delete states
-- [x] Write tests for each create, edit, delete and reorder (272 unit tests; browser tests in `e2e/dashboard-cms.spec.ts`, not yet run)
+- [x] Write tests for each create, edit, delete and reorder (browser tests in `e2e/dashboard-cms.spec.ts` run in CI against local Supabase; see current results above)
 
 **Gate**
 
-- [ ] Every entity works end to end (unit tests with a faked database pass; the browser run against local Supabase is still to do)
+- [x] Tested CMS flows work end to end (authenticated browser tests against local Supabase and database tests; full owner acceptance remains).
 - [x] Invalid and oversize files are rejected on the server (tested: oversize, wrong type, disguised files, non-https links)
 - [ ] Owner approves
 
@@ -320,7 +326,7 @@ Ask the owner at the start: video hosting choice, based on real file sizes. Not 
 
 ## Phase 4R: Design refresh and motion
 
-Status: In progress (4R-A to 4R-D built on `feat/phase-4r-design-refresh`, one commit per sub-phase; waiting on Lighthouse, a browser run of the dashboard and owner approval). The look described here (blue palette, DM fonts) was replaced on 2026-11-29 by the teal and Geist refresh; see "Changes since 2026-11-08" at the top.
+Status: Development ready (4R-A to 4R-D and the follow-up motion and accessibility work implemented; waiting on Lighthouse with real media and owner approval). The look described here (blue palette, DM fonts) was replaced on 2026-11-29 by the teal and Geist refresh; see "Changes since 2026-11-08" at the top.
 
 Runs after Phase 4 and before Phase 5, so the live-data work lands on the final look. Goal: the public site and the dashboard should feel modern and polished, not like a basic template. No content or database changes.
 
@@ -348,7 +354,7 @@ Ask the owner at the start: a reference site or two they like, and whether the b
 - Public site: staggered treatment cards with hover lift, count-up highlights, hero text reveal, navbar that gains a shadow on scroll. The old CSS-only `.reveal` was replaced by `Reveal`.
 - Dashboard: icon sidebar with a sliding active indicator, collapse to icons, phone menu button, page transitions, count-up overview cards, toast for saves, sticky save bar, pulsing skeleton.
 - Development follow-up: native React View Transitions wrap public and dashboard routes, with no first-paint animation and a reduced-motion fallback. Gallery opens its native modal with an origin-based animation (rather than a shared-element snapshot), retaining keyboard controls and focus restoration. CMS lists animate row position on drag/drop and Move button changes, with desktop drag and touch/keyboard buttons retained. The richer palette still awaits owner review.
-- Gate evidence so far: lint, typecheck, format, build, 278 unit tests and 24 browser tests pass (axe clean at 375px and 1280px on the public page). Not yet run: Lighthouse, bundle size comparison, dashboard axe and browser tests (need the local database and admin account).
+- Gate evidence so far: lint, typecheck, format, build, 278 unit tests and 24 browser tests pass (axe clean at 375px and 1280px on the public page). The subsequent CI runs listed above include authenticated dashboard axe and browser checks; hosted real-media Lighthouse and bundle-size review remain release considerations.
 
 **Features**
 
@@ -361,23 +367,23 @@ Ask the owner at the start: a reference site or two they like, and whether the b
 **Actions**
 
 - [ ] Agree the look with the owner (reference sites, palette)
-- [ ] Build tokens and motion primitives
-- [ ] Restyle the public sections
-- [ ] Restyle the dashboard
+- [x] Build tokens and motion primitives
+- [x] Restyle the public sections
+- [x] Restyle the dashboard
 - [ ] Re-run accessibility, performance and responsive checks (dashboard desktop/mobile axe, responsive navigation and keyboard skip-link checks are now included in Playwright; real-media Lighthouse remains a launch gate)
 
 **Gate**
 
 - [ ] No accessibility regressions (axe clean at 375px and 1280px, full keyboard use)
 - [ ] Lighthouse mobile performance 90+, accessibility 95+
-- [ ] Reduced-motion users get a calm, working site
+- [x] Reduced-motion users get a calm, working site (browser tests).
 - [ ] Owner approves the new look
 
 ---
 
 ## Phase 5: Public site on live data
 
-Status: In progress (5A to 5D built on `feat/phase-5-public-site-live-data`, one commit per sub-phase; waiting on a browser run with an admin account, a Lighthouse re-check and owner approval)
+Status: Development ready (5A to 5D and Phase 5 follow-up implemented and CI-tested; real-media Lighthouse and owner approval remain).
 
 Decisions
 
@@ -420,7 +426,7 @@ Decisions
 
 ## Phase 6: Appointments, enquiries, notifications
 
-Status: In progress (6A to 6E built and merged to `main` in PR #29 on 2026-11-01; still waiting on the browser run with an admin account and owner approval)
+Status: Development ready (6A to 6E and booking follow-up implemented; owner acceptance, hosted validation and actual consent wording remain).
 
 The owner was asked about privacy and consent at the start and did not choose an option, so the default was built: a required consent tick with placeholder wording (`CONSENT_TEXT` in `src/lib/appointment-schema.ts`) and the time it was given stored on each request. The owner still needs to supply the real wording and a privacy page.
 
@@ -469,7 +475,7 @@ The owner was asked about privacy and consent at the start and did not choose an
 
 ## Phase 7: Hardening and launch
 
-Status: In progress (7A done and committed on `feat/phase-7-hardening-and-launch`, 7B started; 7C and 7D are blocked on the owner's domain and accounts). Status checked 2026-11-08: PR #30 is open with 7A, 7B and a show/hide toggle on the dashboard password fields; CI passes. The deployment runbook ([DEPLOYMENT.md](DEPLOYMENT.md)) and a draft owner guide ([OWNER_HANDOVER.md](OWNER_HANDOVER.md)) are written ahead of the owner's accounts; nothing in them has been run on a live site. Updated 2026-11-29: PR #30 was merged; audit finding M2 (form inserts through the server only) is fixed, so the hosted project and Vercel both need `SUPABASE_SERVICE_ROLE_KEY`; the guides were brought in line with the booking page, hero videos and new design.
+Status: Development ready (7A and local 7B implemented; 7C and 7D are blocked on the owner's domain and accounts). Status checked 2026-11-08: PR #30 is open with 7A, 7B and a show/hide toggle on the dashboard password fields; CI passes. The deployment runbook ([DEPLOYMENT.md](DEPLOYMENT.md)) and a draft owner guide ([OWNER_HANDOVER.md](OWNER_HANDOVER.md)) are written ahead of the owner's accounts; nothing in them has been run on a live site. Updated 2026-11-29: PR #30 was merged; audit finding M2 (form inserts through the server only) is fixed, so the hosted project and Vercel both need `SUPABASE_SERVICE_ROLE_KEY`; the guides were brought in line with the booking page, hero videos and new design.
 
 Ask the owner: domain and accounts. Not answered yet. Needed before 7C: the clinic's domain, a Vercel account, a hosted Supabase project (client's account) and a sender for reset emails.
 
@@ -512,7 +518,7 @@ Ask the owner: domain and accounts. Not answered yet. Needed before 7C: the clin
 
 ## Phase 8: SEO
 
-Status: In progress (technical and local SEO implemented; launch verification and owner approval pending)
+Status: Development ready (technical and local SEO implemented; launch verification and owner approval pending)
 
 Technical implementation runs on `develop` ahead of launch; indexing and external SEO verification require the deployed site and real content. Basic page metadata and Lighthouse SEO 95+ were covered earlier.
 
