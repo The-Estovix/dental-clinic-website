@@ -4,6 +4,29 @@ import { expect, test } from "@playwright/test";
 const email = process.env.E2E_ADMIN_EMAIL;
 const password = process.env.E2E_ADMIN_PASSWORD;
 
+test("signed-out dashboard login passes mobile accessibility checks", async ({
+  page,
+}) => {
+  test.skip(!email || !password, "Requires local Supabase");
+  await page.setViewportSize({ width: 375, height: 800 });
+  const response = await page.goto("/dashboard/login");
+  expect(response?.status()).toBe(200);
+  await expect(
+    page.getByRole("heading", { name: "Dashboard sign in" }),
+  ).toBeVisible();
+  const results = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+    .analyze();
+  expect(
+    results.violations.map((v) => `${v.id}: ${v.nodes.length} node(s)`),
+  ).toEqual([]);
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth,
+    ),
+  ).toBe(false);
+});
+
 test.describe("dashboard quality", () => {
   test.skip(!email || !password, "Set E2E_ADMIN_EMAIL and E2E_ADMIN_PASSWORD");
   test.beforeEach(async ({ page }) => {

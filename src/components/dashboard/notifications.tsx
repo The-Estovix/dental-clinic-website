@@ -74,14 +74,14 @@ function NotificationToast({
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: 16 }}
-      className="pointer-events-auto flex items-center gap-3 rounded-control bg-navy px-4 py-3 text-sm font-medium text-cloud shadow-lift"
+      className="pointer-events-none flex shrink-0 items-center gap-3 rounded-control bg-navy px-4 py-3 text-sm font-medium text-cloud shadow-lift"
     >
       <Bell aria-hidden="true" className="size-5 shrink-0" />
       <span className="min-w-0 flex-1 break-words">{toast.text}</span>
       <Link
         href={toast.href}
         onClick={() => onDismiss(toast.id)}
-        className="shrink-0 underline underline-offset-4"
+        className="pointer-events-auto shrink-0 underline underline-offset-4"
       >
         View
       </Link>
@@ -89,7 +89,7 @@ function NotificationToast({
         type="button"
         aria-label="Dismiss notification"
         onClick={() => onDismiss(toast.id)}
-        className="shrink-0 rounded-control p-2 hover:bg-white/15 focus-visible:outline-white"
+        className="pointer-events-auto shrink-0 rounded-control p-2 hover:bg-white/15 focus-visible:outline-white"
       >
         <X aria-hidden="true" className="size-4" />
       </button>
@@ -235,7 +235,11 @@ export function NotificationsProvider({
     <UnreadContext.Provider value={unread}>
       <ConnectionContext.Provider value={connection}>
         {children}
-        <div className="pointer-events-none fixed inset-x-4 bottom-4 z-50 flex flex-col gap-2 sm:left-auto sm:max-w-sm">
+        {/* Live requests and save confirmations must never sit on top of one another. */}
+        <div
+          data-inbox-notifications
+          className="pointer-events-none fixed inset-x-4 top-4 z-50 flex max-h-[50dvh] flex-col gap-2 overflow-y-auto sm:left-auto sm:max-w-sm"
+        >
           <AnimatePresence initial={false}>
             {toasts.map((toast) => (
               <NotificationToast

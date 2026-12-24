@@ -53,7 +53,9 @@ test.describe("requests", () => {
     await page.getByLabel("Status").selectOption("confirmed");
     await page.getByLabel("Internal notes").fill("Called, booked for 4pm");
     await page.getByRole("button", { name: "Save changes" }).click();
-    await expect(page.getByRole("status")).toContainText("Saved.");
+    await expect(
+      page.getByRole("status", { name: "Save confirmation" }),
+    ).toHaveText("Saved.");
 
     // The filter finds it as confirmed, and no longer as new.
     await page.goto(
@@ -121,7 +123,9 @@ test.describe("requests", () => {
     await page.waitForLoadState("networkidle");
     await page.getByLabel("Status").selectOption("replied");
     await page.getByRole("button", { name: "Save changes" }).click();
-    await expect(page.getByRole("status")).toContainText("Saved.");
+    await expect(
+      page.getByRole("status", { name: "Save confirmation" }),
+    ).toHaveText("Saved.");
 
     await page.goto(
       `/dashboard/enquiries?q=${encodeURIComponent(name)}&status=replied`,

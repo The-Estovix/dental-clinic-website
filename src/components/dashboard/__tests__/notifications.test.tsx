@@ -68,6 +68,7 @@ vi.mock("@/lib/supabase/client", () => ({
 
 import { InboxConnection, NotificationsProvider } from "../notifications";
 import { Sidebar } from "../sidebar";
+import { FormMessages } from "../cms/form-messages";
 
 // Realtime starts after the session is read, so let that settle before the test acts.
 const renderSidebar = async (initial = { appointments: 2, enquiries: 0 }) => {
@@ -196,6 +197,27 @@ describe("NotificationsProvider", () => {
     expect(
       screen.getByRole("link", { name: /Appointments/ }),
     ).toHaveTextContent("3 new");
+  });
+
+  it("keeps the saved confirmation independently identifiable with incoming alerts", async () => {
+    const { container } = render(
+      <NotificationsProvider initial={{ appointments: 0, enquiries: 0 }}>
+        <FormMessages state={{ ok: true, message: "Saved." }} />
+      </NotificationsProvider>,
+    );
+    await act(async () => {});
+    await act(async () => {
+      handlers["INSERT:appointments"]({ new: { name: "Another Patient" } });
+    });
+    const saved = screen.getByRole("status", { name: "Save confirmation" });
+    expect(saved).toHaveTextContent("Saved.");
+    const inbox = container.querySelector("[data-inbox-notifications]")!;
+    expect(within(inbox as HTMLElement).getByRole("status")).toHaveTextContent(
+      "New appointment from Another Patient",
+    );
+    expect(inbox).not.toContainElement(saved);
+    expect(inbox).toHaveClass("top-4");
+    expect(saved).toHaveClass("bottom-20");
   });
 
   it("re-reads the counts when a status changes, without a toast", async () => {

@@ -52,7 +52,9 @@ test.describe("content management", () => {
     await page.getByRole("link", { name: `Edit ${name}` }).click();
     await page.getByLabel("Source").fill("Google reviews");
     await page.getByRole("button", { name: "Save changes" }).click();
-    await expect(page.getByRole("status")).toHaveText("Saved.");
+    await expect(
+      page.getByRole("status", { name: "Save confirmation" }),
+    ).toHaveText("Saved.");
 
     await page.goto("/dashboard/testimonials");
     await deleteFromList(page, name);
@@ -256,7 +258,9 @@ test.describe("content management", () => {
 
     await heading.fill(`Heading ${run}`);
     await page.getByRole("button", { name: "Save changes" }).click();
-    await expect(page.getByRole("status")).toHaveText("Saved.");
+    await expect(
+      page.getByRole("status", { name: "Save confirmation" }),
+    ).toHaveText("Saved.");
     await page.reload();
     await expect(page.getByLabel("Heading").first()).toHaveValue(
       `Heading ${run}`,
@@ -269,7 +273,9 @@ test.describe("content management", () => {
     await page.goto("/dashboard/website-content");
     await page.getByLabel("Heading").first().fill(original);
     await page.getByRole("button", { name: "Save changes" }).click();
-    await expect(page.getByRole("status")).toHaveText("Saved.");
+    await expect(
+      page.getByRole("status", { name: "Save confirmation" }),
+    ).toHaveText("Saved.");
   });
 
   test("settings: a non-https social link is rejected", async ({ page }) => {
