@@ -1,16 +1,17 @@
 // Creates the first owner account: an auth user plus a row in public.admins.
-// Usage (local):
-//   SUPABASE_SERVICE_ROLE_KEY=<secret key> node --env-file=.env.local scripts/create-owner.mjs <email> <password>
-// The service role key bypasses RLS. Keep it out of .env.local and never expose it to the browser.
+// Set SUPABASE_SERVICE_ROLE_KEY and OWNER_PASSWORD securely in the process environment.
+// Usage: node --env-file=.env.local scripts/create-owner.mjs <email>
+// The service role key bypasses RLS. Never expose it to the browser.
 import { createClient } from "@supabase/supabase-js";
 
-const [email, password] = process.argv.slice(2);
+const [email, localTestPassword] = process.argv.slice(2);
+const password = process.env.OWNER_PASSWORD || localTestPassword;
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
 if (!email || !password || !url || !serviceKey) {
   console.error(
-    "Usage: SUPABASE_SERVICE_ROLE_KEY=... node --env-file=.env.local scripts/create-owner.mjs <email> <password>",
+    "Set SUPABASE_SERVICE_ROLE_KEY, NEXT_PUBLIC_SUPABASE_URL and OWNER_PASSWORD, then run: node scripts/create-owner.mjs <email>",
   );
   process.exit(1);
 }

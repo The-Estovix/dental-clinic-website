@@ -75,32 +75,47 @@ export function ids(formData: FormData, name: string) {
     .filter((v): v is string => typeof v === "string" && v !== "");
 }
 
-// Blocks javascript: and data: URLs, which would run when rendered in href or src.
+// URL parsers normalize backslashes and control characters. Reject them before parsing
+// so a path which appears internal cannot become an external navigation.
+function unsafeUrlCharacter(value: string) {
+  return Array.from(value).some(
+    (c) => c === "\\" || c.charCodeAt(0) < 32 || c.charCodeAt(0) === 127,
+  );
+}
+
+function safeHttps(value: string) {
+  if (!/^https:\/\//i.test(value) || unsafeUrlCharacter(value)) return false;
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" && !url.username && !url.password;
+  } catch {
+    return false;
+  }
+}
+
 export const httpsUrl = (what: string) =>
   z
     .string()
     .trim()
-    .refine((v) => {
-      if (v === "") return true;
-      try {
-        return new URL(v).protocol === "https:";
-      } catch {
-        return false;
-      }
-    }, `${what} must start with https://`);
+    .refine(
+      (value) => value === "" || safeHttps(value),
+      `${what} must start with https://`,
+    );
 
 /** A button or link target: a page on this site, an anchor, https, tel or mailto. */
 export const linkTarget = z
   .string()
   .trim()
-  .refine(
-    (v) =>
-      v === "" ||
-      /^\/(?!\/)/.test(v) ||
-      /^#[\w-]+$/.test(v) ||
-      /^(https:\/\/|tel:\+?[\d\s-]+$|mailto:[^\s@]+@[^\s@]+$)/.test(v),
-    "Use a page like /contact, an anchor like #branches, or a link starting with https://, tel: or mailto:",
-  );
+  .refine((value) => {
+    if (unsafeUrlCharacter(value)) return false;
+    return (
+      value === "" ||
+      /^\/(?!\/)/.test(value) ||
+      /^#[\w-]+$/.test(value) ||
+      safeHttps(value) ||
+      /^(tel:\+?[\d\s-]+$|mailto:[^\s@]+@[^\s@]+$)/.test(value)
+    );
+  }, "Use a page like /contact, an anchor like #branches, or a link starting with https://, tel: or mailto:");
 
 export const optionalEmail = z.union([
   z.literal(""),
