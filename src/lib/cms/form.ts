@@ -19,12 +19,20 @@ export function submitted(formData: FormData) {
   return values;
 }
 
+function submittedLists(formData: FormData) {
+  return {
+    branchIds: ids(formData, "branchIds"),
+    serviceIds: ids(formData, "serviceIds"),
+  };
+}
+
 export function invalid(error: z.ZodError, formData: FormData): CmsState {
   return {
     ok: false,
     error: "Fix the highlighted fields and try again.",
     fieldErrors: fieldErrorsFrom(error),
     values: submitted(formData),
+    lists: submittedLists(formData),
   };
 }
 
@@ -39,6 +47,7 @@ export function failure(
     error: error || "Fix the highlighted fields and try again.",
     fieldErrors,
     values: submitted(formData),
+    lists: submittedLists(formData),
   };
 }
 

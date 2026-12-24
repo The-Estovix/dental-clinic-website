@@ -7,9 +7,10 @@ vi.mock("next/cache", () => ({
 
 const tables: Record<string, unknown> = {};
 let failTable: string | null = null;
+let configured = true;
 
 vi.mock("@/lib/supabase/public", () => ({
-  hasSupabaseEnv: () => true,
+  hasSupabaseEnv: () => configured,
   createPublicClient: () => ({
     from: (table: string) => {
       const result =
@@ -92,6 +93,7 @@ const service = (id: string, published: boolean) => ({
 
 beforeEach(() => {
   failTable = null;
+  configured = true;
   for (const k of Object.keys(tables)) delete tables[k];
   tables.website_settings = [settingsRow];
   tables.branches = [branch("1", true), branch("2", false)];
@@ -115,6 +117,7 @@ describe("getSiteData", () => {
     expect(site.branches.map((b) => b.id)).toEqual(["1"]);
     expect(site.services.map((s) => s.id)).toEqual(["1"]);
     expect(site.servicesByBranch["1"].map((s) => s.id)).toEqual(["1"]);
+    expect(Object.keys(site.serviceDetails)).toEqual(["1"]);
   });
 
   it("returns empty lists, not placeholders, when the database has no rows", async () => {
@@ -126,8 +129,12 @@ describe("getSiteData", () => {
     expect(site.testimonials).toEqual([]);
   });
 
-  it("falls back to placeholder content when settings are not seeded", async () => {
+  it("does not publish demo contacts when the configured database lacks settings", async () => {
     tables.website_settings = [];
+    await expect(getSiteData()).rejects.toThrow("Website settings are missing");
+  });
+  it("uses placeholders only in an unconfigured development environment", async () => {
+    configured = false;
     const site = await getSiteData();
     expect(site.settings.clinicName).toBe(placeholder.clinicName);
   });

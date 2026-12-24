@@ -575,6 +575,15 @@ export type Database = {
     };
     Functions: {
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
+      save_catalog_content: {
+        Args: {
+          p_table: string;
+          p_id: string | null;
+          p_values: Json;
+          p_related_ids: string[];
+        };
+        Returns: string | null;
+      };
       reorder_content: {
         Args: { p_ids: string[]; p_table: string };
         Returns: boolean;

@@ -54,12 +54,14 @@ export function Footer({ settings, branches }: FooterProps) {
                   />
                   <span>
                     {branch.address}
-                    <a
-                      href={branch.mapUrl}
-                      className="mt-1 block text-cloud underline underline-offset-4 hover:text-accent-bright"
-                    >
-                      Get directions
-                    </a>
+                    {branch.mapUrl && (
+                      <a
+                        href={branch.mapUrl}
+                        className="mt-1 block text-cloud underline underline-offset-4 hover:text-accent-bright"
+                      >
+                        Get directions
+                      </a>
+                    )}
                   </span>
                 </li>
                 {branch.phones.length > 0 && (

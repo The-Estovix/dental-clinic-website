@@ -99,7 +99,7 @@ export function PersonForm({
           legend="Works at"
           name="branchIds"
           options={branches}
-          selected={saved.branchIds}
+          selected={state.lists?.branchIds ?? saved.branchIds}
           emptyText="Add branches first, then choose where they work."
         />
       </Card>

@@ -22,7 +22,7 @@ export function CheckboxGroup({
       ) : (
         options.map((o) => (
           <CheckboxField
-            key={o.id}
+            key={`${o.id}:${selected.includes(o.id)}`}
             name={name}
             value={o.id}
             label={o.label}

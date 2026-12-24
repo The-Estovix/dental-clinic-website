@@ -111,7 +111,7 @@ export function ServiceForm({
           legend="Branches that offer this treatment"
           name="branchIds"
           options={branches}
-          selected={saved.branchIds}
+          selected={state.lists?.branchIds ?? saved.branchIds}
           emptyText="Add branches first, then choose where this treatment is offered."
         />
       </Card>

@@ -17,8 +17,8 @@ export type PreviewInput = {
   branchServices: { branchId: string; serviceId: string }[];
 };
 
-const byOrder = <T extends { sortOrder: number }>(a: T, b: T) =>
-  a.sortOrder - b.sortOrder;
+const byOrder = <T extends { id: string; sortOrder: number }>(a: T, b: T) =>
+  a.sortOrder - b.sortOrder || a.id.localeCompare(b.id);
 
 /**
  * The homepage sections as visitors would see them (`live`: published and approved only),

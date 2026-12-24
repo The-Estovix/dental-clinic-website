@@ -56,15 +56,7 @@ beforeEach(() => {
   vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "http://x");
   vi.clearAllMocks();
   assertAdmin.mockResolvedValue({ ok: true });
-  handler = (q) => {
-    if (used(q, "insert") || used(q, "update")) {
-      return q.table === "branch_services"
-        ? undefined
-        : { data: { id: BRANCH_ID } };
-    }
-    if (q.table === "branch_services") return { data: [] };
-    return { data: null };
-  };
+  handler = (q) => (used(q, "rpc") ? { data: BRANCH_ID } : { data: null });
   db = createFakeDb((q) => handler(q));
 });
 
@@ -83,19 +75,20 @@ describe("saveBranch", () => {
     await expect(saveBranch({}, form(branchFields))).rejects.toThrow(
       "REDIRECT:/dashboard/branches",
     );
-    const [insert] = db.writes("branches", "insert");
-    expect(argOf(insert, "insert")).toMatchObject({
-      name: "Kottayam Branch",
-      slug: "kottayam-branch",
-      phones: ["+91 98765 43210", "+91 91234 56789"],
-      opening_hours: [{ days: "Mon - Sat", hours: "9 AM - 6 PM" }],
-      is_published: true,
-      sort_order: 0,
+    const [rpc] = db.queries;
+    expect(argOf(rpc, "rpc")).toMatchObject({
+      p_table: "branches",
+      p_id: null,
+      p_related_ids: [SERVICE_A],
+      p_values: {
+        name: "Kottayam Branch",
+        slug: "kottayam-branch",
+        phones: ["+91 98765 43210", "+91 91234 56789"],
+        opening_hours: [{ days: "Mon - Sat", hours: "9 AM - 6 PM" }],
+        is_published: true,
+      },
     });
-    const [link] = db.writes("branch_services", "insert");
-    expect(argOf(link, "insert")).toEqual([
-      { branch_id: BRANCH_ID, service_id: SERVICE_A },
-    ]);
+    expect(db.queries).toHaveLength(1);
   });
 
   it("returns field errors and keeps the typed values", async () => {
@@ -107,18 +100,39 @@ describe("saveBranch", () => {
     expect(r.fieldErrors).toHaveProperty("phones");
     expect(r.fieldErrors).toHaveProperty("mapUrl");
     expect(r.values?.name).toBe("Kottayam Branch");
-    expect(db.writes("branches", "insert")).toHaveLength(0);
+    expect(r.lists?.serviceIds).toEqual([SERVICE_A]);
+    expect(db.queries.filter((q) => used(q, "rpc"))).toHaveLength(0);
   });
 
   it("explains a web address that is already taken and cleans up new photos", async () => {
     handler = (q) =>
-      used(q, "insert") && q.table === "branches"
-        ? { error: { code: "23505" } }
-        : { data: null };
+      used(q, "rpc") ? { error: { code: "23505" } } : { data: null };
     const r = await saveBranch({}, form({ ...branchFields, photos: [jpeg()] }));
     expect(r.fieldErrors?.slug).toMatch(/already used/);
     expect(db.upload).toHaveBeenCalledOnce();
     expect(db.remove).toHaveBeenCalledOnce();
+  });
+
+  it("retains an upload if the database response is unconfirmed", async () => {
+    handler = () => ({ error: { code: "", message: "Connection lost" } });
+    const result = await saveBranch(
+      {},
+      form({ ...branchFields, photos: [jpeg()] }),
+    );
+    expect(result.error).toMatch(/Could not confirm/);
+    expect(db.upload).toHaveBeenCalledOnce();
+    expect(db.remove).not.toHaveBeenCalled();
+  });
+
+  it("cleans up a new upload if a selected relationship was deleted", async () => {
+    handler = () => ({ error: { code: "23503" } });
+    const result = await saveBranch(
+      {},
+      form({ ...branchFields, photos: [jpeg()] }),
+    );
+    expect(result.error).toMatch(/relationship no longer exists/);
+    expect(db.remove).toHaveBeenCalledOnce();
+    expect(db.queries).toHaveLength(1);
   });
 
   it("rejects a photo that is not an image without saving", async () => {
@@ -130,7 +144,7 @@ describe("saveBranch", () => {
       }),
     );
     expect(r.fieldErrors?.photos).toMatch(/Wrong file type/);
-    expect(db.writes("branches", "insert")).toHaveLength(0);
+    expect(db.queries.filter((q) => used(q, "rpc"))).toHaveLength(0);
   });
 
   it("limits a branch to 8 photos, counting the ones it keeps", async () => {
@@ -141,7 +155,7 @@ describe("saveBranch", () => {
     handler = (q) =>
       q.table === "branches" && used(q, "select") && !used(q, "update")
         ? { data: { photo_urls: existing } }
-        : { data: { id: BRANCH_ID } };
+        : { data: BRANCH_ID };
     const r = await saveBranch(
       {},
       form({
@@ -160,9 +174,7 @@ describe("saveBranch", () => {
     handler = (q) =>
       q.table === "branches" && !used(q, "update")
         ? { data: { photo_urls: [keep, drop] } }
-        : q.table === "branch_services"
-          ? { data: [{ service_id: SERVICE_A }, { service_id: "old" }] }
-          : { data: { id: BRANCH_ID } };
+        : { data: BRANCH_ID };
     const r = await saveBranch(
       {},
       form({
@@ -172,12 +184,16 @@ describe("saveBranch", () => {
       }),
     );
     expect(r).toMatchObject({ ok: true, message: "Saved." });
-    const [update] = db.writes("branches", "update");
-    expect(argOf(update, "update")).toMatchObject({ photo_urls: [keep] });
+    const rpc = db.queries.find((q) => used(q, "rpc"))!;
+    expect(argOf(rpc, "rpc")).toMatchObject({
+      p_id: BRANCH_ID,
+      p_values: { photo_urls: [keep] },
+      p_related_ids: [SERVICE_A],
+    });
     expect(db.remove).toHaveBeenCalledWith(["branches/drop.jpg"]);
-    // The old link goes, the kept one stays.
-    expect(db.writes("branch_services", "delete")).toHaveLength(1);
-    expect(db.writes("branch_services", "insert")).toHaveLength(0);
+    expect(
+      db.queries.filter((q) => q.table === "branch_services"),
+    ).toHaveLength(0);
   });
 
   it("reports a missing branch", async () => {
@@ -213,19 +229,21 @@ describe("saveService", () => {
     await expect(saveService({}, form(fields))).rejects.toThrow(
       "REDIRECT:/dashboard/services",
     );
-    const [insert] = db.writes("services", "insert");
-    expect(argOf(insert, "insert")).toMatchObject({
-      slug: "root-canal",
-      sub_treatments: [
-        { title: "Single visit", description: "Done in one sitting" },
-        { title: "Retreatment", description: "" },
-      ],
-      image_url: null,
+    const [rpc] = db.queries;
+    expect(argOf(rpc, "rpc")).toMatchObject({
+      p_table: "services",
+      p_id: null,
+      p_related_ids: [BRANCH_ID],
+      p_values: {
+        slug: "root-canal",
+        sub_treatments: [
+          { title: "Single visit", description: "Done in one sitting" },
+          { title: "Retreatment", description: "" },
+        ],
+        image_url: null,
+      },
     });
-    const [link] = db.writes("branch_services", "insert");
-    expect(argOf(link, "insert")).toEqual([
-      { service_id: BRANCH_ID, branch_id: BRANCH_ID },
-    ]);
+    expect(db.queries).toHaveLength(1);
   });
 
   it("rejects an oversize or fake image and saves nothing", async () => {
@@ -247,12 +265,12 @@ describe("saveService", () => {
       }),
     );
     expect(fake.fieldErrors?.image).toMatch(/Wrong file type/);
-    expect(db.writes("services", "insert")).toHaveLength(0);
+    expect(db.queries.filter((q) => used(q, "rpc"))).toHaveLength(0);
   });
 
   it("explains a taken web address", async () => {
     handler = (q) =>
-      used(q, "insert") ? { error: { code: "23505" } } : { data: null };
+      used(q, "rpc") ? { error: { code: "23505" } } : { data: null };
     const r = await saveService({}, form(fields));
     expect(r.fieldErrors?.slug).toMatch(/already used/);
   });
