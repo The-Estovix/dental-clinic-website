@@ -1,7 +1,13 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId, useState, useSyncExternalStore } from "react";
 import { MEDIA_RULES, type MediaKind } from "@/lib/cms/upload";
+import { parseVideoEmbed } from "@/lib/cms/video-embed";
+
+// File input change events cannot be relied on before React attaches handlers.
+const subscribe = () => () => {};
+const clientSnapshot = () => true;
+const serverSnapshot = () => false;
 
 /**
  * Upload, hosted link and remove for one image or video.
@@ -25,6 +31,11 @@ export function MediaField({
   error?: string;
 }) {
   const id = useId();
+  const hydrated = useSyncExternalStore(
+    subscribe,
+    clientSnapshot,
+    serverSnapshot,
+  );
   const rule = MEDIA_RULES[kind];
   const [problem, setProblem] = useState<string | null>(null);
   const shown = problem ?? error;
@@ -44,6 +55,15 @@ export function MediaField({
               alt=""
               className="h-24 w-24 rounded-control border border-line object-cover"
             />
+          ) : parseVideoEmbed(currentUrl) ? (
+            <a
+              href={currentUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-sm font-medium text-accent underline"
+            >
+              Open current hosted video
+            </a>
           ) : (
             <video
               src={currentUrl}
@@ -66,6 +86,7 @@ export function MediaField({
       <input
         id={id}
         type="file"
+        disabled={!hydrated}
         name={name}
         multiple={multiple}
         accept={rule.types.join(",")}

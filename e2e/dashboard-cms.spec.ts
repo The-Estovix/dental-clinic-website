@@ -210,6 +210,22 @@ test.describe("content management", () => {
     await page.getByRole("button", { name: "Add to gallery" }).click();
     await expect(page).toHaveURL(/\/dashboard\/gallery$/);
     await expect(page.getByText(caption, { exact: true })).toBeVisible();
+
+    // Exercise the published gallery without requesting a third-party video.
+    await page.route("https://example.com/clip.mp4", (route) => route.abort());
+    await page.goto("/");
+    await page.getByRole("button", { name: `Open ${caption}` }).click();
+    const viewer = page.getByRole("dialog", { name: "Gallery viewer" });
+    const video = viewer.locator("video");
+    await expect(video).toHaveAttribute("src", "https://example.com/clip.mp4");
+    await expect(video).toHaveAttribute("controls", "");
+    await expect(
+      viewer.getByRole("link", { name: "Open video source" }),
+    ).toHaveAttribute("href", "https://example.com/clip.mp4");
+    await viewer.getByRole("button", { name: "Close" }).click();
+    await expect(viewer.locator("video")).toHaveCount(0);
+
+    await page.goto("/dashboard/gallery");
     await deleteFromList(page, caption);
 
     await page.goto("/dashboard/gallery/new");
@@ -221,7 +237,9 @@ test.describe("content management", () => {
 
   test("gallery: an oversize image is refused", async ({ page }) => {
     await page.goto("/dashboard/gallery/new");
-    await page.getByLabel("Image", { exact: true }).setInputFiles({
+    const input = page.getByLabel("Image", { exact: true });
+    await expect(input).toBeEnabled();
+    await input.setInputFiles({
       name: "big.jpg",
       mimeType: "image/jpeg",
       buffer: Buffer.alloc(6 * 1024 * 1024, 0xff),
