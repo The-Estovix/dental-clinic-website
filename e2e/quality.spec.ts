@@ -166,3 +166,49 @@ test("page has a title, description and language", async ({ page }) => {
     /.+/,
   );
 });
+
+test("enquiry form cannot submit before hydration", async ({ page }) => {
+  await page.route("**/_next/static/**/*.js", (route) => route.abort());
+  const response = await page.goto("/");
+  expect(response?.status()).toBe(200);
+  const enquiry = page.locator("#enquiry");
+  await expect(enquiry.getByLabel("Your name")).toBeVisible();
+  await expect(enquiry.locator("form")).toHaveAttribute("method", "post");
+  await expect(
+    enquiry.getByRole("button", { name: "Send message" }),
+  ).toBeDisabled();
+});
+
+for (const reducedMotion of ["reduce", "no-preference"] as const) {
+  test(`gallery opening respects motion preference: ${reducedMotion}`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion });
+    await page.addInitScript(() => {
+      const animate = HTMLDialogElement.prototype.animate;
+      HTMLDialogElement.prototype.animate = function (...args) {
+        document.documentElement.dataset.galleryMotion = "played";
+        return animate.apply(this, args);
+      };
+    });
+    await page.goto("/");
+    const tile = page.getByRole("button", { name: "Open Reception area" });
+    await tile.click();
+    await expect(
+      page.getByRole("dialog", { name: "Gallery viewer" }),
+    ).toBeVisible();
+    if (reducedMotion === "reduce") {
+      await expect(page.locator("html")).not.toHaveAttribute(
+        "data-gallery-motion",
+        "played",
+      );
+    } else {
+      await expect(page.locator("html")).toHaveAttribute(
+        "data-gallery-motion",
+        "played",
+      );
+    }
+    await page.keyboard.press("Escape");
+    await expect(tile).toBeFocused();
+  });
+}

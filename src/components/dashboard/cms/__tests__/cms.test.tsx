@@ -37,6 +37,8 @@ describe("moveItem", () => {
     expect(moveItem(list, 2, 0)).toEqual(["c", "a", "b"]);
     expect(moveItem(list, 0, -1)).toBe(list);
     expect(moveItem(list, 2, 3)).toBe(list);
+    expect(moveItem(list, -1, 1)).toBe(list);
+    expect(moveItem(list, 3, 0)).toBe(list);
   });
 });
 
@@ -105,6 +107,12 @@ describe("SortableList", () => {
     expect(screen.getByRole("button", { name: "Move C down" })).toBeDisabled();
   });
 
+  it("ignores an unrelated external drop", () => {
+    render(<SortableList table="services" items={items} />);
+    fireEvent.drop(screen.getAllByRole("listitem")[1]);
+    expect(reorderRows).not.toHaveBeenCalled();
+  });
+
   it("reorders by drag and drop", () => {
     render(<SortableList table="services" items={items} />);
     const rows = screen.getAllByRole("listitem");
@@ -145,6 +153,17 @@ describe("VisibilityToggle", () => {
     expect(setVisibility).toHaveBeenCalledWith("branches", "x", true);
   });
 
+  it("reports an unconfirmed visibility update and enables retry", async () => {
+    setVisibility.mockRejectedValueOnce(new Error("Network"));
+    render(<VisibilityToggle table="branches" id="x" visible title="Kochi" />);
+    const button = screen.getByRole("button", { name: "Hide Kochi" });
+    await userEvent.click(button);
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Could not confirm the update",
+    );
+    await waitFor(() => expect(button).toBeEnabled());
+  });
+
   it("shows the error when the update fails", async () => {
     setVisibility.mockResolvedValue({ ok: false, error: "Nope" });
     render(<VisibilityToggle table="branches" id="x" visible title="Kochi" />);
@@ -167,6 +186,21 @@ describe("DeleteButton", () => {
     await waitFor(() =>
       expect(deleteRow).toHaveBeenCalledWith("doctors", "d1"),
     );
+  });
+
+  it("leaves the confirmation dialog open when deletion cannot be confirmed", async () => {
+    deleteRow.mockRejectedValueOnce(new Error("Network"));
+    render(<DeleteButton table="doctors" id="d1" title="Dr Rao" />);
+    await userEvent.click(
+      screen.getByRole("button", { name: "Delete Dr Rao" }),
+    );
+    await userEvent.click(
+      screen.getByRole("button", { name: "Confirm delete", hidden: true }),
+    );
+    expect(
+      await screen.findByRole("alert", { hidden: true }),
+    ).toHaveTextContent("Could not confirm the deletion");
+    expect(HTMLDialogElement.prototype.close).not.toHaveBeenCalled();
   });
 
   it("cancelling deletes nothing", async () => {

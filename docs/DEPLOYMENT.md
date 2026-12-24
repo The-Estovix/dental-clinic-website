@@ -78,3 +78,5 @@ SUPABASE_SERVICE_ROLE_KEY=<secret key> NEXT_PUBLIC_SUPABASE_URL=<project url> no
 ## Rollback
 
 Vercel keeps every deployment: open Deployments and promote the previous one. Database changes are not rolled back by Vercel; take a Supabase backup before any later migration.
+
+CMS ordering requires migration `20261224000000_atomic_content_reorder.sql` before deploying the matching frontend; it saves an entire list in one authorized transaction. Apply and verify it in the approved hosted environment as part of the existing migration runbook.

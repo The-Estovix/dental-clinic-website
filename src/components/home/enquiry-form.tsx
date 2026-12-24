@@ -10,6 +10,7 @@ import {
 } from "react";
 import { submitEnquiry } from "@/app/(public)/actions";
 import { ConsentCheckbox } from "@/components/home/consent-checkbox";
+import { useHydrated } from "@/lib/use-hydrated";
 import { Button } from "@/components/ui/button";
 import { Input, Select, Textarea } from "@/components/ui/field";
 import { Section } from "@/components/ui/section";
@@ -31,8 +32,10 @@ export function EnquiryForm({
   whatsappNumber,
   email,
 }: EnquiryFormProps) {
+  const hydrated = useHydrated();
   const formRef = useRef<HTMLFormElement>(null);
   const successRef = useRef<HTMLDivElement>(null);
+  const submitting = useRef(false);
   const [errors, setErrors] = useState<Errors>({});
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [serverError, setServerError] = useState<string | null>(null);
@@ -53,6 +56,8 @@ export function EnquiryForm({
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!hydrated || submitting.current || pending) return;
+    setServerError(null);
     const formData = new FormData(event.currentTarget);
     const values = Object.fromEntries(formData) as Record<string, string>;
     const result = validateEnquiry(values);
@@ -64,16 +69,27 @@ export function EnquiryForm({
     }
     setErrors({});
     setServerError(null);
+    submitting.current = true;
     startTransition(async () => {
-      const response = await submitEnquiry({}, formData);
-      setAttempt((count) => count + 1);
-      if (response.ok) {
-        setSentTo(response.name ?? result.data.name);
-        return;
+      try {
+        const response = await submitEnquiry({}, formData);
+        setAttempt((count) => count + 1);
+        if (response.ok) {
+          setSentTo(response.name ?? result.data.name);
+          return;
+        }
+        setErrors(response.fieldErrors ?? {});
+        setServerError(response.error ?? null);
+        setSentTo(null);
+      } catch {
+        setAttempt((count) => count + 1);
+        setServerError(
+          "We could not confirm your request. Please contact the clinic before submitting again.",
+        );
+        setSentTo(null);
+      } finally {
+        submitting.current = false;
       }
-      setErrors(response.fieldErrors ?? {});
-      setServerError(response.error ?? null);
-      setSentTo(null);
     });
   }
 
@@ -145,6 +161,7 @@ export function EnquiryForm({
           <form
             ref={formRef}
             onSubmit={onSubmit}
+            method="post"
             noValidate
             className="grid gap-5 rounded-card bg-surface p-6 shadow-card sm:grid-cols-2 sm:p-8"
           >
@@ -226,7 +243,13 @@ export function EnquiryForm({
               </p>
             )}
             <div className="sm:col-span-2">
-              <Button type="submit" size="lg" disabled={pending}>
+              <noscript>
+                <p className="mb-3 text-sm">
+                  Enable JavaScript to send a message, or contact the clinic
+                  directly.
+                </p>
+              </noscript>
+              <Button type="submit" size="lg" disabled={!hydrated || pending}>
                 {pending ? "Sending…" : "Send message"}
               </Button>
             </div>

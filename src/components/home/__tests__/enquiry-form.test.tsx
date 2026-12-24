@@ -39,4 +39,21 @@ describe("EnquiryForm", () => {
     expect(status).toHaveTextContent("Thank you, Asha Nair");
     expect(submitEnquiry).toHaveBeenCalledTimes(1);
   });
+  it("keeps the message when the server response cannot be confirmed", async () => {
+    submitEnquiry.mockRejectedValueOnce(new Error("Network"));
+    const user = userEvent.setup();
+    render(<EnquiryForm branches={branches} whatsappNumber="" email="" />);
+    await user.type(screen.getByLabelText("Your name"), "Asha Nair");
+    await user.type(screen.getByLabelText("Email"), "asha@example.com");
+    await user.type(screen.getByLabelText("Your message"), "Do you do braces?");
+    await user.click(screen.getByRole("checkbox"));
+    await user.click(screen.getByRole("button", { name: "Send message" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Please contact the clinic before submitting again",
+    );
+    expect(screen.getByLabelText("Your message")).toHaveValue(
+      "Do you do braces?",
+    );
+    expect(screen.queryByRole("status")).toBeNull();
+  });
 });

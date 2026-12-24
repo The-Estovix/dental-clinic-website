@@ -268,6 +268,20 @@ describe("AppointmentForm", () => {
     expect(screen.queryByRole("status")).toBeNull();
   });
 
+  it("preserves the request and reports an ambiguous transport failure", async () => {
+    submitAppointment.mockRejectedValueOnce(new Error("Network"));
+    const user = userEvent.setup();
+    render(<AppointmentForm branches={branches} />);
+    await fillValid(user);
+    await user.click(screen.getByRole("checkbox"));
+    await submit(user);
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Please contact the clinic before submitting again",
+    );
+    expect(screen.getByLabelText("Full name")).toHaveValue("Asha Nair");
+    expect(screen.queryByRole("status")).toBeNull();
+  });
+
   it("shows the treatment field only when services are supplied", () => {
     const { rerender } = render(<AppointmentForm branches={branches} />);
     expect(screen.queryByLabelText("Treatment (optional)")).toBeNull();

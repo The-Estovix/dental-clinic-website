@@ -21,16 +21,34 @@ describe("status forms keep the saved status after saving", () => {
     updateAppointment.mockImplementation(async (_prev, formData: FormData) => ({
       ok: true,
       message: "Saved.",
-      values: { status: String(formData.get("status")) },
+      values: {
+        status: String(formData.get("status")),
+        internalNotes: String(formData.get("internalNotes")),
+      },
     }));
     const user = userEvent.setup();
     render(<AppointmentForm id="1" status="new" internalNotes="" />);
     const select = screen.getByLabelText("Status");
     await user.selectOptions(select, "completed");
+    await user.type(screen.getByLabelText("Internal notes"), "Called patient");
     await user.click(screen.getByRole("button", { name: "Save changes" }));
     await screen.findByText("Saved.");
     await waitFor(() =>
       expect(screen.getByLabelText("Status")).toHaveValue("completed"),
+    );
+    expect(screen.getByLabelText("Internal notes")).toHaveValue(
+      "Called patient",
+    );
+    await user.selectOptions(screen.getByLabelText("Status"), "confirmed");
+    await user.click(screen.getByRole("button", { name: "Save changes" }));
+    await waitFor(() =>
+      expect(screen.getByLabelText("Status")).toHaveValue("confirmed"),
+    );
+    expect(screen.getByLabelText("Internal notes")).toHaveValue(
+      "Called patient",
+    );
+    expect(updateAppointment.mock.lastCall?.[1].get("internalNotes")).toBe(
+      "Called patient",
     );
   });
 
