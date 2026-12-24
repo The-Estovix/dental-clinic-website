@@ -7,6 +7,7 @@ import {
   getServices,
   getServicesForBranch,
 } from "@/data";
+import { BranchPhotos } from "../branch-photos";
 import { BranchesSection } from "../branches-section";
 import { Doctors } from "../doctors";
 import { Treatments } from "../treatments";
@@ -66,11 +67,49 @@ describe("BranchesSection", () => {
     ).toHaveLength(branches.length);
   });
 
+  it("uses only the first uploaded photo as the branch card image", () => {
+    const branch = {
+      ...getBranches()[0],
+      photoUrls: ["/clinic-one.png", "/clinic-two.png"],
+    };
+    render(<BranchesSection branches={[branch]} servicesByBranch={{}} />);
+    expect(screen.getAllByRole("img")).toHaveLength(1);
+    expect(
+      screen.getByRole("img", { name: `${branch.name} clinic` }),
+    ).toHaveAttribute("src", expect.stringContaining("clinic-one.png"));
+  });
+
   it("renders nothing when there are no branches", () => {
     const { container } = render(
       <BranchesSection branches={[]} servicesByBranch={{}} />,
     );
     expect(container).toBeEmptyDOMElement();
+  });
+});
+
+describe("BranchPhotos", () => {
+  it("hides the section when the branch has no photos", () => {
+    const { container } = render(<BranchPhotos branch={getBranches()[0]} />);
+    expect(container).toBeEmptyDOMElement();
+  });
+
+  it("shows all uploaded branch photos in order with branch-specific alt text", () => {
+    const branch = {
+      ...getBranches()[0],
+      photoUrls: ["/clinic-one.png", "/clinic-two.png"],
+    };
+    render(<BranchPhotos branch={branch} />);
+    const images = screen.getAllByRole("img");
+    expect(images).toHaveLength(2);
+    expect(images[0]).toHaveAttribute("alt", `${branch.name} clinic photo 1`);
+    expect(images[0]).toHaveAttribute(
+      "src",
+      expect.stringContaining("clinic-one.png"),
+    );
+    expect(images[1]).toHaveAttribute(
+      "src",
+      expect.stringContaining("clinic-two.png"),
+    );
   });
 });
 

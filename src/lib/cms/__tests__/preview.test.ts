@@ -18,6 +18,7 @@ const branch = (id: string, isPublished: boolean, sortOrder = 0): Branch => ({
   email: "",
   mapUrl: "",
   openingHours: [],
+  photoUrls: [],
   isPublished,
   sortOrder,
   isPlaceholder: false,
