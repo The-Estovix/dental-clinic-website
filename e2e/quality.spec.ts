@@ -32,6 +32,33 @@ for (const [name, size] of [
   });
 }
 
+for (const path of [
+  "/book-appointment",
+  "/branches/kottayam",
+  "/treatments/general-dentistry",
+]) {
+  test(`${path} passes mobile accessibility and responsive checks`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 375, height: 800 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const response = await page.goto(path);
+    expect(response?.status()).toBe(200);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth > window.innerWidth,
+      ),
+    ).toBe(false);
+    const results = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+      .analyze();
+    expect(
+      results.violations.map((v) => `${v.id}: ${v.nodes.length} node(s)`),
+    ).toEqual([]);
+  });
+}
+
 test("keyboard: the skip link is first and jumps to the main content", async ({
   page,
 }) => {
