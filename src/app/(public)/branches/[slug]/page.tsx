@@ -80,9 +80,11 @@ export default async function BranchPage(props: PageProps<"/branches/[slug]">) {
           </dl>
         )}
         <div className="mt-8 flex flex-wrap gap-3">
-          <ButtonLink href={branch.mapUrl} variant="outline">
-            Get directions
-          </ButtonLink>
+          {branch.mapUrl && (
+            <ButtonLink href={branch.mapUrl} variant="outline">
+              Get directions
+            </ButtonLink>
+          )}
           <ButtonLink href={`/book-appointment?branch=${branch.slug}`}>
             Book an appointment
           </ButtonLink>

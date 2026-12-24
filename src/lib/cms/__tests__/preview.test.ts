@@ -99,6 +99,14 @@ describe("buildPreview", () => {
     expect(p.testimonials.map((t) => t.id)).toEqual(["t-ok"]);
   });
 
+  it("orders equal sort positions deterministically even if database rows arrive reversed", () => {
+    const data = { ...input, branches: [branch("z", true), branch("a", true)] };
+    expect(buildPreview(data, "live").branches.map((b) => b.id)).toEqual([
+      "a",
+      "z",
+    ]);
+  });
+
   it("all view includes drafts and hidden items, in order, but never staff as doctors", () => {
     const p = buildPreview(input, "all");
     expect(p.branches.map((b) => b.id)).toEqual(["b-live", "b-draft"]);

@@ -69,6 +69,48 @@ test.describe("live site", () => {
     await expect(page.getByText(title, { exact: true })).toHaveCount(0);
   });
 
+  test("a published branch exposes its linked treatments and disappears after hiding", async ({
+    page,
+  }) => {
+    const title = `Live Branch ${run}`;
+    const slug = `live-branch-${run}`;
+    await page.goto("/dashboard/branches/new");
+    await page.getByLabel("Branch name").fill(title);
+    await page.getByLabel("Web address").fill(slug);
+    await page
+      .getByRole("checkbox", { name: "General dentistry", exact: true })
+      .check();
+    await page.getByLabel("Show on the website").check();
+    await page.getByRole("button", { name: "Add branch" }).click();
+    await expect(page).toHaveURL(/\/dashboard\/branches$/);
+    const response = await page.goto(`/branches/${slug}`);
+    expect(response?.status()).toBe(200);
+    const main = page.locator("main");
+    await expect(
+      main.getByRole("heading", { level: 1, name: title }),
+    ).toBeVisible();
+    await expect(
+      main.getByRole("link", { name: "General dentistry", exact: true }),
+    ).toBeVisible();
+    await expect(
+      main.getByRole("link", { name: "Get directions" }),
+    ).toHaveCount(0);
+    await main.getByRole("link", { name: "Book an appointment" }).click();
+    await expect(
+      page.getByLabel("Branch").locator("option:checked"),
+    ).toHaveText(title);
+    await page.goto("/dashboard/branches");
+    await page.getByRole("button", { name: `Hide ${title}` }).click();
+    await expect(
+      page.getByRole("button", { name: `Publish ${title}` }),
+    ).toBeVisible();
+    expect((await page.goto(`/branches/${slug}`))?.status()).toBe(404);
+    await page.goto("/dashboard/branches");
+    await page.getByRole("button", { name: `Delete ${title}` }).click();
+    await page.getByRole("button", { name: "Confirm delete" }).click();
+    await expect(page.getByText(title, { exact: true })).toHaveCount(0);
+  });
+
   test("an unknown branch or treatment shows the not-found page", async ({
     page,
   }) => {

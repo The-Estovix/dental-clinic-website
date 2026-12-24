@@ -60,7 +60,11 @@ function assemble(
     doctors: live.doctors,
     media: live.media,
     testimonials: live.testimonials,
-    serviceDetails,
+    serviceDetails: Object.fromEntries(
+      live.services
+        .filter((s) => serviceDetails[s.id])
+        .map((s) => [s.id, serviceDetails[s.id]]),
+    ),
   };
 }
 
@@ -121,7 +125,12 @@ async function loadSite(): Promise<SiteData> {
     // Thrown, not swallowed: a failed read must never be cached as "no content".
     throw new Error(`Could not load site content: ${failed.error.message}`);
   }
-  if (!settings.data) return placeholderSite();
+  if (!settings.data) {
+    // A configured production database must never silently publish demo contacts.
+    throw new Error(
+      "Website settings are missing from the configured database.",
+    );
+  }
 
   const serviceRows = services.data ?? [];
   return assemble(

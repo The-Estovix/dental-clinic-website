@@ -6,7 +6,9 @@ import { getSiteData } from "@/lib/site/queries";
 
 export default async function PublicLayout({ children }: LayoutProps<"/">) {
   const { settings, branches } = await getSiteData();
-  const primaryPhone = branches[0]?.phones[0];
+  const primaryPhone = branches
+    .flatMap((branch) => branch.phones)
+    .find(Boolean);
 
   return (
     <div className="flex flex-1 flex-col">
@@ -19,12 +21,14 @@ export default async function PublicLayout({ children }: LayoutProps<"/">) {
       <Navbar clinicName={settings.clinicName} logoUrl={settings.logoUrl} />
       {children}
       <Footer settings={settings} branches={branches} />
-      {primaryPhone && (
-        <StickyContactBar
-          phone={telHref(primaryPhone)}
-          whatsapp={whatsappHref(settings.whatsappNumber)}
-        />
-      )}
+      <StickyContactBar
+        phone={primaryPhone ? telHref(primaryPhone) : undefined}
+        whatsapp={
+          settings.whatsappNumber
+            ? whatsappHref(settings.whatsappNumber)
+            : undefined
+        }
+      />
     </div>
   );
 }
