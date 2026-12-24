@@ -79,14 +79,20 @@ test.describe("requests", () => {
     await expect(
       page.getByRole("link", { name: /Appointments/ }),
     ).toBeVisible();
+    // The page being visible does not mean the authenticated socket has joined.
+    await expect(
+      page.getByText("Live updates connected", { exact: true }),
+    ).toBeVisible();
 
     const visitor = await (await browser.newContext()).newPage();
     await book(visitor, name);
     await visitor.context().close();
 
-    await expect(page.getByRole("status")).toContainText(
-      `New appointment from ${name}`,
-    );
+    await expect(
+      page
+        .getByRole("status")
+        .filter({ hasText: `New appointment from ${name}` }),
+    ).toBeVisible();
     await expect(
       page.getByRole("link", { name: /Appointments.*new/ }),
     ).toBeVisible();

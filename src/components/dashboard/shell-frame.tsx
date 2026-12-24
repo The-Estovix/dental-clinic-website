@@ -4,7 +4,7 @@ import { Menu, PanelLeftClose, PanelLeftOpen, Smile, X } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import type { Unread } from "@/lib/inbox/unread";
-import { NotificationsProvider } from "./notifications";
+import { InboxConnection, NotificationsProvider } from "./notifications";
 import { Sidebar } from "./sidebar";
 
 /**
@@ -98,6 +98,14 @@ export function ShellFrame({
             )}
           >
             <Sidebar collapsed={collapsed} onNavigate={() => setOpen(false)} />
+            <div
+              className={cn(
+                "px-4",
+                collapsed && "md:flex md:justify-center md:px-0",
+              )}
+            >
+              <InboxConnection collapsed={collapsed} />
+            </div>
             <div
               className={cn(
                 "mt-auto flex flex-col gap-3 border-t border-line pt-4 text-sm",
