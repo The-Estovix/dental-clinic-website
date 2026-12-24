@@ -80,6 +80,71 @@ describe("HeroMedia", () => {
     expect(video()).toHaveAttribute("src", "/a.mp4");
   });
 
+  it("stops playback when paused and restarts the same playlist item on demand", () => {
+    mockBrowser({});
+    render(<HeroMedia {...media} videoUrls={["/a.mp4", "/b.mp4"]} />);
+    fireEvent.click(screen.getByRole("button", { name: "Play next video" }));
+    expect(document.querySelector("video")).toHaveAttribute("src", "/b.mp4");
+    fireEvent.click(screen.getByRole("button", { name: "Pause video" }));
+    expect(document.querySelector("video")).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: "Play next video" }),
+    ).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Play video" }));
+    expect(document.querySelector("video")).toHaveAttribute("src", "/b.mp4");
+  });
+
+  it("returns to the poster once every clip has failed and permits a retry", () => {
+    mockBrowser({});
+    render(<HeroMedia {...media} videoUrls={["/a.mp4", "/b.mp4"]} />);
+    fireEvent.error(document.querySelector("video")!);
+    fireEvent.error(document.querySelector("video")!);
+    expect(document.querySelector("video")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Retry video" }));
+    expect(document.querySelector("video")).not.toBeNull();
+  });
+
+  it("unmounts an embedded video when playback is paused", () => {
+    mockBrowser({});
+    render(
+      <HeroMedia
+        {...media}
+        videoUrls={["https://www.youtube.com/watch?v=AbCdEf12345"]}
+      />,
+    );
+    expect(document.querySelector("iframe")).not.toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Pause video" }));
+    expect(document.querySelector("iframe")).toBeNull();
+  });
+
+  it("takes a video off the page when the motion preference changes", () => {
+    let reduced = false;
+    const listeners = new Set<() => void>();
+    vi.stubGlobal("matchMedia", () => ({
+      get matches() {
+        return reduced;
+      },
+      addEventListener: (_event: string, callback: () => void) =>
+        listeners.add(callback),
+      removeEventListener: (_event: string, callback: () => void) =>
+        listeners.delete(callback),
+    }));
+    Object.defineProperty(navigator, "connection", {
+      value: { saveData: false },
+      configurable: true,
+    });
+    const view = render(<HeroMedia {...media} />);
+    expect(document.querySelector("video")).not.toBeNull();
+    act(() => {
+      reduced = true;
+      listeners.forEach((listen) => listen());
+    });
+    expect(document.querySelector("video")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Pause video" })).toBeNull();
+    view.unmount();
+    expect(listeners.size).toBe(0);
+  });
+
   it("loops a single video", () => {
     mockBrowser({});
     render(<HeroMedia {...media} />);

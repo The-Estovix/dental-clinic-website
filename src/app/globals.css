@@ -84,3 +84,25 @@ h3 {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Progressive enhancement: the media alone moves subtly on desktop scroll.
+ * The text and controls stay stationary, and unsupported/reduced-motion browsers remain static. */
+@supports (animation-timeline: scroll()) {
+  @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+    [data-hero-media-visual] {
+      animation: hero-media-scroll linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0px 420px;
+    }
+  }
+}
+
+@keyframes hero-media-scroll {
+  from {
+    transform: scale(1);
+  }
+
+  to {
+    transform: scale(1.035);
+  }
+}

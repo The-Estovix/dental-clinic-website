@@ -30,6 +30,9 @@ PR #86 merged into `develop` following [passing CI](https://github.com/The-Estov
 
 - PR #89 connected uploaded branch media to the public site, improved dashboard layout and certified the tested desktop/mobile accessibility, keyboard and responsive flows. [CI](https://github.com/The-Estovix/dental-clinic-website/actions/runs/51578490483) passed 385 unit tests, 77 database tests and 49 Playwright tests (one oversized-file test required a retry; the gallery follow-up disables file inputs until hydration). The reorder persistence regression passed.
 
+- Gallery media follow-up PR #90 added playable videos, external image rendering and hydration-safe upload controls. [CI](https://github.com/The-Estovix/dental-clinic-website/actions/runs/51579433162) passed 397 unit tests, 77 database tests and 49 Playwright tests (one realtime booking test passed on retry).
+- Development readiness follow-up: authenticated connection status in the dashboard, visible-tab unread-count fallback when Realtime is disconnected, stale-response protection, independently dismissible stacked alerts for concurrent bookings/enquiries and a booking regression that waits for the subscribed channel. Hero videos can be stopped and restarted, broken playlists fall back to the poster, and a change to reduced-motion or data-saver preferences stops automatic playback. Responsive poster sizes reduce unnecessary desktop downloads; the desktop hero media has a small scroll-linked scale effect with a static fallback for reduced motion or unsupported browsers. Real clinic media, hosted configuration and final Lighthouse verification remain launch gates.
+
 ## Changes since 2026-11-08 (checked 2026-11-29)
 
 All of this is merged to `main`. Where a phase section below still describes the earlier state, this list wins.
@@ -335,7 +338,7 @@ Ask the owner at the start: a reference site or two they like, and whether the b
 - Reduced motion: `MotionProvider` plus a CSS rule that removes the reveal offset. Checked by a browser test.
 - Public site: staggered treatment cards with hover lift, count-up highlights, hero text reveal, navbar that gains a shadow on scroll. The old CSS-only `.reveal` was replaced by `Reveal`.
 - Dashboard: icon sidebar with a sliding active indicator, collapse to icons, phone menu button, page transitions, count-up overview cards, toast for saves, sticky save bar, pulsing skeleton.
-- Not done, moved out of 4R: View Transitions page transitions, scroll-linked hero media, gallery shared-element lightbox, Motion `Reorder` for drag-reorder (the existing drag and Move buttons are unchanged), richer palette (two extra tones were added, `deep` and `sky`, pending the owner's view).
+- Not done, moved out of 4R: View Transitions page transitions, gallery shared-element lightbox, Motion `Reorder` for drag-reorder (the existing drag and Move buttons are unchanged), richer palette (two extra tones were added, `deep` and `sky`, pending the owner's view).
 - Gate evidence so far: lint, typecheck, format, build, 278 unit tests and 24 browser tests pass (axe clean at 375px and 1280px on the public page). Not yet run: Lighthouse, bundle size comparison, dashboard axe and browser tests (need the local database and admin account).
 
 **Features**
