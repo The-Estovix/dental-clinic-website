@@ -56,7 +56,15 @@ export function createFakeDb(handler: (q: Query) => Result | undefined) {
   };
 
   return {
-    client: { from, storage },
+    client: {
+      from,
+      storage,
+      rpc: (name: string, args: unknown) => {
+        const q: Query = { table: name, calls: [["rpc", [args]]] };
+        queries.push(q);
+        return Promise.resolve({ data: null, error: null, ...handler(q) });
+      },
+    },
     queries,
     upload,
     remove,

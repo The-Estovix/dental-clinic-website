@@ -11,6 +11,8 @@ export type CmsState = {
   fieldErrors?: Record<string, string>;
   /** Text the admin submitted, so a failed save does not wipe the form (React resets forms after an action). */
   values?: Record<string, string>;
+  /** Multi-value relationship selections, including an intentionally empty selection. */
+  lists?: Record<string, string[]>;
 };
 
 /** Tables the shared show/hide, delete and reorder actions may touch. */

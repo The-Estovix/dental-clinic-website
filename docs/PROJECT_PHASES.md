@@ -40,6 +40,8 @@ PR #86 merged into `develop` following [passing CI](https://github.com/The-Estov
 
 - PR #93 [CI](https://github.com/The-Estovix/dental-clinic-website/actions/runs/51583467032) passed 405 unit, 77 database and 55 Playwright tests without retries.
 
+- PR #94 [CI](https://github.com/The-Estovix/dental-clinic-website/actions/runs/51586042495) passed 410 unit, 87 database and 59 Playwright tests without retries.
+
 ## Changes since 2026-11-08 (checked 2026-11-29)
 
 All of this is merged to `main`. Where a phase section below still describes the earlier state, this list wins.
@@ -268,7 +270,7 @@ Status: Done (2026-10-28; 3A to 3D complete and owner approved)
 
 ## Phase 4: Content management
 
-Status: In progress (4A to 4F built on `feat/phase-4-content-management`, one commit per sub-phase; waiting on a browser run against the local database and owner approval)
+Status: In progress (4A to 4F implemented; local Supabase browser coverage runs in CI, owner acceptance remains). The catalog save follow-up makes entity plus relationship writes atomic and preserves multiple selections on failed validation.
 
 Ask the owner at the start: video hosting choice, based on real file sizes. Not answered yet, so both are supported: upload to the `videos` bucket (50 MB) or paste an https link to a hosted video.
 
