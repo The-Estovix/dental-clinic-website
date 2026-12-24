@@ -111,6 +111,9 @@ test.describe("requests", () => {
     const visitor = await (await browser.newContext()).newPage();
     await visitor.goto("/");
     const form = visitor.locator("#enquiry");
+    await expect(
+      form.getByRole("button", { name: "Send message" }),
+    ).toBeEnabled();
     await form.getByLabel("Your name").fill(name);
     await form.getByLabel("Email").fill("asha@example.com");
     await form.getByLabel("Your message").fill("Do you offer braces?");

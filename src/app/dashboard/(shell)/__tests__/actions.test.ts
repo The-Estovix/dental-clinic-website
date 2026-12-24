@@ -12,6 +12,10 @@ const calls: { table: string; op: string; arg?: unknown; id?: string }[] = [];
 let selectResult: unknown = null;
 let writeError: unknown = null;
 const remove = vi.fn().mockResolvedValue({ error: null });
+const rpc = vi.fn(async () => ({
+  data: !writeError,
+  error: writeError,
+}));
 
 function builder(table: string) {
   let op = "";
@@ -32,6 +36,7 @@ function builder(table: string) {
 vi.mock("@/lib/supabase/server", () => ({
   createClient: async () => ({
     from: builder,
+    rpc,
     storage: { from: () => ({ remove }) },
   }),
 }));
@@ -61,6 +66,7 @@ describe("shared actions", () => {
     assertAdmin.mockRejectedValue(new Error("Unauthorized"));
     await expect(run()).rejects.toThrow("Unauthorized");
     expect(calls).toHaveLength(0);
+    expect(rpc).not.toHaveBeenCalled();
   });
 
   it("refuses tables outside the managed list and bad ids", async () => {
@@ -71,6 +77,7 @@ describe("shared actions", () => {
     });
     expect(await reorderRows("branches", [A, A])).toMatchObject({ ok: false });
     expect(calls).toHaveLength(0);
+    expect(rpc).not.toHaveBeenCalled();
   });
 
   it("publishes and hides, using is_approved for testimonials", async () => {
@@ -89,10 +96,11 @@ describe("shared actions", () => {
 
   it("saves the new order as sort_order 0, 1, 2…", async () => {
     expect(await reorderRows("doctors", [B, A])).toEqual({ ok: true });
-    expect(calls.map((c) => [c.id, c.arg])).toEqual([
-      [B, { sort_order: 0 }],
-      [A, { sort_order: 1 }],
-    ]);
+    expect(rpc).toHaveBeenCalledExactlyOnceWith("reorder_content", {
+      p_table: "doctors",
+      p_ids: [B, A],
+    });
+    expect(calls).toHaveLength(0);
   });
 
   it("reports a failed write", async () => {

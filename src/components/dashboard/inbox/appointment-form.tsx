@@ -48,6 +48,7 @@ export function AppointmentForm({
           ))}
         </Select>
         <Textarea
+          key={valueOf(state, "internalNotes", internalNotes)}
           label="Internal notes"
           name="internalNotes"
           rows={5}

@@ -30,8 +30,15 @@ export function VisibilityToggle({
         aria-label={`${visible ? onLabel : offLabel} ${title}`}
         onClick={() =>
           start(async () => {
-            const result = await setVisibility(table, id, !visible);
-            setError(result.ok ? null : result.error);
+            setError(null);
+            try {
+              const result = await setVisibility(table, id, !visible);
+              setError(result.ok ? null : result.error);
+            } catch {
+              setError(
+                "Could not confirm the update. Refresh the list and try again.",
+              );
+            }
           })
         }
       >
@@ -65,13 +72,19 @@ export function DeleteButton({
       <Button
         variant="outline"
         aria-label={`Delete ${title}`}
-        onClick={() => dialog.current?.showModal()}
+        onClick={() => {
+          setError(null);
+          dialog.current?.showModal();
+        }}
       >
         Delete
       </Button>
       <dialog
         ref={dialog}
         aria-labelledby={`delete-${id}`}
+        onCancel={(event) => {
+          if (pending) event.preventDefault();
+        }}
         className="m-auto w-[min(28rem,calc(100vw-2rem))] rounded-card bg-surface p-6 text-navy shadow-card backdrop:bg-ink/50"
       >
         <h2
@@ -90,18 +103,29 @@ export function DeleteButton({
           </p>
         )}
         <div className="mt-6 flex justify-end gap-3">
-          <Button variant="outline" onClick={() => dialog.current?.close()}>
+          <Button
+            variant="outline"
+            disabled={pending}
+            onClick={() => dialog.current?.close()}
+          >
             Cancel
           </Button>
           <Button
             disabled={pending}
             onClick={() =>
               start(async () => {
-                const result = await deleteRow(table, id);
-                if (result.ok) {
-                  dialog.current?.close();
-                } else {
-                  setError(result.error);
+                setError(null);
+                try {
+                  const result = await deleteRow(table, id);
+                  if (result.ok) {
+                    dialog.current?.close();
+                  } else {
+                    setError(result.error);
+                  }
+                } catch {
+                  setError(
+                    "Could not confirm the deletion. Refresh the list before trying again.",
+                  );
                 }
               })
             }

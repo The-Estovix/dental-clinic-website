@@ -112,13 +112,14 @@ export async function reorderRows(
   }
 
   const supabase = await db();
-  const results = await Promise.all(
-    list.data.map((id, index) =>
-      supabase.from(t.data).update({ sort_order: index }).eq("id", id),
-    ),
-  );
-  if (results.some((r) => r.error)) {
-    return failed("Could not save the new order. Try again.");
+  const { data, error } = await supabase.rpc("reorder_content", {
+    p_table: t.data,
+    p_ids: list.data,
+  });
+  if (error || data !== true) {
+    return failed(
+      "Could not save the new order. Refresh the list and try again.",
+    );
   }
   refresh();
   return { ok: true };

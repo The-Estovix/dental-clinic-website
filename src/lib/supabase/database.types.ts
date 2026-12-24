@@ -575,6 +575,10 @@ export type Database = {
     };
     Functions: {
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
+      reorder_content: {
+        Args: { p_ids: string[]; p_table: string };
+        Returns: boolean;
+      };
       take_form_slot: {
         Args: { p_key: string; p_limit: number; p_window: string };
         Returns: boolean;

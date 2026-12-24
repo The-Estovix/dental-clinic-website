@@ -166,3 +166,88 @@ test("page has a title, description and language", async ({ page }) => {
     /.+/,
   );
 });
+
+test("enquiry form cannot submit before hydration", async ({ page }) => {
+  await page.route("**/_next/static/**/*.js", (route) => route.abort());
+  const response = await page.goto("/");
+  expect(response?.status()).toBe(200);
+  const enquiry = page.locator("#enquiry");
+  await expect(enquiry.getByLabel("Your name")).toBeVisible();
+  await expect(enquiry.locator("form")).toHaveAttribute("method", "post");
+  await expect(
+    enquiry.getByRole("button", { name: "Send message" }),
+  ).toBeDisabled();
+});
+
+for (const reducedMotion of ["reduce", "no-preference"] as const) {
+  test(`gallery opening respects motion preference: ${reducedMotion}`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion });
+    await page.addInitScript(() => {
+      const animate = HTMLDialogElement.prototype.animate;
+      HTMLDialogElement.prototype.animate = function (...args) {
+        document.documentElement.dataset.galleryMotion = "played";
+        return animate.apply(this, args);
+      };
+    });
+    await page.goto("/");
+    await expect(
+      page.locator("#enquiry").getByRole("button", { name: "Send message" }),
+    ).toBeEnabled();
+    const tile = page.getByRole("button", { name: "Open Reception area" });
+    await tile.click();
+    await expect(
+      page.getByRole("dialog", { name: "Gallery viewer" }),
+    ).toBeVisible();
+    if (reducedMotion === "reduce") {
+      await expect(page.locator("html")).not.toHaveAttribute(
+        "data-gallery-motion",
+        "played",
+      );
+    } else {
+      await expect(page.locator("html")).toHaveAttribute(
+        "data-gallery-motion",
+        "played",
+      );
+    }
+    await page.keyboard.press("Escape");
+    await expect(tile).toBeFocused();
+  });
+}
+
+test("client navigation animates without animating the initial route", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const start = document.startViewTransition?.bind(document);
+    if (!start) return;
+    document.startViewTransition = (...args) => {
+      document.documentElement.dataset.routeMotion = "played";
+      return start(...args);
+    };
+  });
+  await page.goto("/");
+  await expect(
+    page.locator("#enquiry").getByRole("button", { name: "Send message" }),
+  ).toBeEnabled();
+  await expect(page.locator("html")).not.toHaveAttribute(
+    "data-route-motion",
+    "played",
+  );
+  await page.locator('a[href="/book-appointment"]').first().click();
+  await expect(page).toHaveURL(/\/book-appointment$/);
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Book an appointment" }),
+  ).toBeVisible();
+  if (
+    await page.evaluate(
+      () => typeof document.startViewTransition === "function",
+    )
+  ) {
+    await expect(page.locator("html")).toHaveAttribute(
+      "data-route-motion",
+      "played",
+    );
+  }
+});

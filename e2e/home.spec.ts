@@ -123,6 +123,7 @@ test("gallery lightbox opens, steps with arrow keys and closes with Escape", asy
 
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
+  await expect(tile).toBeFocused();
 });
 
 test("testimonials section is hidden while there are none", async ({
@@ -152,6 +153,9 @@ test("appointment form shows errors, including the consent tick", async ({
 test("enquiry form needs a phone or email and a message", async ({ page }) => {
   await page.goto("/");
   const form = page.locator("#enquiry");
+  await expect(
+    form.getByRole("button", { name: "Send message" }),
+  ).toBeEnabled();
   await form.getByLabel("Your name").fill("Asha Nair");
   await form.getByRole("button", { name: "Send message" }).click();
   await expect(

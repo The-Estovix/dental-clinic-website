@@ -13,7 +13,6 @@ import {
   useRef,
   useState,
   useTransition,
-  useSyncExternalStore,
   type FormEvent,
 } from "react";
 import { submitAppointment } from "@/app/(public)/actions";
@@ -21,6 +20,7 @@ import { Button, ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input, Select, Textarea } from "@/components/ui/field";
 import { ConsentCheckbox } from "@/components/home/consent-checkbox";
+import { useHydrated } from "@/lib/use-hydrated";
 import { Section } from "@/components/ui/section";
 import { telHref, whatsappHref } from "@/data";
 import type { Branch } from "@/data/types";
@@ -49,11 +49,6 @@ type AppointmentFormProps = {
 type Errors = Record<string, string>;
 type Submitted = { name: string; details: string[] };
 
-// Do not submit sensitive form fields before React has attached the submit handler.
-const subscribe = () => () => {};
-const clientSnapshot = () => true;
-const serverSnapshot = () => false;
-
 const steps = [
   "Send your request. It takes about a minute.",
   "We call you to confirm a time that suits you.",
@@ -78,13 +73,10 @@ export function AppointmentForm({
   initialReason = "",
   initialDate = todayISO(),
 }: AppointmentFormProps) {
-  const hydrated = useSyncExternalStore(
-    subscribe,
-    clientSnapshot,
-    serverSnapshot,
-  );
+  const hydrated = useHydrated();
   const formRef = useRef<HTMLFormElement>(null);
   const successRef = useRef<HTMLDivElement>(null);
+  const submitting = useRef(false);
   const [errors, setErrors] = useState<Errors>({});
   const [submitted, setSubmitted] = useState<Submitted | null>(null);
   const [serverError, setServerError] = useState<string | null>(null);
@@ -109,6 +101,8 @@ export function AppointmentForm({
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!hydrated || submitting.current || pending) return;
+    setServerError(null);
     const values = Object.fromEntries(
       new FormData(event.currentTarget),
     ) as Record<string, string>;
@@ -128,16 +122,27 @@ export function AppointmentForm({
       values.preferredDate ? formatDate(values.preferredDate) : undefined,
       timeSlots.find((slot) => slot.value === values.preferredTime)?.label,
     ].filter((item): item is string => Boolean(item));
+    submitting.current = true;
     startTransition(async () => {
-      const response = await submitAppointment({}, formData);
-      setAttempt((count) => count + 1);
-      if (response.ok) {
-        setSubmitted({ name: response.name ?? result.data.name, details });
-        return;
+      try {
+        const response = await submitAppointment({}, formData);
+        setAttempt((count) => count + 1);
+        if (response.ok) {
+          setSubmitted({ name: response.name ?? result.data.name, details });
+          return;
+        }
+        setErrors(response.fieldErrors ?? {});
+        setServerError(response.error ?? null);
+        setSubmitted(null);
+      } catch {
+        setAttempt((count) => count + 1);
+        setServerError(
+          "We could not confirm your request. Please contact the clinic before submitting again.",
+        );
+        setSubmitted(null);
+      } finally {
+        submitting.current = false;
       }
-      setErrors(response.fieldErrors ?? {});
-      setServerError(response.error ?? null);
-      setSubmitted(null);
     });
   }
 

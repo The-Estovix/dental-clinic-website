@@ -4,6 +4,8 @@ Living tracker for the Diligent Dental Studio website. Details and reasoning are
 
 **Rule:** update this file when each phase is finished, tick the boxes, set the status and date, and note what changed from the plan.
 
+Development quality follow-up (2026-12-24): route and gallery motion, animated accessible CMS reorder, atomic admin-only database reorder, recoverable CMS transport errors, pre-hydration enquiry guard, duplicate in-flight submission protection, and appointment internal-note retention. Hosted migration application, real clinic media, owner acceptance and production release are separate launch gates.
+
 Status values: Not started, In progress, Done (gate passed and owner approved).
 
 | Phase | Name                                   | Status      | Finished   |
@@ -35,6 +37,8 @@ PR #86 merged into `develop` following [passing CI](https://github.com/The-Estov
 
 - PR #92 [CI](https://github.com/The-Estovix/dental-clinic-website/actions/runs/51582553358) passed 405 unit, 77 database and 54 Playwright tests without retries, including the new mobile accessibility checks.
 - Booking-page performance follow-up: Lighthouse found CLS 0.921 because the previous empty Suspense boundary around the query-dependent entire form displaced the footer when JavaScript loaded. The booking route now reads its query on the server and renders the form with preselected published branch/treatment data. This route is rendered per request while public site data stays cached. Submission remains disabled until hydration and the fallback method is POST rather than GET. The pre-hydration regression checks the heading, selected options, reason and disabled submit without client bundles. Local mobile Lighthouse before/after: performance 66/100 to 100/100, CLS 0.921 to 0, LCP 2.9 s to 0.8 s; accessibility and best practices 100/100. The local branch and treatment pages measured 100/100 performance as well. These are placeholder-content lab results, not production or real-media measurements; SEO 63 remains intentional noindex.
+
+- PR #93 [CI](https://github.com/The-Estovix/dental-clinic-website/actions/runs/51583467032) passed 405 unit, 77 database and 55 Playwright tests without retries.
 
 ## Changes since 2026-11-08 (checked 2026-11-29)
 
@@ -341,7 +345,7 @@ Ask the owner at the start: a reference site or two they like, and whether the b
 - Reduced motion: `MotionProvider` plus a CSS rule that removes the reveal offset. Checked by a browser test.
 - Public site: staggered treatment cards with hover lift, count-up highlights, hero text reveal, navbar that gains a shadow on scroll. The old CSS-only `.reveal` was replaced by `Reveal`.
 - Dashboard: icon sidebar with a sliding active indicator, collapse to icons, phone menu button, page transitions, count-up overview cards, toast for saves, sticky save bar, pulsing skeleton.
-- Not done, moved out of 4R: View Transitions page transitions, gallery shared-element lightbox, Motion `Reorder` for drag-reorder (the existing drag and Move buttons are unchanged), richer palette (two extra tones were added, `deep` and `sky`, pending the owner's view).
+- Development follow-up: native React View Transitions wrap public and dashboard routes, with no first-paint animation and a reduced-motion fallback. Gallery opens its native modal with an origin-based animation (rather than a shared-element snapshot), retaining keyboard controls and focus restoration. CMS lists animate row position on drag/drop and Move button changes, with desktop drag and touch/keyboard buttons retained. The richer palette still awaits owner review.
 - Gate evidence so far: lint, typecheck, format, build, 278 unit tests and 24 browser tests pass (axe clean at 375px and 1280px on the public page). Not yet run: Lighthouse, bundle size comparison, dashboard axe and browser tests (need the local database and admin account).
 
 **Features**

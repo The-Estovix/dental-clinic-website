@@ -2,7 +2,7 @@
 
 import { Play } from "lucide-react";
 import Image from "next/image";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Section } from "@/components/ui/section";
 import { cn } from "@/lib/cn";
 import type { MediaItem } from "@/data/types";
@@ -19,6 +19,7 @@ const ALL = "All";
 export function Gallery({ items }: { items: MediaItem[] }) {
   const [category, setCategory] = useState(ALL);
   const [openId, setOpenId] = useState<string | null>(null);
+  const opener = useRef<HTMLButtonElement | null>(null);
 
   if (items.length === 0) return null;
 
@@ -63,8 +64,12 @@ export function Gallery({ items }: { items: MediaItem[] }) {
             <li key={item.id}>
               <button
                 type="button"
-                onClick={() => setOpenId(item.id)}
+                onClick={(event) => {
+                  opener.current = event.currentTarget;
+                  setOpenId(item.id);
+                }}
                 aria-label={`Open ${label}`}
+                aria-haspopup="dialog"
                 className="group relative block aspect-[4/3] w-full overflow-hidden rounded-card bg-tint text-left shadow-card"
               >
                 {item.type === "video" && url ? (
@@ -102,6 +107,7 @@ export function Gallery({ items }: { items: MediaItem[] }) {
 
       <Lightbox
         items={visible}
+        opener={opener}
         index={openIndex !== null && openIndex >= 0 ? openIndex : null}
         onClose={() => setOpenId(null)}
         onChange={(next) => setOpenId(visible[next].id)}
