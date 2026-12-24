@@ -8,12 +8,12 @@ import {
   Phone,
 } from "lucide-react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
 import {
   useEffect,
   useRef,
   useState,
   useTransition,
+  useSyncExternalStore,
   type FormEvent,
 } from "react";
 import { submitAppointment } from "@/app/(public)/actions";
@@ -40,10 +40,19 @@ type AppointmentFormProps = {
   services?: ServiceOption[];
   // Digits or a formatted number; adds a WhatsApp option beside the phone number.
   whatsappNumber?: string;
+  initialBranchId?: string;
+  initialServiceId?: string;
+  initialReason?: string;
+  initialDate?: string;
 };
 
 type Errors = Record<string, string>;
 type Submitted = { name: string; details: string[] };
+
+// Do not submit sensitive form fields before React has attached the submit handler.
+const subscribe = () => () => {};
+const clientSnapshot = () => true;
+const serverSnapshot = () => false;
 
 const steps = [
   "Send your request. It takes about a minute.",
@@ -64,8 +73,16 @@ export function AppointmentForm({
   branches,
   services = [],
   whatsappNumber,
+  initialBranchId = "",
+  initialServiceId = "",
+  initialReason = "",
+  initialDate = todayISO(),
 }: AppointmentFormProps) {
-  const params = useSearchParams();
+  const hydrated = useSyncExternalStore(
+    subscribe,
+    clientSnapshot,
+    serverSnapshot,
+  );
   const formRef = useRef<HTMLFormElement>(null);
   const successRef = useRef<HTMLDivElement>(null);
   const [errors, setErrors] = useState<Errors>({});
@@ -75,14 +92,8 @@ export function AppointmentForm({
   const [pending, startTransition] = useTransition();
 
   // Links from a branch page, a treatment page or the help cards arrive with the choice made.
-  const branchParam = params?.get("branch");
-  const treatmentParam = params?.get("treatment");
-  const reason = params?.get("reason")?.slice(0, 60) ?? "";
-  const [branchId, setBranchId] = useState(
-    branches.find((branch) => branch.slug === branchParam)?.id ?? "",
-  );
-  const initialServiceId =
-    services.find((service) => service.slug === treatmentParam)?.id ?? "";
+  const [branchId, setBranchId] = useState(initialBranchId);
+  const reason = initialReason.slice(0, 60);
 
   // Move focus to the first invalid field, or to the success message.
   useEffect(() => {
@@ -273,6 +284,7 @@ export function AppointmentForm({
             <form
               ref={formRef}
               onSubmit={onSubmit}
+              method="post"
               noValidate
               className="grid gap-5 sm:grid-cols-2"
             >
@@ -341,7 +353,7 @@ export function AppointmentForm({
                 label="Preferred date (optional)"
                 name="preferredDate"
                 type="date"
-                min={todayISO()}
+                min={hydrated ? todayISO() : initialDate}
                 error={errors.preferredDate}
               />
               <Select
@@ -398,10 +410,16 @@ export function AppointmentForm({
                 </p>
               )}
               <div className="sm:col-span-2">
+                <noscript>
+                  <p className="mb-3 text-sm">
+                    Enable JavaScript to send an appointment request, or contact
+                    the clinic using the phone number above.
+                  </p>
+                </noscript>
                 <Button
                   type="submit"
                   size="lg"
-                  disabled={pending}
+                  disabled={!hydrated || pending}
                   className="w-full sm:w-auto"
                 >
                   {pending ? "Sending…" : "Request appointment"}

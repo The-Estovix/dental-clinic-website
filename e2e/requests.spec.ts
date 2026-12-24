@@ -18,6 +18,9 @@ async function signIn(page: Page) {
 async function book(page: Page, name: string) {
   await page.goto("/book-appointment");
   const form = page.locator("#appointment");
+  await expect(
+    form.getByRole("button", { name: "Request appointment" }),
+  ).toBeEnabled();
   await form.getByLabel("Full name").fill(name);
   await form.getByLabel("Phone").fill("9876543210");
   await form.getByLabel("Branch").selectOption({ index: 1 });
