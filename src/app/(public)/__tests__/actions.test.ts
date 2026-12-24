@@ -4,19 +4,24 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 let hasEnv = true;
 let published = true;
+let linked = true;
 const rpc = vi.fn();
 const insert = vi.fn();
 const from = vi.fn(() => ({ insert }));
-const publicFrom = vi.fn(() => ({
-  select: () => ({
-    eq: () => ({
-      maybeSingle: async () => ({
-        data: published ? { id: "x" } : null,
-        error: null,
-      }),
+const publicFrom = vi.fn((table: string) => {
+  const query = {
+    select: () => query,
+    eq: () => query,
+    maybeSingle: async () => ({
+      data:
+        published && (table !== "branch_services" || linked)
+          ? { id: "x" }
+          : null,
+      error: null,
     }),
-  }),
-}));
+  };
+  return query;
+});
 vi.mock("@/lib/supabase/public", () => ({
   createPublicClient: () => ({ from: publicFrom }),
   hasSupabaseEnv: () => hasEnv,
@@ -68,6 +73,7 @@ beforeEach(() => {
   hasEnv = true;
   process.env.SUPABASE_SERVICE_ROLE_KEY = "test-service-role-key";
   published = true;
+  linked = true;
   rpc.mockResolvedValue({ data: true, error: null });
   insert.mockResolvedValue({ error: null });
 });
@@ -162,7 +168,19 @@ describe("submitAppointment", () => {
     const service = "22222222-2222-4222-8222-222222222222";
     await submitAppointment({}, form({ ...booking, serviceId: service }));
     expect(publicFrom).toHaveBeenCalledWith("services");
+    expect(publicFrom).toHaveBeenCalledWith("branch_services");
     expect(insert.mock.calls[0][0]).toMatchObject({ service_id: service });
+  });
+
+  it("refuses a published treatment not offered at the selected branch", async () => {
+    linked = false;
+    const result = await submitAppointment(
+      {},
+      form({ ...booking, serviceId: "22222222-2222-4222-8222-222222222222" }),
+    );
+    expect(result.fieldErrors?.serviceId).toMatch(/offered at this branch/);
+    expect(rpc).not.toHaveBeenCalled();
+    expect(insert).not.toHaveBeenCalled();
   });
 
   it("reports a database failure without leaking details", async () => {

@@ -175,6 +175,37 @@ describe("Testimonials", () => {
   });
 });
 
+describe("Branch-specific appointment treatments", () => {
+  it("clears an unavailable treatment when the branch changes", async () => {
+    const user = userEvent.setup();
+    const [a, b] = getBranches();
+    const first = { id: "s1", title: "Service one" };
+    const second = { id: "s2", title: "Service two" };
+    render(
+      <AppointmentForm
+        branches={[a, b]}
+        services={[first, second]}
+        servicesByBranch={{ [a.id]: [first], [b.id]: [second] }}
+        initialBranchId={a.id}
+        initialServiceId={first.id}
+      />,
+    );
+    const treatment = screen.getByLabelText("Treatment (optional)");
+    expect(treatment).toHaveValue(first.id);
+    await user.selectOptions(screen.getByLabelText("Branch"), b.id);
+    expect(treatment).toHaveValue("");
+    expect(
+      screen.queryByRole("option", { name: first.title }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("option", { name: second.title }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/previously selected treatment is not offered/),
+    ).toBeVisible();
+  });
+});
+
 describe("AppointmentForm", () => {
   const branches = getBranches();
 

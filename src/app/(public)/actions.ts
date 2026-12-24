@@ -66,6 +66,25 @@ export async function submitAppointment(
     return { ok: false, error: UNAVAILABLE };
   }
 
+  if (d.serviceId) {
+    // The treatment must actually be offered at the selected published branch.
+    const { data, error } = await createPublicClient()
+      .from("branch_services")
+      .select("service_id")
+      .eq("branch_id", d.branchId)
+      .eq("service_id", d.serviceId)
+      .maybeSingle();
+    if (error) return { ok: false, error: UNAVAILABLE };
+    if (!data)
+      return {
+        ok: false,
+        fieldErrors: {
+          serviceId:
+            "Choose a treatment offered at this branch, or Not sure yet.",
+        },
+      };
+  }
+
   const supabase = createServiceClient();
   if (!(await takeSlot(supabase, "appointment"))) {
     return { ok: false, error: TOO_MANY };
