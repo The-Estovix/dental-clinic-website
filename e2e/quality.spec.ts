@@ -192,6 +192,9 @@ for (const reducedMotion of ["reduce", "no-preference"] as const) {
       };
     });
     await page.goto("/");
+    await expect(
+      page.locator("#enquiry").getByRole("button", { name: "Send message" }),
+    ).toBeEnabled();
     const tile = page.getByRole("button", { name: "Open Reception area" });
     await tile.click();
     await expect(
@@ -212,3 +215,39 @@ for (const reducedMotion of ["reduce", "no-preference"] as const) {
     await expect(tile).toBeFocused();
   });
 }
+
+test("client navigation animates without animating the initial route", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const start = document.startViewTransition?.bind(document);
+    if (!start) return;
+    document.startViewTransition = (...args) => {
+      document.documentElement.dataset.routeMotion = "played";
+      return start(...args);
+    };
+  });
+  await page.goto("/");
+  await expect(
+    page.locator("#enquiry").getByRole("button", { name: "Send message" }),
+  ).toBeEnabled();
+  await expect(page.locator("html")).not.toHaveAttribute(
+    "data-route-motion",
+    "played",
+  );
+  await page.locator('a[href="/book-appointment"]').first().click();
+  await expect(page).toHaveURL(/\/book-appointment$/);
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Book an appointment" }),
+  ).toBeVisible();
+  if (
+    await page.evaluate(
+      () => typeof document.startViewTransition === "function",
+    )
+  ) {
+    await expect(page.locator("html")).toHaveAttribute(
+      "data-route-motion",
+      "played",
+    );
+  }
+});

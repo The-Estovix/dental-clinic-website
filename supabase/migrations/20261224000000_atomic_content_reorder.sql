@@ -33,16 +33,16 @@ begin
   -- New rows created while the list was open must not disappear or acquire colliding positions.
   -- They follow the submitted rows in their existing stable order.
   execute format(
-    'with desired as (
-       select id, ordinality - 1 as position from unnest($1) with ordinality as ordered(id, ordinality)
-     ), trailing as (
-       select id, cardinality($1) + row_number() over (order by sort_order, created_at, id) - 1 as position
+    'with desired_rows as (
+       select id, ordinality - 1 as sort_index from unnest($1) with ordinality as ordered(id, ordinality)
+     ), remaining_rows as (
+       select id, cardinality($1) + row_number() over (order by sort_order, created_at, id) - 1 as sort_index
        from public.%I where not (id = any($1))
-     ), positions as (
-       select * from desired union all select * from trailing
+     ), ordered_rows as (
+       select * from desired_rows union all select * from remaining_rows
      )
-     update public.%I as item set sort_order = positions.position::integer
-     from positions where item.id = positions.id and item.sort_order is distinct from positions.position',
+     update public.%I as item set sort_order = ordered_rows.sort_index::integer
+     from ordered_rows where item.id = ordered_rows.id and item.sort_order is distinct from ordered_rows.sort_index',
     p_table, p_table
   ) using p_ids;
 
