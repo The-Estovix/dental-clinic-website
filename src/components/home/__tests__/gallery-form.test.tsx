@@ -7,11 +7,6 @@ import { AppointmentForm } from "../appointment-form";
 import { Gallery } from "../gallery";
 import { Testimonials } from "../testimonials";
 
-let mockParams = new URLSearchParams();
-vi.mock("next/navigation", () => ({
-  useSearchParams: () => mockParams,
-}));
-
 const submitAppointment = vi.fn();
 vi.mock("@/app/(public)/actions", () => ({
   submitAppointment: (...args: unknown[]) => submitAppointment(...args),
@@ -296,19 +291,18 @@ describe("AppointmentForm", () => {
   });
 
   it("starts with the branch, treatment and reason from the link", () => {
-    mockParams = new URLSearchParams(
-      `branch=${branches[0].slug}&treatment=implants&reason=Tooth%20Pain`,
-    );
     render(
       <AppointmentForm
         branches={branches}
+        initialBranchId={branches[0].id}
+        initialServiceId="s2"
+        initialReason="Tooth Pain"
         services={[
           { id: "s1", title: "Orthodontics", slug: "orthodontics" },
           { id: "s2", title: "Implants", slug: "implants" },
         ]}
       />,
     );
-    mockParams = new URLSearchParams();
     expect(screen.getByLabelText("Branch")).toHaveValue(branches[0].id);
     expect(screen.getByLabelText("Treatment (optional)")).toHaveValue("s2");
     expect(screen.getByLabelText("Message (optional)")).toHaveValue(

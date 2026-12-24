@@ -59,6 +59,34 @@ for (const path of [
   });
 }
 
+test("booking form and link choices render before hydration, with submission disabled", async ({
+  page,
+}) => {
+  // Inline streaming scripts can reveal server-rendered content, but no client hydration bundle loads.
+  await page.route("**/_next/static/**/*.js", (route) => route.abort());
+  const response = await page.goto(
+    "/book-appointment?branch=kottayam&treatment=general-dentistry&reason=Tooth%20Pain",
+  );
+  expect(response?.status()).toBe(200);
+  const form = page.locator("#appointment");
+  await expect(form.getByRole("heading", { level: 1 })).toHaveText(
+    "Book an appointment",
+  );
+  await expect(form.getByLabel("Branch").locator("option:checked")).toHaveText(
+    "Kottayam",
+  );
+  await expect(
+    form.getByLabel("Treatment (optional)").locator("option:checked"),
+  ).toHaveText("General dentistry");
+  await expect(form.getByLabel("Message (optional)")).toHaveValue(
+    "Reason for visit: Tooth Pain",
+  );
+  await expect(form.locator("form")).toHaveAttribute("method", "post");
+  await expect(
+    form.getByRole("button", { name: "Request appointment" }),
+  ).toBeDisabled();
+});
+
 test("keyboard: the skip link is first and jumps to the main content", async ({
   page,
 }) => {
