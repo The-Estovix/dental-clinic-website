@@ -10,7 +10,7 @@ export function PageHeader({
   actions?: ReactNode;
 }) {
   return (
-    <header className="flex flex-col gap-5 border-b border-line pb-6 sm:flex-row sm:items-end sm:justify-between">
+    <header className="flex flex-col gap-5 border-b border-line pb-6 lg:flex-row lg:items-end lg:justify-between">
       <div className="min-w-0">
         <h1 className="text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
           {title}
@@ -22,7 +22,7 @@ export function PageHeader({
         )}
       </div>
       {actions && (
-        <div className="flex shrink-0 flex-wrap gap-2 sm:justify-end">
+        <div className="flex min-w-0 max-w-full flex-wrap gap-2 lg:max-w-[65%] lg:shrink-0 lg:justify-end">
           {actions}
         </div>
       )}

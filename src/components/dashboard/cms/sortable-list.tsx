@@ -27,6 +27,7 @@ export function SortableList({
   const [seen, setSeen] = useState(items);
   const [dragging, setDragging] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [saved, setSaved] = useState(false);
   const [pending, start] = useTransition();
 
   // Rows added or removed on the server replace the local order.
@@ -36,19 +37,28 @@ export function SortableList({
   }
 
   function move(from: number, to: number) {
+    if (pending) return;
     const next = moveItem(order, from, to);
     if (next === order) return;
     const previous = order;
     setOrder(next);
     setError(null);
+    setSaved(false);
     start(async () => {
-      const result = await reorderRows(
-        table,
-        next.map((item) => item.id),
-      );
-      if (!result.ok) {
+      try {
+        const result = await reorderRows(
+          table,
+          next.map((item) => item.id),
+        );
+        if (!result.ok) {
+          setOrder(previous);
+          setError(result.error);
+        } else {
+          setSaved(true);
+        }
+      } catch {
         setOrder(previous);
-        setError(result.error);
+        setError("Could not save the new order. Try again.");
       }
     });
   }
@@ -60,11 +70,16 @@ export function SortableList({
           {error}
         </p>
       )}
+      {(pending || saved) && (
+        <p role="status" className="text-sm text-navy/80">
+          {pending ? "Saving order…" : "Order saved."}
+        </p>
+      )}
       <ol aria-busy={pending} className="flex flex-col gap-3">
         {order.map((item, index) => (
           <li
             key={item.id}
-            draggable
+            draggable={!pending}
             onDragStart={() => setDragging(index)}
             onDragOver={(event) => event.preventDefault()}
             onDrop={() => {

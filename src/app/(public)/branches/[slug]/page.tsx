@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { BranchPhotos } from "@/components/home/branch-photos";
 import { ButtonLink } from "@/components/ui/button";
 import { Section } from "@/components/ui/section";
 import { telHref } from "@/data";
@@ -27,6 +28,7 @@ export async function generateMetadata(
     path: `/branches/${found.branch.slug}`,
     title: `${found.branch.name} | ${found.settings.clinicName}`,
     description: `${found.branch.name}: address, opening hours and treatments. ${found.branch.address}`,
+    imageUrl: found.branch.photoUrls[0],
     isPlaceholder: found.branch.isPlaceholder,
   });
 }
@@ -86,6 +88,8 @@ export default async function BranchPage(props: PageProps<"/branches/[slug]">) {
           </ButtonLink>
         </div>
       </Section>
+
+      <BranchPhotos branch={branch} />
 
       {services.length > 0 && (
         <Section tone="white">

@@ -55,6 +55,7 @@ export function toBranch(b: Row<"branches">): Branch {
     email: b.email,
     mapUrl: b.map_url,
     openingHours: b.opening_hours as Branch["openingHours"],
+    photoUrls: b.photo_urls,
     isPublished: b.is_published,
     sortOrder: b.sort_order,
     isPlaceholder: b.is_placeholder,

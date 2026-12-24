@@ -46,6 +46,7 @@ export type Branch = {
   email: string;
   mapUrl: string;
   openingHours: OpeningHours[];
+  photoUrls: string[];
   isPublished: boolean;
   sortOrder: number;
   isPlaceholder: boolean;

@@ -112,6 +112,7 @@ export function branchStructuredData(
     name: settings.clinicName,
     url,
     address: { "@type": "PostalAddress", streetAddress: branch.address },
+    ...(branch.photoUrls.length > 0 && { image: branch.photoUrls }),
     ...(branch.phones[0] && { telephone: branch.phones[0] }),
     ...(branch.mapUrl && { hasMap: branch.mapUrl }),
   };

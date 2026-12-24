@@ -89,7 +89,10 @@ test.describe("content management", () => {
       )
       .toEqual([second, first]);
 
-    // The new order survives a reload.
+    // Wait for the server save, not just the optimistic reorder, before reloading.
+    await expect(
+      page.getByRole("status").filter({ hasText: "Order saved." }),
+    ).toBeVisible();
     await page.reload();
     expect((await titles()).filter((t) => t === first || t === second)).toEqual(
       [second, first],
@@ -115,7 +118,7 @@ test.describe("content management", () => {
     await deleteFromList(page, title);
   });
 
-  test("branch: create with hours, reject a non-image photo, delete", async ({
+  test("branch: reject a non-image file, publish a real photo, delete", async ({
     page,
   }) => {
     const name = `Branch ${run}`;
@@ -128,10 +131,34 @@ test.describe("content management", () => {
     await expect(page.getByText(/Wrong file type/)).toBeVisible();
     await expect(page).toHaveURL(/branches\/new$/);
 
-    await page.getByLabel("Add photos").setInputFiles([]);
+    // A tiny, valid PNG test fixture, not real clinic content.
+    await page.getByLabel("Add photos").setInputFiles({
+      name: "test-clinic.png",
+      mimeType: "image/png",
+      buffer: Buffer.from(
+        "iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAEElEQVR4nGPgL8sDIgYIBQAZJgPNYghy3gAAAABJRU5ErkJggg==",
+        "base64",
+      ),
+    });
+    await page.getByLabel("Show on the website").check();
     await page.getByRole("button", { name: "Add branch" }).click();
     await expect(page).toHaveURL(/\/dashboard\/branches$/);
     await expect(page.getByText(name, { exact: true })).toBeVisible();
+
+    await page.goto(`/branches/branch-${run}`);
+    const photo = page.getByRole("img", { name: `${name} clinic photo 1` });
+    await photo.scrollIntoViewIfNeeded();
+    await expect(photo).toBeVisible();
+    await expect
+      .poll(() => photo.evaluate((el: HTMLImageElement) => el.naturalWidth))
+      .toBeGreaterThan(0);
+
+    await page.goto("/");
+    const cardPhoto = page.getByRole("img", { name: `${name} clinic` });
+    await cardPhoto.scrollIntoViewIfNeeded();
+    await expect(cardPhoto).toBeVisible();
+
+    await page.goto("/dashboard/branches");
     await deleteFromList(page, name);
   });
 

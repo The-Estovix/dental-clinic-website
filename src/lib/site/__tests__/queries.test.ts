@@ -68,7 +68,7 @@ const branch = (id: string, published: boolean) => ({
   email: "",
   map_url: "",
   opening_hours: [],
-  photo_urls: [],
+  photo_urls: [`https://example.com/branches/${id}.jpg`],
   is_published: published,
   sort_order: 0,
   is_placeholder: false,
@@ -142,6 +142,9 @@ describe("branch and treatment lookups", () => {
   it("finds a published branch with its treatments", async () => {
     const found = await getBranchBySlug("branch-1");
     expect(found?.services.map((s) => s.slug)).toEqual(["service-1"]);
+    expect(found?.branch.photoUrls).toEqual([
+      "https://example.com/branches/1.jpg",
+    ]);
   });
 
   it("returns null for a hidden or unknown branch", async () => {

@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -38,6 +39,17 @@ export function BranchesSection({
           return (
             <li key={branch.id}>
               <Card className="flex h-full flex-col bg-cloud">
+                {branch.photoUrls[0] && (
+                  <div className="relative mb-6 aspect-[4/3] overflow-hidden rounded-control bg-tint">
+                    <Image
+                      src={branch.photoUrls[0]}
+                      alt={`${branch.name} clinic`}
+                      fill
+                      sizes="(min-width: 1280px) 25vw, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+                      className="object-cover"
+                    />
+                  </div>
+                )}
                 <h3 className="text-2xl sm:text-3xl">
                   <Link
                     href={`/branches/${branch.slug}`}
