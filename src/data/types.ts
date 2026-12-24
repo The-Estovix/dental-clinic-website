@@ -24,6 +24,7 @@ export type WebsiteSettings = {
   tagline: string;
   // Uploaded in the dashboard (Settings). Null until the client supplies one.
   logoUrl: string | null;
+  seo: { title: string; description: string; imageUrl: string | null };
   hero: Hero;
   highlights: Highlight[];
   about: About;

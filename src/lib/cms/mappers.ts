@@ -16,6 +16,11 @@ export function toSettings(s: Row<"website_settings">): WebsiteSettings {
     clinicName: s.clinic_name,
     tagline: s.tagline,
     logoUrl: s.logo_url,
+    seo: {
+      title: s.seo_title,
+      description: s.seo_description,
+      imageUrl: s.seo_image_url,
+    },
     hero: {
       heading: s.hero_heading,
       description: s.hero_description,

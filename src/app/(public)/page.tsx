@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/site/seo";
 import { About } from "@/components/home/about";
 import { BranchesSection } from "@/components/home/branches-section";
 import { ClinicHighlights } from "@/components/home/clinic-highlights";
@@ -11,6 +13,16 @@ import { Testimonials } from "@/components/home/testimonials";
 import { Treatments } from "@/components/home/treatments";
 import { WhyChooseUs } from "@/components/home/why-choose-us";
 import { getSiteData } from "@/lib/site/queries";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const { settings } = await getSiteData();
+  return pageMetadata(settings, {
+    path: "/",
+    title: settings.seo.title || settings.clinicName,
+    description:
+      settings.seo.description || settings.hero.description || settings.tagline,
+  });
+}
 
 export default async function Home() {
   const {

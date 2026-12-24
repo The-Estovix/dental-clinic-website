@@ -61,7 +61,7 @@ export function Gallery({ items }: { items: MediaItem[] }) {
               {item.url ? (
                 <Image
                   src={item.url}
-                  alt=""
+                  alt={item.caption}
                   fill
                   sizes="(min-width: 1024px) 24rem, 45vw"
                   className="object-cover transition-transform duration-300 group-hover:scale-105"

@@ -4,6 +4,11 @@ import { notFound } from "next/navigation";
 import { ButtonLink } from "@/components/ui/button";
 import { Section } from "@/components/ui/section";
 import { telHref } from "@/data";
+import {
+  branchStructuredData,
+  pageMetadata,
+  serializeJsonLd,
+} from "@/lib/site/seo";
 import { getBranchBySlug } from "@/lib/site/queries";
 
 // Pages are built on first visit, then cached until a dashboard save expires the site tag.
@@ -18,20 +23,29 @@ export async function generateMetadata(
   const { slug } = await props.params;
   const found = await getBranchBySlug(slug);
   if (!found) return { title: "Branch not found", robots: { index: false } };
-  return {
-    title: found.branch.name,
+  return pageMetadata(found.settings, {
+    path: `/branches/${found.branch.slug}`,
+    title: `${found.branch.name} | ${found.settings.clinicName}`,
     description: `${found.branch.name}: address, opening hours and treatments. ${found.branch.address}`,
-  };
+    isPlaceholder: found.branch.isPlaceholder,
+  });
 }
 
 export default async function BranchPage(props: PageProps<"/branches/[slug]">) {
   const { slug } = await props.params;
   const found = await getBranchBySlug(slug);
   if (!found) notFound();
-  const { branch, services, doctors } = found;
+  const { branch, services, doctors, settings } = found;
+  const structuredData = branchStructuredData(settings, branch);
 
   return (
     <main id="main" className="flex-1">
+      {structuredData && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }}
+        />
+      )}
       <Section tone="cloud">
         <p className="text-sm">
           <Link href="/#branches" className="underline underline-offset-4">

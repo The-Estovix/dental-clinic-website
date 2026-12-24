@@ -18,9 +18,13 @@ Status values: Not started, In progress, Done (gate passed and owner approved).
 | 5     | Public site on live data               | In progress |            |
 | 6     | Appointments, enquiries, notifications | In progress |            |
 | 7     | Hardening and launch                   | In progress |            |
-| 8     | SEO                                    | Not started |            |
+| 8     | SEO                                    | In progress |            |
 
 Design direction: "calm clinical", refreshed on `feat/design-refresh`. White and neutral surfaces, navy `#052659` for text and primary actions, one teal accent `#0F766E` (tints `#E6F5F2` and `#B9E3DC`), hairline card borders instead of shadows. Font: Geist. The first-visit splash screen was removed.
+
+## Develop validation (2026-12-24)
+
+PR #86 merged into `develop` following [passing CI](https://github.com/The-Estovix/dental-clinic-website/actions/runs/51576134540): 364 unit tests, 77 local Supabase database tests and 43 Playwright tests (with a real local admin account), formatting, lint, typecheck and production build. This supersedes the older "browser tests not yet run" notes below for the tested flows. In particular, CMS browser coverage, published/hidden treatments, appointment/enquiry status changes and realtime notification now run in CI. Hosted-project validation, owner sign-off, real-media Lighthouse checks and full coverage of any untested flows remain open. Security hardening adds atomic rate limiting, keyed visitor identifiers and origin-restricted storage deletion. `main` remains unchanged.
 
 ## Changes since 2026-11-08 (checked 2026-11-29)
 
@@ -391,7 +395,7 @@ Decisions
 
 **Gate**
 
-- [ ] Edits appear on the site with no redeploy (built; the browser run with an admin account is still to do)
+- [x] Treatment publishing/hiding appears on the site with no redeploy (authenticated CI, 2026-12-24)
 - [x] Hidden items stay hidden (unit tests for the read layer; unknown slugs return 404)
 - [ ] Lighthouse mobile performance 90+ re-check on live data
 - [ ] Owner approves
@@ -440,8 +444,8 @@ The owner was asked about privacy and consent at the start and did not choose an
 
 **Gate**
 
-- [ ] Submit a booking and see it in the dashboard immediately (built, tested with fakes; the browser run is still to do)
-- [ ] Status changes work (same)
+- [x] Submit a booking and see it in the dashboard immediately (authenticated CI, 2026-12-24)
+- [x] Appointment and enquiry status changes work (authenticated CI, 2026-12-24)
 - [x] Validation, spam and security tests pass (333 unit tests, 76 database tests, lint, typecheck)
 - [ ] Owner approves, and gives the real consent wording
 
@@ -492,17 +496,19 @@ Ask the owner: domain and accounts. Not answered yet. Needed before 7C: the clin
 
 ## Phase 8: SEO
 
-Status: Not started
+Status: In progress (technical and local SEO implemented; launch verification and owner approval pending)
 
-Runs after all other phases, on the deployed site with real content. Basic page metadata and Lighthouse SEO 95+ are already covered earlier; this phase is the full search work.
+Technical implementation runs on `develop` ahead of launch; indexing and external SEO verification require the deployed site and real content. Basic page metadata and Lighthouse SEO 95+ were covered earlier.
 
 Ask the owner: Google Business Profile access, Search Console access, target keywords and areas (Kottayam, Kochi and later branches).
 
 **Sub-phases** (one branch each, reviewed before the next starts)
 
-- [ ] 8A Technical SEO (`feat/phase-8a-technical-seo`): metadata and Open Graph per page (using `seo_*` settings), `sitemap.xml`, `robots.txt`, canonical URLs, clean slugs, image alt text.
-- [ ] 8B Local SEO (`feat/phase-8b-local-seo`): `Dentist` / `LocalBusiness` structured data per branch, consistent name, address and phone, per-branch pages tuned for local search.
+- [x] 8A Technical SEO: public metadata and Open Graph/Twitter cards per page using the existing SEO Settings, `sitemap.xml`, `robots.txt`, canonical URLs from the configured domain, clean slugs and descriptive image alt text (including gallery captions). Placeholder pages and previews stay noindex; sitemap includes verified published content only.
+- [x] 8B Local SEO: branch-specific titles/descriptions and safely serialized `Dentist` structured data from verified clinic name, branch address, phone and map URL. No unconfirmed branch data is emitted. Validate the schema on the deployed domain before closing the gate.
 - [ ] 8C Launch and tracking (`feat/phase-8c-search-console`): submit sitemap to Google Search Console, set up the Google Business Profile for each branch, add analytics, check indexing and Core Web Vitals.
+
+**Launch decision:** search indexing requires `SITE_INDEXING_ENABLED=true` on the approved HTTPS production domain and confirmed website Settings. See [DEPLOYMENT.md](DEPLOYMENT.md). No sitemap submission, analytics or ranking claims before the owner supplies access and approves launch.
 
 **Gate**
 
