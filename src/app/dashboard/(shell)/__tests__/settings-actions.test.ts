@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const assertAdmin = vi.fn();
 vi.mock("@/lib/auth/admin", () => ({ assertAdmin: () => assertAdmin() }));
@@ -60,6 +60,7 @@ const heroFields = {
 };
 
 beforeEach(() => {
+  vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "http://x");
   vi.clearAllMocks();
   updates.length = 0;
   updateError = null;
@@ -72,6 +73,8 @@ beforeEach(() => {
   assertAdmin.mockResolvedValue({ ok: true });
   upload.mockResolvedValue({ error: null });
 });
+
+afterEach(() => vi.unstubAllEnvs());
 
 describe("saveWebsiteContent", () => {
   it("requires an admin before reading the form", async () => {

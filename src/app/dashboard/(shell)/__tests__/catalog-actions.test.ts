@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   argOf,
   createFakeDb,
@@ -53,6 +53,7 @@ const branchFields = {
 };
 
 beforeEach(() => {
+  vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "http://x");
   vi.clearAllMocks();
   assertAdmin.mockResolvedValue({ ok: true });
   handler = (q) => {
@@ -66,6 +67,8 @@ beforeEach(() => {
   };
   db = createFakeDb((q) => handler(q));
 });
+
+afterEach(() => vi.unstubAllEnvs());
 
 describe("saveBranch", () => {
   it("stops before touching data when the admin check fails", async () => {
