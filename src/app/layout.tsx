@@ -13,17 +13,22 @@ const geist = Geist({
 // The tab icon is the logo uploaded in dashboard Settings. Without one, the tab shows the browser default.
 export async function generateMetadata(): Promise<Metadata> {
   let logoUrl: string | null = null;
+  let clinicName = "Diligent Dental Studio";
   try {
-    logoUrl = (await getSiteData()).settings.logoUrl;
+    const { settings } = await getSiteData();
+    logoUrl = settings.logoUrl;
+    clinicName = settings.clinicName;
   } catch {
     // A failed read must not break every page's metadata.
   }
   return {
     title: {
-      default: "Diligent Dental Studio",
-      template: "%s | Diligent Dental Studio",
+      default: clinicName,
+      template: `%s | ${clinicName}`,
     },
     description: "Gentle, specialist dental care. Counting smiles ahead.",
+    // Only public routes explicitly opt in; admin and unknown routes stay out of search.
+    robots: { index: false, follow: false },
     ...(logoUrl && { icons: { icon: logoUrl, apple: logoUrl } }),
   };
 }

@@ -40,7 +40,8 @@ Steps to put the site live once the owner provides the accounts. Nothing here ha
 `SUPABASE_SERVICE_ROLE_KEY` lets the server save booking and enquiry forms, because visitors can no longer insert rows directly (this stops anyone with the public key from skipping the rate limit). It has no `NEXT_PUBLIC_` prefix, so it is never sent to the browser. Mark it Sensitive in Vercel, never print it in logs, and never use it anywhere else in the app. Without it the forms show the "please call us" message.
 
 3. Add the domain under Domains and set the DNS records Vercel shows. Wait for the certificate.
-4. Deploy, then confirm `NEXT_PUBLIC_SITE_URL` matches the domain exactly. The password reset link is built only from it in production.
+4. Deploy, then confirm `NEXT_PUBLIC_SITE_URL` matches the domain exactly. The password reset link and canonical URLs are built only from it in production.
+5. Keep `SITE_INDEXING_ENABLED` unset or false during review. After launch approval, confirm Settings and all published branch/treatment content, set `SITE_INDEXING_ENABLED=true` for **Production only**, and redeploy. Check `/robots.txt`, `/sitemap.xml`, canonical tags and branch JSON-LD on the actual domain. Preview deployments remain noindex; submit the sitemap to Search Console only after the check.
 
 ## 3. Owner account
 

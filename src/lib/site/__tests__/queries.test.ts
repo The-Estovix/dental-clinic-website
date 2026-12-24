@@ -37,6 +37,9 @@ import { getBranchBySlug, getServiceBySlug, getSiteData } from "../queries";
 const now = "2026-01-01T00:00:00Z";
 const settingsRow = {
   clinic_name: "Live Clinic",
+  seo_title: "Live clinic SEO",
+  seo_description: "A description",
+  seo_image_url: "https://example.com/share.jpg",
   tagline: "t",
   hero_heading: "h",
   hero_description: "d",
@@ -104,6 +107,11 @@ describe("getSiteData", () => {
   it("reads settings and returns published rows only", async () => {
     const site = await getSiteData();
     expect(site.settings.clinicName).toBe("Live Clinic");
+    expect(site.settings.seo).toEqual({
+      title: "Live clinic SEO",
+      description: "A description",
+      imageUrl: "https://example.com/share.jpg",
+    });
     expect(site.branches.map((b) => b.id)).toEqual(["1"]);
     expect(site.services.map((s) => s.id)).toEqual(["1"]);
     expect(site.servicesByBranch["1"].map((s) => s.id)).toEqual(["1"]);

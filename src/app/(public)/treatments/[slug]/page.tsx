@@ -5,6 +5,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ButtonLink } from "@/components/ui/button";
 import { Section } from "@/components/ui/section";
+import { pageMetadata } from "@/lib/site/seo";
 import { getServiceBySlug } from "@/lib/site/queries";
 
 // Pages are built on first visit, then cached until a dashboard save expires the site tag.
@@ -19,10 +20,13 @@ export async function generateMetadata(
   const { slug } = await props.params;
   const found = await getServiceBySlug(slug);
   if (!found) return { title: "Treatment not found", robots: { index: false } };
-  return {
-    title: found.service.title,
+  return pageMetadata(found.settings, {
+    path: `/treatments/${found.service.slug}`,
+    title: `${found.service.title} | ${found.settings.clinicName}`,
     description: found.service.shortDescription,
-  };
+    imageUrl: found.service.imageUrl,
+    isPlaceholder: found.service.isPlaceholder,
+  });
 }
 
 export default async function TreatmentPage(
