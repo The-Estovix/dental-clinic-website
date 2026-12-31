@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { useId } from "react";
 import { cn } from "@/lib/cn";
 
@@ -27,6 +28,11 @@ export function ConsentCheckbox({
         />
         <span>{text}</span>
       </label>
+      <p className="pl-8 text-sm">
+        <Link href="/privacy" className="underline underline-offset-2">
+          Read how we handle your request and contact details.
+        </Link>
+      </p>
       {error && (
         <p id={errorId} role="alert" className="text-sm text-danger">
           {error}

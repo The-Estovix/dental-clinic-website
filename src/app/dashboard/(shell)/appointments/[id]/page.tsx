@@ -60,6 +60,10 @@ export default async function AppointmentPage(
               label: "Consent given",
               value: a.consented_at ? formatReceived(a.consented_at) : "",
             },
+            {
+              label: "Consent notice version",
+              value: a.consent_version ?? "Not recorded",
+            },
           ]}
         />
       </Card>

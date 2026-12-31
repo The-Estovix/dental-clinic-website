@@ -28,7 +28,7 @@ Reviewed on 2026-11-01 against the code on `feat/phase-7-hardening-and-launch`, 
 - **CMS link targets.** Button URLs reject protocol-relative links, backslashes, control characters, non-HTTPS external URLs and embedded URL credentials; unit tests cover unsafe values.
 - **Release configuration.** The preflight script checks key roles and hosted origin shapes without logging secrets. It is not a live credential or deployment check.
 - **The rate limit trusts `x-forwarded-for`.** That is safe on Vercel, which sets the header itself. It is not safe behind a proxy that passes the client's value through. The address is HMAC-hashed with the server-only service key before storage; rotating that key resets existing rate-limit identities.
-- **The content policy allows inline scripts.** A nonce-based policy needs every page to render per request, which would lose the static, cached public site. The policy still blocks the framing and injection attacks listed above.
+- **The content policy allows inline scripts.** A nonce-based policy needs every page to render per request, which would lose the static, cached public site. The Phase 9 policy also restricts executable resource, frame and connection origins; deployed embeds and uploads still need verification.
 
 ## Open until the hosted project and deployed site exist
 
@@ -39,5 +39,5 @@ Reviewed on 2026-11-01 against the code on `feat/phase-7-hardening-and-launch`, 
 - [ ] Create the real owner account with `scripts/create-owner.mjs`, then confirm the account list holds only that one
 - [ ] Re-run the database tests against a fresh hosted-equivalent database (`db:reset`, `db:test`) with Docker on
 - [ ] Check the response headers on the live domain (`curl -I`)
-- [ ] Owner supplies the real consent wording and a privacy page (Phase 6 left placeholder text)
+- [ ] Owner reviews and approves the website privacy notice and consent wording, retention/erasure policy and operator controls. See [request privacy runbook](REQUEST_PRIVACY.md).
 - [ ] Sign-off by the owner

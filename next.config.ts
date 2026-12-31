@@ -25,14 +25,65 @@ const usesLocalSupabase = /^https?:\/\/(127\.0\.0\.1|localhost)(:|\/|$)/.test(
   supabaseUrl,
 );
 
-// Sent on every response. The policy leaves scripts and styles open because a nonce-based
-// script policy would make every page dynamic and lose the static, cached public site.
-// It still blocks framing, plugins, base-tag injection and forms posting to other sites.
+// Public media may use CMS-configured HTTPS links; frames only use the supported embeds.
+// Restrict executable resources without making every static page dynamic with a nonce.
+export function contentSecurityPolicy(url: string, development = false) {
+  const project = new Set<string>();
+  try {
+    const origin = new URL(url);
+    if (
+      origin.protocol === "https:" ||
+      (origin.protocol === "http:" &&
+        ["127.0.0.1", "localhost"].includes(origin.hostname))
+    ) {
+      project.add(origin.origin);
+      project.add(origin.origin.replace(/^http/, "ws"));
+      // Supabase supports a separate direct-storage hostname for large/resumable uploads.
+      if (origin.hostname.endsWith(".supabase.co")) {
+        project.add(
+          origin.origin.replace(".supabase.co", ".storage.supabase.co"),
+        );
+      }
+    }
+  } catch {
+    // An absent or malformed environment value cannot inject new CSP directives.
+  }
+  const sources = [...project];
+  return [
+    "default-src 'self'",
+    `script-src 'self' 'unsafe-inline'${development ? " 'unsafe-eval'" : ""}`,
+    "style-src 'self' 'unsafe-inline'",
+    "font-src 'self' data:",
+    [
+      "img-src 'self' https: data: blob:",
+      ...sources.filter((s) => s.startsWith("http:")),
+    ].join(" "),
+    [
+      "media-src 'self' https: blob:",
+      ...sources.filter((s) => s.startsWith("http:")),
+    ].join(" "),
+    [
+      "connect-src 'self'",
+      ...sources,
+      ...(development ? ["ws://localhost:*", "ws://127.0.0.1:*"] : []),
+    ].join(" "),
+    "frame-src https://www.youtube.com https://www.youtube-nocookie.com https://www.instagram.com",
+    "worker-src 'self' blob:",
+    "object-src 'none'",
+    "frame-ancestors 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+  ].join("; ");
+}
+
+// Inline framework scripts/styles are still required by the static rendering strategy.
 export const securityHeaders = [
   {
     key: "Content-Security-Policy",
-    value:
-      "frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'",
+    value: contentSecurityPolicy(
+      supabaseUrl,
+      process.env.NODE_ENV === "development",
+    ),
   },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "DENY" },

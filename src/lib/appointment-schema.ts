@@ -18,6 +18,9 @@ export function todayISO(now = new Date()) {
   return `${part("year")}-${part("month")}-${part("day")}`;
 }
 
+// Increment when the displayed notice or consent wording changes.
+export const CONSENT_VERSION = "request-contact-v1";
+
 export const CONSENT_TEXT =
   "I agree that Diligent Dental Studio may contact me about this request using the details I have given.";
 
@@ -37,6 +40,7 @@ export const appointmentSchema = z.object({
   phone: z
     .string()
     .trim()
+    .max(30, "Phone number is too long")
     .refine((value) => {
       const digits = value.replace(/\D/g, "");
       return (
@@ -45,9 +49,12 @@ export const appointmentSchema = z.object({
         digits.length <= 13
       );
     }, "Enter a valid phone number, for example +91 98765 43210"),
-  email: z.union([z.literal(""), z.email("Enter a valid email address")]),
-  branchId: z.string().min(1, "Choose a branch"),
-  serviceId: z.string(),
+  email: z.union([
+    z.literal(""),
+    z.email("Enter a valid email address").max(254, "Email is too long"),
+  ]),
+  branchId: z.string().min(1, "Choose a branch").max(36),
+  serviceId: z.string().max(36),
   preferredDate: z
     .string()
     .refine(

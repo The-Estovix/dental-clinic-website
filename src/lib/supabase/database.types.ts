@@ -53,6 +53,7 @@ export type Database = {
       appointments: {
         Row: {
           branch_id: string;
+          consent_version: string | null;
           consented_at: string | null;
           created_at: string;
           email: string;
@@ -64,12 +65,14 @@ export type Database = {
           preferred_date: string | null;
           preferred_time: string | null;
           service_id: string | null;
+          request_fingerprint: string | null;
           status: string;
           updated_at: string;
         };
         ComputedFields: never;
         Insert: {
           branch_id: string;
+          consent_version?: string | null;
           consented_at?: string | null;
           created_at?: string;
           email?: string;
@@ -81,11 +84,13 @@ export type Database = {
           preferred_date?: string | null;
           preferred_time?: string | null;
           service_id?: string | null;
+          request_fingerprint?: string | null;
           status?: string;
           updated_at?: string;
         };
         Update: {
           branch_id?: string;
+          consent_version?: string | null;
           consented_at?: string | null;
           created_at?: string;
           email?: string;
@@ -97,6 +102,7 @@ export type Database = {
           preferred_date?: string | null;
           preferred_time?: string | null;
           service_id?: string | null;
+          request_fingerprint?: string | null;
           status?: string;
           updated_at?: string;
         };
@@ -280,6 +286,7 @@ export type Database = {
       enquiries: {
         Row: {
           branch_id: string | null;
+          consent_version: string | null;
           consented_at: string | null;
           created_at: string;
           email: string;
@@ -287,12 +294,14 @@ export type Database = {
           message: string;
           name: string;
           phone: string;
+          request_fingerprint: string | null;
           status: string;
           updated_at: string;
         };
         ComputedFields: never;
         Insert: {
           branch_id?: string | null;
+          consent_version?: string | null;
           consented_at?: string | null;
           created_at?: string;
           email?: string;
@@ -300,11 +309,13 @@ export type Database = {
           message: string;
           name: string;
           phone?: string;
+          request_fingerprint?: string | null;
           status?: string;
           updated_at?: string;
         };
         Update: {
           branch_id?: string | null;
+          consent_version?: string | null;
           consented_at?: string | null;
           created_at?: string;
           email?: string;
@@ -312,6 +323,7 @@ export type Database = {
           message?: string;
           name?: string;
           phone?: string;
+          request_fingerprint?: string | null;
           status?: string;
           updated_at?: string;
         };
@@ -341,6 +353,43 @@ export type Database = {
           created_at?: string;
           id?: never;
           key?: string;
+        };
+        Relationships: [];
+      };
+      request_deletion_runs: {
+        Row: {
+          action: string;
+          appointment_count: number;
+          created_at: string;
+          dry_run: boolean;
+          enquiry_count: number;
+          id: string;
+          request_id: string | null;
+          request_type: string | null;
+          retention_days: number | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          action: string;
+          appointment_count: number;
+          created_at?: string;
+          dry_run: boolean;
+          enquiry_count: number;
+          id?: string;
+          request_id?: string | null;
+          request_type?: string | null;
+          retention_days?: number | null;
+        };
+        Update: {
+          action?: string;
+          appointment_count?: number;
+          created_at?: string;
+          dry_run?: boolean;
+          enquiry_count?: number;
+          id?: string;
+          request_id?: string | null;
+          request_type?: string | null;
+          retention_days?: number | null;
         };
         Relationships: [];
       };
@@ -574,6 +623,18 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      delete_website_request: {
+        Args: {
+          p_request_type: string;
+          p_request_id: string;
+          p_dry_run?: boolean;
+        };
+        Returns: Json;
+      };
+      purge_closed_requests: {
+        Args: { p_retention_days: number; p_dry_run?: boolean };
+        Returns: Json;
+      };
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
       save_catalog_content: {
         Args: {
