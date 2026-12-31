@@ -105,6 +105,20 @@ test.describe("dashboard quality", () => {
     await expect(page.getByRole("button", { name: "Open menu" })).toBeVisible();
   });
 
+  test("mobile menu closes on Escape and restores focus", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 800 });
+    await page.getByRole("button", { name: "Open menu" }).click();
+    await page
+      .getByRole("navigation", { name: "Dashboard" })
+      .getByRole("link", { name: "Branches" })
+      .focus();
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("button", { name: "Open menu" })).toBeFocused();
+    await expect(
+      page.getByRole("navigation", { name: "Dashboard" }),
+    ).not.toBeVisible();
+  });
+
   test("dashboard keyboard navigation starts with a skip link", async ({
     page,
   }) => {

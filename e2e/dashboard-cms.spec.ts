@@ -50,6 +50,9 @@ test.describe("content management", () => {
     ).toBeVisible();
 
     await page.getByRole("link", { name: `Edit ${name}` }).click();
+    await expect(
+      page.getByRole("button", { name: "Save changes" }),
+    ).toBeEnabled();
     await page.getByLabel("Source").fill("Google reviews");
     await page.getByRole("button", { name: "Save changes" }).click();
     await expect(
@@ -179,6 +182,9 @@ test.describe("content management", () => {
         "iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAEElEQVR4nGPgL8sDIgYIBQAZJgPNYghy3gAAAABJRU5ErkJggg==",
         "base64",
       ),
+    });
+    await expect(page.getByText("Ready to save: test-clinic.png")).toBeVisible({
+      timeout: 15000,
     });
     await page.getByLabel("Show on the website").check();
     await page.getByRole("button", { name: "Add branch" }).click();

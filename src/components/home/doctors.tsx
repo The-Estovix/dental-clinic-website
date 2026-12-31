@@ -39,7 +39,7 @@ export function Doctors({ doctors, branches }: DoctorsProps) {
             aria-pressed={selected === option.id}
             onClick={() => setSelected(option.id)}
             className={cn(
-              "h-11 rounded-full border border-navy px-5 text-sm font-medium transition-colors",
+              "min-h-11 max-w-full rounded-full border border-navy px-5 py-2 wrap-anywhere text-sm font-medium transition-colors",
               selected === option.id ? "bg-navy text-cloud" : "hover:bg-tint",
             )}
           >
@@ -60,7 +60,7 @@ export function Doctors({ doctors, branches }: DoctorsProps) {
         <ul className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {visible.map((doctor) => (
             <li key={doctor.id}>
-              <div className="h-full overflow-hidden rounded-card bg-surface shadow-card">
+              <div className="h-full min-w-0 overflow-hidden rounded-card bg-surface shadow-card">
                 {doctor.photoUrl ? (
                   <div className="relative aspect-[4/5] bg-gradient-to-b from-tint to-tint-strong">
                     <Image
@@ -74,12 +74,18 @@ export function Doctors({ doctors, branches }: DoctorsProps) {
                 ) : (
                   <div
                     aria-hidden="true"
-                    className="flex aspect-[4/5] items-end justify-center bg-gradient-to-b from-tint to-tint-strong p-4 text-xs text-navy"
+                    className="flex aspect-[4/5] items-center justify-center bg-gradient-to-b from-tint to-tint-strong p-4 text-5xl font-semibold text-accent/75"
                   >
-                    Photo placeholder
+                    {doctor.name
+                      .trim()
+                      .split(/\s+/)
+                      .slice(0, 2)
+                      .map((part) => part[0])
+                      .join("")
+                      .toUpperCase()}
                   </div>
                 )}
-                <div className="p-6">
+                <div className="min-w-0 p-5 wrap-anywhere sm:p-6">
                   <h3 className="text-2xl">{doctor.name}</h3>
                   <p className="mt-1 text-sm text-navy/80">
                     {doctor.qualifications}

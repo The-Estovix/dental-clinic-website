@@ -114,3 +114,25 @@ describe("ShellFrame", () => {
     expect(screen.getByText("Body")).toBeInTheDocument();
   });
 });
+
+describe("Dashboard error recovery", () => {
+  it("offers retry and overview without exposing sensitive errors", async () => {
+    const { default: ErrorPage } =
+      await import("@/app/dashboard/(shell)/error");
+    const { default: userEvent } = await import("@testing-library/user-event");
+    const retry = vi.fn();
+    render(
+      <ErrorPage error={new Error("private patient details")} retry={retry} />,
+    );
+    expect(
+      screen.queryByText("private patient details"),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Dashboard overview" }),
+    ).toHaveAttribute("href", "/dashboard");
+    await userEvent
+      .setup()
+      .click(screen.getByRole("button", { name: "Try again" }));
+    expect(retry).toHaveBeenCalledOnce();
+  });
+});
