@@ -5,7 +5,7 @@ pull_request_rules:
   - name: Queue Dependabot PRs when all CI checks pass
     conditions:
       - author=dependabot[bot]
-      - base=main
+      - base=develop
       - check-success=lint-typecheck-build
       - check-success=e2e
     actions:
@@ -14,8 +14,8 @@ pull_request_rules:
 
   - name: Label PRs with failing CI
     conditions:
-      - check-failure=lint-typecheck-build
       - or:
+          - check-failure=lint-typecheck-build
           - check-failure=e2e
     actions:
       label:
@@ -33,7 +33,7 @@ queue_rules:
   - name: dependabot
     queue_conditions:
       - author=dependabot[bot]
-      - base=main
+      - base=develop
       - check-success=lint-typecheck-build
       - check-success=e2e
     merge_conditions:
@@ -43,6 +43,7 @@ queue_rules:
 
   - name: default
     queue_conditions:
+      - base=develop
       - check-success=lint-typecheck-build
       - check-success=e2e
       - "#approved-reviews-by>=1"

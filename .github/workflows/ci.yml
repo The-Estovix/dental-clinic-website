@@ -31,7 +31,7 @@ jobs:
         run: npm audit --audit-level=high
 
       - name: Release preflight tests
-        run: npm run test:release
+        run: npm run test:release && node --test scripts/configure-ci.test.mjs
 
       - name: Format check
         run: npm run format:check
@@ -49,10 +49,6 @@ jobs:
         run: npm run build
 
   e2e:
-    # Supabase and Playwright use fixed local ports. Queue these jobs across PRs.
-    concurrency:
-      group: dental-clinic-e2e
-      cancel-in-progress: false
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -64,6 +60,12 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Isolate local Supabase and Playwright
+        id: isolate
+        env:
+          CI_PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: node scripts/configure-ci.mjs
 
       - name: Start local Supabase
         run: npx supabase start
@@ -81,7 +83,7 @@ jobs:
             echo "NEXT_PUBLIC_SUPABASE_URL=$API_URL"
             echo "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=$ANON_KEY"
             echo "SUPABASE_SERVICE_ROLE_KEY=$SERVICE_ROLE_KEY"
-            echo "NEXT_PUBLIC_SITE_URL=http://localhost:3000"
+            echo "NEXT_PUBLIC_SITE_URL=http://localhost:$E2E_PORT"
             echo "E2E_ADMIN_EMAIL=e2e-owner@example.com"
             echo "E2E_ADMIN_PASSWORD=local-e2e-password-2026"
           } >> "$GITHUB_ENV"
@@ -96,8 +98,8 @@ jobs:
         run: npm run test:e2e
 
       - name: Stop local Supabase
-        if: always()
-        run: npx supabase stop
+        if: always() && steps.isolate.outcome == 'success'
+        run: npx supabase stop --no-backup
 
       - uses: actions/upload-artifact@v7
         if: failure()
