@@ -55,6 +55,10 @@ export default async function EnquiryPage(
               label: "Consent given",
               value: e.consented_at ? formatReceived(e.consented_at) : "",
             },
+            {
+              label: "Consent notice version",
+              value: e.consent_version ?? "Not recorded",
+            },
           ]}
         />
       </Card>

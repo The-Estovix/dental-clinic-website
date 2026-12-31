@@ -1,7 +1,7 @@
 "use server";
 
 import { z } from "zod";
-import { validateAppointment } from "@/lib/appointment-schema";
+import { CONSENT_VERSION, validateAppointment } from "@/lib/appointment-schema";
 import { validateEnquiry } from "@/lib/enquiry-schema";
 import {
   RATE_LIMIT,
@@ -10,6 +10,7 @@ import {
   createServiceClient,
   formValues,
   hasFormEnv,
+  requestFingerprint,
   visitorKey,
   type SubmitState,
 } from "@/lib/forms/submit";
@@ -19,10 +20,10 @@ const TOO_MANY = "Too many requests. Please wait a while or call us instead.";
 /** True when the caller still has a slot; false when over the limit or the check failed. */
 async function takeSlot(
   supabase: ReturnType<typeof createServiceClient>,
-  form: string,
+  key: string,
 ) {
   const { data, error } = await supabase.rpc("take_form_slot", {
-    p_key: await visitorKey(form),
+    p_key: key,
     p_limit: RATE_LIMIT.max,
     p_window: RATE_LIMIT.window,
   });
@@ -86,21 +87,27 @@ export async function submitAppointment(
   }
 
   const supabase = createServiceClient();
-  if (!(await takeSlot(supabase, "appointment"))) {
+  const visitor = await visitorKey("appointment");
+  if (!(await takeSlot(supabase, visitor))) {
     return { ok: false, error: TOO_MANY };
   }
 
-  const { error } = await supabase.from("appointments").insert({
-    name: d.name,
-    phone: d.phone,
-    email: d.email,
-    branch_id: d.branchId,
-    service_id: d.serviceId || null,
-    preferred_date: d.preferredDate || null,
-    preferred_time: d.preferredTime || null,
-    message: d.message,
-    consented_at: new Date().toISOString(),
-  });
+  const { error } = await supabase.from("appointments").upsert(
+    {
+      name: d.name,
+      phone: d.phone,
+      email: d.email,
+      branch_id: d.branchId,
+      service_id: d.serviceId || null,
+      preferred_date: d.preferredDate || null,
+      preferred_time: d.preferredTime || null,
+      message: d.message,
+      consented_at: new Date().toISOString(),
+      consent_version: CONSENT_VERSION,
+      request_fingerprint: requestFingerprint(visitor, d),
+    },
+    { onConflict: "request_fingerprint", ignoreDuplicates: true },
+  );
   if (error) return { ok: false, error: UNAVAILABLE };
   return { ok: true, name: d.name };
 }
@@ -122,18 +129,24 @@ export async function submitEnquiry(
   }
 
   const supabase = createServiceClient();
-  if (!(await takeSlot(supabase, "enquiry"))) {
+  const visitor = await visitorKey("enquiry");
+  if (!(await takeSlot(supabase, visitor))) {
     return { ok: false, error: TOO_MANY };
   }
 
-  const { error } = await supabase.from("enquiries").insert({
-    name: d.name,
-    phone: d.phone,
-    email: d.email,
-    message: d.message,
-    branch_id: d.branchId || null,
-    consented_at: new Date().toISOString(),
-  });
+  const { error } = await supabase.from("enquiries").upsert(
+    {
+      name: d.name,
+      phone: d.phone,
+      email: d.email,
+      message: d.message,
+      branch_id: d.branchId || null,
+      consented_at: new Date().toISOString(),
+      consent_version: CONSENT_VERSION,
+      request_fingerprint: requestFingerprint(visitor, d),
+    },
+    { onConflict: "request_fingerprint", ignoreDuplicates: true },
+  );
   if (error) return { ok: false, error: UNAVAILABLE };
   return { ok: true, name: d.name };
 }

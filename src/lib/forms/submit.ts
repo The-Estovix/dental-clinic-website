@@ -1,5 +1,6 @@
 import { createHmac } from "node:crypto";
 import { headers } from "next/headers";
+import { CONSENT_VERSION } from "@/lib/appointment-schema";
 import { createPublicClient, hasSupabaseEnv } from "@/lib/supabase/public";
 import { createServiceClient, hasServiceEnv } from "@/lib/supabase/service";
 
@@ -22,7 +23,7 @@ export const text = (formData: FormData, name: string) => {
 };
 
 export function formValues(formData: FormData) {
-  const values: Record<string, string> = {};
+  const values: Record<string, string> = Object.create(null);
   for (const [key, value] of formData.entries()) {
     if (typeof value === "string") values[key] = value;
   }
@@ -45,6 +46,28 @@ export async function visitorKey(form: string) {
     .digest("hex")
     .slice(0, 40);
   return `${form}:${digest}`;
+}
+
+/** Exact duplicate form retries in a five-minute UTC bucket use the same keyed hash.
+ * The value is not an unhashed copy of the submitted contact details. */
+export function requestFingerprint(
+  visitor: string,
+  data: Record<string, string>,
+  now = Date.now(),
+) {
+  const secret = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!secret) throw new Error("Missing SUPABASE_SERVICE_ROLE_KEY.");
+  return createHmac("sha256", secret)
+    .update(
+      JSON.stringify([
+        "request-v1",
+        CONSENT_VERSION,
+        visitor,
+        Math.floor(now / 300_000),
+        Object.entries(data).sort(([a], [b]) => a.localeCompare(b)),
+      ]),
+    )
+    .digest("hex");
 }
 
 /** The forms need both the public client (published-row checks) and the server key (insert). */

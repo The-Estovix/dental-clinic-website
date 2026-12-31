@@ -7,7 +7,7 @@ let published = true;
 let linked = true;
 const rpc = vi.fn();
 const insert = vi.fn();
-const from = vi.fn(() => ({ insert }));
+const from = vi.fn(() => ({ upsert: insert }));
 const publicFrom = vi.fn((table: string) => {
   const query = {
     select: () => query,
@@ -91,6 +91,42 @@ describe("submitAppointment", () => {
       preferred_time: null,
     });
     expect(Date.parse(row.consented_at)).not.toBeNaN();
+    expect(row.consent_version).toBe("request-contact-v1");
+    expect(row.request_fingerprint).toMatch(/^[a-f0-9]{64}$/);
+    expect(insert.mock.calls[0][1]).toEqual({
+      onConflict: "request_fingerprint",
+      ignoreDuplicates: true,
+    });
+  });
+
+  it("deduplicates exact retries by a stable keyed fingerprint", async () => {
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(new Date("2026-12-31T00:01:00Z"));
+      await submitAppointment({}, form(booking));
+      await submitAppointment({}, form(booking));
+      await submitAppointment({}, form({ ...booking, name: "Asha K" }));
+      vi.setSystemTime(new Date("2026-12-31T00:06:00Z"));
+      await submitAppointment({}, form(booking));
+      const [first, retry, changed, later] = insert.mock.calls.map(
+        ([row]) => row.request_fingerprint,
+      );
+      expect(retry).toBe(first);
+      expect(changed).not.toBe(first);
+      expect(later).not.toBe(first);
+      expect(first).not.toContain(booking.phone);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("rejects contact data exceeding database limits", async () => {
+    const response = await submitAppointment(
+      {},
+      form({ ...booking, phone: "98765" + " ".repeat(40) + "43210" }),
+    );
+    expect(response.fieldErrors?.phone).toMatch(/too long/);
+    expect(insert).not.toHaveBeenCalled();
   });
 
   it("rejects invalid input without touching the database", async () => {
