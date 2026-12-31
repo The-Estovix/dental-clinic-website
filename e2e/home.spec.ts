@@ -35,14 +35,14 @@ test("desktop navbar shows section links and booking button", async ({
   ).toBeHidden();
 });
 
-test("phone: menu opens by keyboard, sticky bar shows, no sideways scroll", async ({
+test("phone: menu opens by keyboard, unconfirmed sticky bar stays hidden, no sideways scroll", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 375, height: 800 });
   await page.goto("/");
   await expect(
     page.getByRole("link", { name: "WhatsApp", exact: true }),
-  ).toBeVisible();
+  ).toHaveCount(0);
 
   const toggle = page.getByRole("button", { name: "Menu" });
   await toggle.focus();

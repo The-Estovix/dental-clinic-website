@@ -74,6 +74,8 @@ export function MediaForm({
           </Select>
         )}
         <MediaField
+          key={type}
+          result={state}
           name="file"
           label={type === "video" ? "Video" : "Image"}
           kind={type}

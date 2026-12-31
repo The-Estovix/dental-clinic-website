@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { getBranches, getSettings, telHref, whatsappHref } from "@/data";
 import { Footer } from "../footer";
 import { MobileMenu } from "../mobile-menu";
+import { visibleNavLinks } from "../nav-links";
 import { Navbar } from "../navbar";
 import { StickyContactBar } from "../sticky-contact-bar";
 
@@ -21,6 +22,18 @@ describe("data helpers", () => {
 });
 
 describe("Navbar", () => {
+  it("omits navigation to unpublished and empty sections", () => {
+    const links = visibleNavLinks({
+      about: true,
+      treatments: false,
+      doctors: false,
+      gallery: false,
+    });
+    render(<Navbar clinicName="Clinic" links={links} />);
+    expect(screen.queryByRole("link", { name: "Gallery" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Doctors" })).toBeNull();
+    expect(screen.getByRole("link", { name: "About" })).toBeInTheDocument();
+  });
   it("shows the clinic name, every section link and the booking button", () => {
     render(<Navbar clinicName="Diligent Dental Studio" />);
     expect(
@@ -73,17 +86,43 @@ describe("MobileMenu", () => {
 });
 
 describe("Footer", () => {
-  it("lists every branch with a phone link and flags placeholder content", () => {
+  it("lists each branch but suppresses unconfirmed contact actions", () => {
     render(<Footer settings={getSettings()} branches={getBranches()} />);
     for (const branch of getBranches()) {
       expect(
         screen.getByRole("heading", { name: branch.name }),
       ).toBeInTheDocument();
       expect(
-        screen.getByRole("link", { name: branch.phones[0] }),
-      ).toHaveAttribute("href", telHref(branch.phones[0]));
+        screen.queryByRole("link", { name: branch.phones[0] }),
+      ).not.toBeInTheDocument();
     }
     expect(screen.getByTestId("placeholder-note")).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Instagram" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Facebook" })).toBeNull();
+  });
+
+  it("shows only confirmed contact details and nonempty social URLs", () => {
+    render(
+      <Footer
+        settings={{
+          ...getSettings(),
+          isPlaceholder: false,
+          social: { instagram: "", facebook: "https://facebook.com/clinic" },
+        }}
+        branches={getBranches().map((branch) => ({
+          ...branch,
+          isPlaceholder: false,
+        }))}
+      />,
+    );
+    expect(
+      screen.getByRole("link", { name: getBranches()[0].phones[0] }),
+    ).toHaveAttribute("href", telHref(getBranches()[0].phones[0]));
+    expect(screen.queryByRole("link", { name: "Instagram" })).toBeNull();
+    expect(screen.getByRole("link", { name: "Facebook" })).toHaveAttribute(
+      "href",
+      "https://facebook.com/clinic",
+    );
   });
 });
 

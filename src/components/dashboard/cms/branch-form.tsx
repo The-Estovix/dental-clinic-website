@@ -10,6 +10,7 @@ import type { CmsState } from "@/lib/cms/types";
 import { CheckboxField } from "./checkbox-field";
 import { CheckboxGroup } from "./checkbox-group";
 import { FormMessages } from "./form-messages";
+import { MAX_BRANCH_PHOTOS } from "@/lib/cms/catalog-schema";
 import { MediaField } from "./media-field";
 import { SubmitButton } from "./submit-button";
 import { valueOf } from "./values";
@@ -133,6 +134,8 @@ export function BranchForm({
           </ul>
         )}
         <MediaField
+          result={state}
+          maxFiles={MAX_BRANCH_PHOTOS}
           name="photos"
           label="Add photos"
           kind="image"

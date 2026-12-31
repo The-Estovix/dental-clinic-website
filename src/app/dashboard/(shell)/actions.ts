@@ -5,27 +5,13 @@ import { revalidatePath } from "next/cache";
 import { revalidateSite } from "@/lib/site/revalidate";
 import { z } from "zod";
 import { assertAdmin } from "@/lib/auth/admin";
-import {
-  MANAGED_TABLES,
-  VISIBILITY_COLUMN,
-  type ManagedTable,
-} from "@/lib/cms/types";
-import { removeMedia } from "@/lib/cms/upload";
+import { MANAGED_TABLES, VISIBILITY_COLUMN } from "@/lib/cms/types";
 import { createClient } from "@/lib/supabase/server";
 
 export type ActionResult = { ok: true } | { ok: false; error: string };
 
 const tableSchema = z.enum(MANAGED_TABLES);
 const idSchema = z.uuid();
-
-// Columns that hold files we may have uploaded, so a deleted row does not leave them behind.
-const MEDIA_COLUMNS: Record<ManagedTable, string[]> = {
-  branches: ["photo_urls"],
-  services: ["image_url"],
-  doctors: ["photo_url"],
-  website_media: ["url"],
-  testimonials: [],
-};
 
 // The shared actions run on any managed table, so they use an untyped client.
 async function db() {
@@ -72,25 +58,10 @@ export async function deleteRow(
   }
 
   const supabase = await db();
-  const columns = MEDIA_COLUMNS[t.data];
-  let files: (string | null)[] = [];
-  if (columns.length > 0) {
-    const { data } = await supabase
-      .from(t.data)
-      .select(columns.join(","))
-      .eq("id", id)
-      .maybeSingle();
-    const row = (data ?? {}) as unknown as Record<
-      string,
-      string | string[] | null
-    >;
-    files = columns.flatMap((c) => row[c] ?? []);
-  }
-
+  // Keep previously published files: another draft, page, or cached link can reuse the URL.
   const { error } = await supabase.from(t.data).delete().eq("id", id);
   if (error) return failed("Could not delete. Try again.");
 
-  await removeMedia(supabase as never, files);
   refresh();
   return { ok: true };
 }

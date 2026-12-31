@@ -20,7 +20,11 @@ import {
   text,
 } from "@/lib/cms/form";
 import type { CmsState } from "@/lib/cms/types";
-import { removeMedia, resolveMedia } from "@/lib/cms/upload";
+import {
+  clearStagedUploads,
+  removeMedia,
+  resolveMedia,
+} from "@/lib/cms/upload";
 import { createClient } from "@/lib/supabase/server";
 
 export async function saveService(
@@ -98,7 +102,7 @@ export async function saveService(
     // Only discard newly uploaded files when the transaction is known to have failed.
     // An unconfirmed network response may have committed, so keep the file in that case.
     if (!saved.error || /^[0-9A-Z]{5}$/.test(saved.error.code)) {
-      if (image.url !== currentImage) await removeMedia(supabase, [image.url]);
+      await removeMedia(supabase, [image.added]);
     }
     if (isUniqueViolation(saved.error)) {
       return failure(formData, "", {
@@ -117,7 +121,7 @@ export async function saveService(
     );
   }
 
-  await removeMedia(supabase, [image.stale]);
+  await clearStagedUploads(supabase, [image.stage]);
   revalidatePath("/dashboard", "layout");
   revalidateSite();
 

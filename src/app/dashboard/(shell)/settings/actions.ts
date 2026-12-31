@@ -6,7 +6,12 @@ import { assertAdmin } from "@/lib/auth/admin";
 import { checked, failure, invalid, text } from "@/lib/cms/form";
 import { settingsSchema } from "@/lib/cms/settings-schema";
 import type { CmsState } from "@/lib/cms/types";
-import { removeMedia, resolveMedia } from "@/lib/cms/upload";
+import {
+  clearStagedUploads,
+  confirmedSaveFailure,
+  removeMedia,
+  resolveMedia,
+} from "@/lib/cms/upload";
 import { createClient } from "@/lib/supabase/server";
 
 export async function saveSettings(
@@ -55,7 +60,10 @@ export async function saveSettings(
     current.seo_image_url,
     { allowLink: false },
   );
-  if (!seoImage.ok) return failure(formData, "", { seoImage: seoImage.error });
+  if (!seoImage.ok) {
+    await removeMedia(supabase, [logo.added]);
+    return failure(formData, "", { seoImage: seoImage.error });
+  }
 
   const s = parsed.data;
   const { error } = await supabase
@@ -74,9 +82,13 @@ export async function saveSettings(
       is_placeholder: !checked(formData, "confirmed"),
     })
     .eq("id", true);
-  if (error) return failure(formData, "Could not save. Try again.");
+  if (error) {
+    if (confirmedSaveFailure(error))
+      await removeMedia(supabase, [logo.added, seoImage.added]);
+    return failure(formData, "Could not save. Try again.");
+  }
 
-  await removeMedia(supabase, [logo.stale, seoImage.stale]);
+  await clearStagedUploads(supabase, [logo.stage, seoImage.stage]);
   revalidatePath("/dashboard", "layout");
   revalidateSite();
   return { ok: true, message: "Saved." };

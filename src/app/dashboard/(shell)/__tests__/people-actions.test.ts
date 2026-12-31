@@ -125,7 +125,7 @@ describe("savePerson", () => {
     expect(db.queries.filter((q) => used(q, "rpc"))).toHaveLength(0);
   });
 
-  it("edits in place and replaces the old photo", async () => {
+  it("edits in place and retains the old asset", async () => {
     const old = "http://x/storage/v1/object/public/images/people/old.jpg";
     handler = (q) =>
       q.table === "doctors" && !used(q, "update")
@@ -136,7 +136,7 @@ describe("savePerson", () => {
       form({ ...fields, id: ID, photo: jpeg("new.jpg") }),
     );
     expect(r).toMatchObject({ ok: true });
-    expect(db.remove).toHaveBeenCalledWith(["people/old.jpg"]);
+    expect(db.remove).not.toHaveBeenCalled();
     expect(
       argOf(
         db.queries.find((q) => used(q, "rpc"))!,

@@ -4,15 +4,17 @@ import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { ScrollHeader } from "./scroll-header";
 import { MobileMenu } from "./mobile-menu";
-import { bookingHref } from "./nav-links";
+import { bookingHref, type NavLink } from "./nav-links";
 import { NavLinksList } from "./nav-links-list";
 
 export function Navbar({
   clinicName,
   logoUrl,
+  links,
 }: {
   clinicName: string;
   logoUrl?: string | null;
+  links?: readonly NavLink[];
 }) {
   return (
     <ScrollHeader>
@@ -33,12 +35,12 @@ export function Navbar({
           {clinicName}
         </Link>
         <nav aria-label="Main" className="hidden lg:block">
-          <NavLinksList />
+          <NavLinksList links={links} />
         </nav>
         <div className="hidden lg:block">
           <ButtonLink href={bookingHref}>Book Appointment</ButtonLink>
         </div>
-        <MobileMenu />
+        <MobileMenu links={links} />
       </Container>
     </ScrollHeader>
   );

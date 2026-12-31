@@ -93,3 +93,36 @@ export const settingsSchema = z.object({
   seoTitle: z.string().trim().max(70, "Keep it under 70 characters"),
   seoDescription: z.string().trim().max(160, "Keep it under 160 characters"),
 });
+
+/** Optional owner-confirmed feature cards; no default claims are published. */
+export function parseClinicFeatures(
+  rows: string[],
+):
+  | { ok: true; data: { title: string; text: string }[] }
+  | { ok: false; error: string } {
+  if (rows.length > 6)
+    return { ok: false, error: "Use at most 6 feature cards." };
+  const data = [];
+  for (const row of rows) {
+    const [title, ...rest] = row.split("|");
+    const text = rest.join("|").trim();
+    if (
+      !title.trim() ||
+      title.trim().length > 100 ||
+      !text ||
+      text.length > 240
+    ) {
+      return {
+        ok: false,
+        error:
+          "Each card needs a title (up to 100 characters) and description (up to 240), separated by |.",
+      };
+    }
+    data.push({ title: title.trim(), text });
+  }
+  return { ok: true, data };
+}
+
+export const whyChooseSchema = z
+  .array(z.string().trim().min(1).max(160))
+  .max(8);

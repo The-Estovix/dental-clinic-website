@@ -20,7 +20,13 @@ import {
   text,
 } from "@/lib/cms/form";
 import type { CmsState } from "@/lib/cms/types";
-import { removeMedia, uploadMedia } from "@/lib/cms/upload";
+import {
+  clearStagedUploads,
+  removeMedia,
+  selectedUploads,
+  storeSelectedUpload,
+  uploadError,
+} from "@/lib/cms/upload";
 import { createClient } from "@/lib/supabase/server";
 import { z } from "zod";
 
@@ -73,9 +79,7 @@ export async function saveBranch(
     existing.includes(u),
   );
   const kept = existing.filter((u) => !removed.includes(u));
-  const files = formData
-    .getAll("photos")
-    .filter((f): f is File => f instanceof File && f.size > 0);
+  const files = selectedUploads(formData, "photos");
   if (kept.length + files.length > MAX_BRANCH_PHOTOS) {
     return failure(formData, "", {
       photos: `A branch can have at most ${MAX_BRANCH_PHOTOS} photos.`,
@@ -83,13 +87,20 @@ export async function saveBranch(
   }
 
   const uploaded: string[] = [];
+  const stages: string[] = [];
   for (const file of files) {
-    const result = await uploadMedia(supabase, file, "image", "branches");
+    const result = await storeSelectedUpload(
+      supabase,
+      file,
+      "image",
+      "branches",
+    );
     if (!result.ok) {
       await removeMedia(supabase, uploaded);
-      return failure(formData, "", { photos: `${file.name}: ${result.error}` });
+      return failure(formData, "", { photos: uploadError(file, result.error) });
     }
     uploaded.push(result.url);
+    if (result.stage) stages.push(result.stage);
   }
 
   const row = {
@@ -134,7 +145,7 @@ export async function saveBranch(
     );
   }
 
-  await removeMedia(supabase, removed);
+  await clearStagedUploads(supabase, stages);
   revalidatePath("/dashboard", "layout");
   revalidateSite();
 

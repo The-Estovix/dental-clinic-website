@@ -9,7 +9,15 @@ import { checked, failure, invalid, text } from "@/lib/cms/form";
 import { nextSortOrder } from "@/lib/cms/links";
 import { mediaSchema } from "@/lib/cms/media-schema";
 import type { CmsState } from "@/lib/cms/types";
-import { removeMedia, resolveMedia, uploadMedia } from "@/lib/cms/upload";
+import {
+  clearStagedUploads,
+  confirmedSaveFailure,
+  removeMedia,
+  resolveMedia,
+  selectedUploads,
+  storeSelectedUpload,
+  uploadError,
+} from "@/lib/cms/upload";
 import { createClient } from "@/lib/supabase/server";
 
 const MAX_BULK_UPLOAD = 20;
@@ -38,11 +46,7 @@ export async function saveMedia(
   const supabase = await createClient();
 
   // Several files chosen at once: each becomes its own gallery item with the same details.
-  const files = id
-    ? []
-    : formData
-        .getAll("file")
-        .filter((f): f is File => f instanceof File && f.size > 0);
+  const files = id ? [] : selectedUploads(formData, "file");
   if (files.length > 1) {
     if (files.length > MAX_BULK_UPLOAD) {
       return failure(formData, "", {
@@ -50,15 +54,22 @@ export async function saveMedia(
       });
     }
     const urls: string[] = [];
+    const stages: string[] = [];
     for (const file of files) {
-      const uploaded = await uploadMedia(supabase, file, m.type, "gallery");
+      const uploaded = await storeSelectedUpload(
+        supabase,
+        file,
+        m.type,
+        "gallery",
+      );
       if (!uploaded.ok) {
         await removeMedia(supabase, urls);
         return failure(formData, "", {
-          file: `${file.name}: ${uploaded.error}`,
+          file: uploadError(file, uploaded.error),
         });
       }
       urls.push(uploaded.url);
+      if (uploaded.stage) stages.push(uploaded.stage);
     }
     const first = await nextSortOrder(supabase, "website_media");
     const inserted = await supabase.from("website_media").insert(
@@ -74,9 +85,11 @@ export async function saveMedia(
       })),
     );
     if (inserted.error) {
-      await removeMedia(supabase, urls);
+      if (confirmedSaveFailure(inserted.error))
+        await removeMedia(supabase, urls);
       return failure(formData, "Could not save. Try again.");
     }
+    await clearStagedUploads(supabase, stages);
     revalidatePath("/dashboard", "layout");
     revalidateSite();
     redirect("/dashboard/gallery");
@@ -137,11 +150,12 @@ export async function saveMedia(
         .maybeSingle();
 
   if (saved.error || !saved.data) {
-    if (file.url !== current?.url) await removeMedia(supabase, [file.url]);
+    if (confirmedSaveFailure(saved.error))
+      await removeMedia(supabase, [file.added]);
     return failure(formData, "Could not save. Try again.");
   }
 
-  await removeMedia(supabase, [file.stale]);
+  await clearStagedUploads(supabase, [file.stage]);
   revalidatePath("/dashboard", "layout");
   revalidateSite();
   if (!id) redirect("/dashboard/gallery");

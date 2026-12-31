@@ -86,6 +86,7 @@ export function PersonForm({
           error={e.bio}
         />
         <MediaField
+          result={state}
           name="photo"
           label="Photo"
           kind="image"

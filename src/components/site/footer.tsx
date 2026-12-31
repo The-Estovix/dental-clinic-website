@@ -4,11 +4,15 @@ import Link from "next/link";
 import { Container } from "@/components/ui/container";
 import { telHref } from "@/data";
 import type { Branch, WebsiteSettings } from "@/data/types";
-import { bookingHref, navLinks } from "./nav-links";
+import { bookingHref, navLinks, type NavLink } from "./nav-links";
 
-type FooterProps = { settings: WebsiteSettings; branches: Branch[] };
+type FooterProps = {
+  settings: WebsiteSettings;
+  branches: Branch[];
+  links?: readonly NavLink[];
+};
 
-export function Footer({ settings, branches }: FooterProps) {
+export function Footer({ settings, branches, links = navLinks }: FooterProps) {
   const placeholder =
     settings.isPlaceholder || branches.some((branch) => branch.isPlaceholder);
 
@@ -54,7 +58,7 @@ export function Footer({ settings, branches }: FooterProps) {
                   />
                   <span>
                     {branch.address}
-                    {branch.mapUrl && (
+                    {!branch.isPlaceholder && branch.mapUrl && (
                       <a
                         href={branch.mapUrl}
                         className="mt-1 block text-cloud underline underline-offset-4 hover:text-accent-bright"
@@ -64,7 +68,7 @@ export function Footer({ settings, branches }: FooterProps) {
                     )}
                   </span>
                 </li>
-                {branch.phones.length > 0 && (
+                {!branch.isPlaceholder && branch.phones.length > 0 && (
                   <li className="flex gap-2.5">
                     <Phone
                       aria-hidden="true"
@@ -118,29 +122,33 @@ export function Footer({ settings, branches }: FooterProps) {
           </div>
           <nav aria-label="Footer">
             <ul className="flex flex-wrap gap-x-6 gap-y-2">
-              {navLinks.map((link) => (
+              {links.map((link) => (
                 <li key={link.href}>
                   <Link href={link.href} className="hover:text-accent-bright">
                     {link.label}
                   </Link>
                 </li>
               ))}
-              <li>
-                <a
-                  href={settings.social.instagram}
-                  className="hover:text-accent-bright"
-                >
-                  Instagram
-                </a>
-              </li>
-              <li>
-                <a
-                  href={settings.social.facebook}
-                  className="hover:text-accent-bright"
-                >
-                  Facebook
-                </a>
-              </li>
+              {!settings.isPlaceholder && settings.social.instagram && (
+                <li>
+                  <a
+                    href={settings.social.instagram}
+                    className="hover:text-accent-bright"
+                  >
+                    Instagram
+                  </a>
+                </li>
+              )}
+              {!settings.isPlaceholder && settings.social.facebook && (
+                <li>
+                  <a
+                    href={settings.social.facebook}
+                    className="hover:text-accent-bright"
+                  >
+                    Facebook
+                  </a>
+                </li>
+              )}
             </ul>
           </nav>
         </div>

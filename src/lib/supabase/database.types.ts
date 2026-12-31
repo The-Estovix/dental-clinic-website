@@ -534,6 +534,7 @@ export type Database = {
         Row: {
           about_heading: string;
           about_paragraphs: string[];
+          clinic_features: NonNullable<Json>;
           clinic_name: string;
           created_at: string;
           email: string;
@@ -558,11 +559,13 @@ export type Database = {
           tagline: string;
           updated_at: string;
           whatsapp_number: string;
+          why_choose_points: string[];
         };
         ComputedFields: never;
         Insert: {
           about_heading?: string;
           about_paragraphs?: string[];
+          clinic_features?: NonNullable<Json>;
           clinic_name: string;
           created_at?: string;
           email?: string;
@@ -587,10 +590,12 @@ export type Database = {
           tagline?: string;
           updated_at?: string;
           whatsapp_number?: string;
+          why_choose_points?: string[];
         };
         Update: {
           about_heading?: string;
           about_paragraphs?: string[];
+          clinic_features?: NonNullable<Json>;
           clinic_name?: string;
           created_at?: string;
           email?: string;
@@ -615,6 +620,7 @@ export type Database = {
           tagline?: string;
           updated_at?: string;
           whatsapp_number?: string;
+          why_choose_points?: string[];
         };
         Relationships: [];
       };
@@ -636,6 +642,10 @@ export type Database = {
         Returns: Json;
       };
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
+      media_object_is_referenced: {
+        Args: { p_bucket: string; p_name: string };
+        Returns: boolean;
+      };
       save_catalog_content: {
         Args: {
           p_table: string;

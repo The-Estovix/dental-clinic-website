@@ -168,7 +168,7 @@ describe("saveBranch", () => {
     expect(db.upload).not.toHaveBeenCalled();
   });
 
-  it("edits in place, removes a photo from the row and from storage", async () => {
+  it("edits in place, removes a photo reference but retains the shared asset", async () => {
     const keep = "http://x/storage/v1/object/public/images/branches/keep.jpg";
     const drop = "http://x/storage/v1/object/public/images/branches/drop.jpg";
     handler = (q) =>
@@ -190,7 +190,7 @@ describe("saveBranch", () => {
       p_values: { photo_urls: [keep] },
       p_related_ids: [SERVICE_A],
     });
-    expect(db.remove).toHaveBeenCalledWith(["branches/drop.jpg"]);
+    expect(db.remove).not.toHaveBeenCalled();
     expect(
       db.queries.filter((q) => q.table === "branch_services"),
     ).toHaveLength(0);
