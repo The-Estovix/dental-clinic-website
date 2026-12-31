@@ -3,7 +3,11 @@ import { formatDay, formatReceived } from "../format";
 import {
   APPOINTMENT_STATUSES,
   ENQUIRY_STATUSES,
+  inboxHref,
+  inboxRange,
+  isRequestReference,
   parseInboxFilters,
+  receivedDateRange,
   searchFilter,
   statusLabel,
 } from "../query";
@@ -18,7 +22,15 @@ describe("parseInboxFilters", () => {
         { q: "  asha ", status: "confirmed", branch: BRANCH },
         APPOINTMENT_STATUSES,
       ),
-    ).toEqual({ q: "asha", status: "confirmed", branch: BRANCH });
+    ).toEqual({
+      q: "asha",
+      status: "confirmed",
+      branch: BRANCH,
+      from: "",
+      to: "",
+      dateField: "received",
+      page: 1,
+    });
   });
 
   it("drops unknown statuses and malformed branch ids", () => {
@@ -27,7 +39,15 @@ describe("parseInboxFilters", () => {
         { status: "replied", branch: "x' or 1=1" },
         APPOINTMENT_STATUSES,
       ),
-    ).toEqual({ q: "", status: "", branch: "" });
+    ).toEqual({
+      q: "",
+      status: "",
+      branch: "",
+      from: "",
+      to: "",
+      dateField: "received",
+      page: 1,
+    });
   });
 
   it("uses the status list it is given", () => {
@@ -42,6 +62,78 @@ describe("parseInboxFilters", () => {
       APPOINTMENT_STATUSES,
     );
     expect(result.q).toHaveLength(80);
+  });
+});
+
+describe("pagination and dates", () => {
+  it("preserves filters across page links, resetting page 1 to the canonical URL", () => {
+    const filters = parseInboxFilters(
+      {
+        q: "A & B",
+        branch: BRANCH,
+        status: "new",
+        from: "2026-11-02",
+        to: "2026-11-05",
+        dateField: "preferred",
+        page: "5",
+      },
+      APPOINTMENT_STATUSES,
+      true,
+    );
+    const path = "/dashboard/appointments";
+    expect(inboxRange(filters.page)).toEqual({ start: 100, end: 124 });
+    const url = new URL(inboxHref(path, filters, 6), "https://example.test");
+    expect(
+      parseInboxFilters(
+        Object.fromEntries(url.searchParams),
+        APPOINTMENT_STATUSES,
+        true,
+      ),
+    ).toEqual({ ...filters, page: 6 });
+    expect(
+      new URL(
+        inboxHref(path, filters, 1),
+        "https://example.test",
+      ).searchParams.has("page"),
+    ).toBe(false);
+  });
+
+  it.each(["0", "-1", "2.5", "NaN", "1e4", "1000001", "99999999999999999"])(
+    "rejects invalid page %s",
+    (page) => {
+      expect(parseInboxFilters({ page }, ENQUIRY_STATUSES).page).toBe(1);
+    },
+  );
+
+  it("uses inclusive dates in clinic time and handles date-only preferred filters", () => {
+    const filters = parseInboxFilters(
+      { from: "2026-11-30", to: "2026-11-01", dateField: "preferred" },
+      ENQUIRY_STATUSES,
+    );
+    expect(filters).toMatchObject({
+      from: "2026-11-01",
+      to: "2026-11-30",
+      dateField: "received",
+    });
+    expect(receivedDateRange(filters)).toEqual({
+      start: "2026-10-31T18:30:00.000Z",
+      end: "2026-11-30T18:30:00.000Z",
+    });
+    expect(receivedDateRange({ from: "", to: "2028-02-29" })).toEqual({
+      start: null,
+      end: "2028-02-29T18:30:00.000Z",
+    });
+  });
+
+  it("rejects invalid dates and non-UUID references", () => {
+    expect(
+      parseInboxFilters(
+        { from: "2026-02-30", to: "2026-11-01Z" },
+        APPOINTMENT_STATUSES,
+      ),
+    ).toMatchObject({ from: "", to: "" });
+    expect(isRequestReference(BRANCH)).toBe(true);
+    expect(isRequestReference(BRANCH.slice(0, 8))).toBe(false);
   });
 });
 

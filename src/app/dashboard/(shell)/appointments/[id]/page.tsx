@@ -41,6 +41,7 @@ export default async function AppointmentPage(
       <Card>
         <DetailList
           items={[
+            { label: "Request reference", value: a.id },
             { label: "Name", value: a.name },
             { label: "Phone", value: a.phone, href: `tel:${a.phone}` },
             {

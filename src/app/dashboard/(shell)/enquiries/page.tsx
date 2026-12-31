@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { EmptyState } from "@/components/dashboard/empty-state";
 import { FilterBar } from "@/components/dashboard/inbox/filter-bar";
+import { InboxPagination } from "@/components/dashboard/inbox/pagination";
 import { StatusPill } from "@/components/dashboard/inbox/status-pill";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { Card } from "@/components/ui/card";
@@ -9,8 +10,11 @@ import { requireAdmin } from "@/lib/auth/admin";
 import { formatReceived } from "@/lib/inbox/format";
 import {
   ENQUIRY_STATUSES,
-  PAGE_LIMIT,
+  inboxRange,
+  isInboxFiltered,
+  isRequestReference,
   parseInboxFilters,
+  receivedDateRange,
   searchFilter,
   statusLabel,
 } from "@/lib/inbox/query";
@@ -28,24 +32,44 @@ export default async function EnquiriesPage(
   const filters = parseInboxFilters(await props.searchParams, ENQUIRY_STATUSES);
   const supabase = await createClient();
 
+  const { start, end } = inboxRange(filters.page);
   let query = supabase
     .from("enquiries")
     .select(
       "id, name, phone, email, message, status, created_at, branches(name)",
-    )
-    .order("created_at", { ascending: false })
-    .limit(PAGE_LIMIT);
+      { count: "exact" },
+    );
+  const dates = receivedDateRange(filters);
+  if (dates.start) query = query.gte("created_at", dates.start);
+  if (dates.end) query = query.lt("created_at", dates.end);
   if (filters.status) query = query.eq("status", filters.status);
   if (filters.branch) query = query.eq("branch_id", filters.branch);
-  const search = searchFilter(filters.q, ["name", "phone", "email", "message"]);
-  if (search) query = query.or(search);
+  if (isRequestReference(filters.q)) {
+    query = query.eq("id", filters.q);
+  } else {
+    const search = searchFilter(filters.q, [
+      "name",
+      "phone",
+      "email",
+      "message",
+    ]);
+    if (search) query = query.or(search);
+  }
 
-  const [{ data, error }, { data: branches }] = await Promise.all([
-    query,
+  const [{ data, error, count }, { data: branches }] = await Promise.all([
+    query
+      .order("created_at", { ascending: false })
+      .order("id", { ascending: false })
+      .range(start, end),
     supabase.from("branches").select("id, name").order("sort_order"),
   ]);
   const rows = data ?? [];
-  const filtered = Boolean(filters.q || filters.status || filters.branch);
+  const filtered = isInboxFiltered(filters);
+  // PostgREST may return a range error when records were removed since a page link
+  // was generated. Let the first-page link recover instead of showing a load failure.
+  const stalePage =
+    filters.page > 1 &&
+    (error?.code === "PGRST103" || (!error && !rows.length));
 
   return (
     <div className="flex flex-col gap-6">
@@ -59,10 +83,15 @@ export default async function EnquiriesPage(
         statuses={ENQUIRY_STATUSES}
         branches={branches ?? []}
       />
-      {error ? (
+      {error && !stalePage ? (
         <p role="alert" className="text-danger">
           Could not load enquiries. Try again.
         </p>
+      ) : stalePage ? (
+        <EmptyState
+          title="This page is no longer available"
+          description="Return to the first page to refresh the results."
+        />
       ) : rows.length === 0 ? (
         <EmptyState
           title={filtered ? "No matching enquiries" : "No enquiries yet"}
@@ -74,31 +103,62 @@ export default async function EnquiriesPage(
         />
       ) : (
         <Card className="overflow-x-auto p-0 sm:p-0">
-          <table className="w-full min-w-160 text-left text-sm">
+          <table role="table" className="w-full text-left text-sm max-xl:block">
             <caption className="sr-only">Enquiries</caption>
-            <thead className="border-b border-line bg-cloud text-xs tracking-wide text-navy/70 uppercase">
-              <tr>
-                <th scope="col" className="px-4 py-3 font-medium">
+            <thead
+              role="rowgroup"
+              className="border-b border-line bg-cloud text-xs tracking-wide text-navy/70 uppercase max-xl:sr-only"
+            >
+              <tr role="row">
+                <th
+                  role="columnheader"
+                  scope="col"
+                  className="px-4 py-3 font-medium"
+                >
                   From
                 </th>
-                <th scope="col" className="px-4 py-3 font-medium">
+                <th
+                  role="columnheader"
+                  scope="col"
+                  className="px-4 py-3 font-medium"
+                >
                   Message
                 </th>
-                <th scope="col" className="px-4 py-3 font-medium">
+                <th
+                  role="columnheader"
+                  scope="col"
+                  className="px-4 py-3 font-medium"
+                >
+                  Branch
+                </th>
+                <th
+                  role="columnheader"
+                  scope="col"
+                  className="px-4 py-3 font-medium"
+                >
                   Received
                 </th>
-                <th scope="col" className="px-4 py-3 font-medium">
+                <th
+                  role="columnheader"
+                  scope="col"
+                  className="px-4 py-3 font-medium"
+                >
                   Status
                 </th>
               </tr>
             </thead>
-            <tbody>
+            <tbody role="rowgroup" className="max-xl:block">
               {rows.map((row) => (
                 <tr
                   key={row.id}
-                  className="border-b border-line transition-colors last:border-0 hover:bg-cloud/70"
+                  role="row"
+                  className="border-b border-line transition-colors last:border-0 hover:bg-cloud/70 max-xl:grid max-xl:grid-cols-2 max-xl:gap-x-3 max-xl:p-4"
                 >
-                  <th scope="row" className="px-4 py-3 font-medium">
+                  <th
+                    role="rowheader"
+                    scope="row"
+                    className="min-w-0 break-words px-4 py-3 font-medium max-xl:col-span-2 max-xl:px-0 max-xl:pt-0"
+                  >
                     <Link
                       href={`/dashboard/enquiries/${row.id}`}
                       className="underline-offset-4 hover:underline"
@@ -109,13 +169,49 @@ export default async function EnquiriesPage(
                       {row.phone || row.email}
                     </span>
                   </th>
-                  <td className="max-w-xs px-4 py-3">
+                  <td
+                    role="cell"
+                    className="min-w-0 break-words px-4 py-3 max-xl:col-span-2 max-xl:px-0 max-xl:py-1 xl:max-w-xs"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="block text-xs font-medium text-navy/70 xl:hidden"
+                    >
+                      Message
+                    </span>
                     <span className="line-clamp-2">{row.message}</span>
                   </td>
-                  <td className="px-4 py-3">
+                  <td
+                    role="cell"
+                    className="min-w-0 break-words px-4 py-3 max-xl:px-0 max-xl:py-1"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="block text-xs font-medium text-navy/70 xl:hidden"
+                    >
+                      Branch
+                    </span>
+                    {row.branches?.name ?? "–"}
+                  </td>
+                  <td
+                    role="cell"
+                    className="min-w-0 px-4 py-3 max-xl:px-0 max-xl:py-1"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="block text-xs font-medium text-navy/70 xl:hidden"
+                    >
+                      Received
+                    </span>
                     {formatReceived(row.created_at)}
                   </td>
-                  <td className="px-4 py-3">
+                  <td role="cell" className="px-4 py-3 max-xl:px-0 max-xl:py-1">
+                    <span
+                      aria-hidden="true"
+                      className="mb-1 block text-xs font-medium text-navy/70 xl:hidden"
+                    >
+                      Status
+                    </span>
                     <StatusPill
                       status={row.status}
                       label={statusLabel(ENQUIRY_STATUSES, row.status)}
@@ -127,11 +223,13 @@ export default async function EnquiriesPage(
           </table>
         </Card>
       )}
-      {rows.length === PAGE_LIMIT && (
-        <p className="text-sm text-navy/80">
-          Showing the latest {PAGE_LIMIT}. Use search or filters to find older
-          ones.
-        </p>
+      {(!error || stalePage) && (
+        <InboxPagination
+          basePath="/dashboard/enquiries"
+          filters={filters}
+          count={count}
+          rowCount={rows.length}
+        />
       )}
     </div>
   );

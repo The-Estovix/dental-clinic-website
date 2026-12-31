@@ -38,6 +38,7 @@ export default async function EnquiryPage(
       <Card>
         <DetailList
           items={[
+            { label: "Request reference", value: e.id },
             { label: "Name", value: e.name },
             {
               label: "Phone",
