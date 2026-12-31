@@ -40,6 +40,7 @@ export function AppointmentForm({
           name="status"
           defaultValue={valueOf(state, "status", status)}
           error={e.status}
+          hint="Confirm only after arranging the visit with the patient. Changing this status does not book a time or send a message."
         >
           {APPOINTMENT_STATUSES.map((s) => (
             <option key={s.value} value={s.value}>
