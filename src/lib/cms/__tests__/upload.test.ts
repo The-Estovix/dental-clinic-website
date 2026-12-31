@@ -201,12 +201,10 @@ describe("finalizeUpload", () => {
     const info = vi
       .fn()
       .mockResolvedValue({ data: { size, contentType }, error: null });
-    const createSignedUrl = vi
-      .fn()
-      .mockResolvedValue({
-        data: { signedUrl: "https://storage.example/staged" },
-        error: null,
-      });
+    const createSignedUrl = vi.fn().mockResolvedValue({
+      data: { signedUrl: "https://storage.example/staged" },
+      error: null,
+    });
     const client = {
       auth: {
         getUser: vi
