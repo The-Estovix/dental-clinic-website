@@ -42,7 +42,7 @@
     "@types/node": "^26.6.12",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "@vitejs/plugin-react": "^6.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
     "husky": "^9.1.7",
