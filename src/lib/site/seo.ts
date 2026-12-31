@@ -101,7 +101,8 @@ export function branchStructuredData(
     !indexingEnabled() ||
     settings.isPlaceholder ||
     branch.isPlaceholder ||
-    !branch.isPublished
+    !branch.isPublished ||
+    !branch.address.trim()
   )
     return null;
   const url = new URL(`/branches/${branch.slug}`, origin).href;
@@ -121,4 +122,37 @@ export function branchStructuredData(
 /** JSON text for a native script element: escape '<' to prevent closing the script. */
 export function serializeJsonLd(data: object): string {
   return JSON.stringify(data).replace(/</g, "\\u003c");
+}
+
+/** Breadcrumbs describe only published, indexable pages. No imaginary category URLs. */
+export function breadcrumbStructuredData(
+  settings: WebsiteSettings,
+  page: Pick<PageSeo, "path" | "title" | "isPlaceholder">,
+) {
+  const origin = siteOrigin();
+  if (
+    !origin ||
+    !indexingEnabled() ||
+    settings.isPlaceholder ||
+    page.isPlaceholder
+  )
+    return null;
+  if (
+    !/^\/(?:branches|treatments)\/[a-z0-9-]+$/.test(page.path) &&
+    page.path !== "/book-appointment"
+  )
+    return null;
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: origin + "/" },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: page.title,
+        item: origin + page.path,
+      },
+    ],
+  };
 }

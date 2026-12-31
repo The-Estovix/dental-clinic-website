@@ -1,7 +1,12 @@
 import type { Metadata } from "next";
 import { AppointmentForm } from "@/components/home/appointment-form";
 import { todayISO } from "@/lib/appointment-schema";
-import { pageMetadata } from "@/lib/site/seo";
+import { BookingFaq } from "@/components/home/booking-faq";
+import {
+  breadcrumbStructuredData,
+  serializeJsonLd,
+  pageMetadata,
+} from "@/lib/site/seo";
 import { getSiteData } from "@/lib/site/queries";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -29,8 +34,18 @@ export default async function BookAppointmentPage({
     services.find((service) => service.slug === first(query.treatment))?.id ??
     "";
   const reason = (first(query.reason) ?? "").slice(0, 60);
+  const breadcrumbs = breadcrumbStructuredData(settings, {
+    path: "/book-appointment",
+    title: "Book an appointment",
+  });
   return (
     <main id="main" className="flex-1">
+      {breadcrumbs && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbs) }}
+        />
+      )}
       <AppointmentForm
         key={JSON.stringify([initialBranchId, initialServiceId, reason])}
         branches={branches}
@@ -42,6 +57,7 @@ export default async function BookAppointmentPage({
         initialReason={reason}
         initialDate={todayISO()}
       />
+      <BookingFaq />
     </main>
   );
 }
