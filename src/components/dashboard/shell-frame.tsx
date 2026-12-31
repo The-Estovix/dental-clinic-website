@@ -1,7 +1,7 @@
 "use client";
 
 import { Menu, PanelLeftClose, PanelLeftOpen, Smile, X } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import type { Unread } from "@/lib/inbox/unread";
 import { InboxConnection, NotificationsProvider } from "./notifications";
@@ -24,6 +24,8 @@ export function ShellFrame({
 }) {
   const [collapsed, setCollapsed] = useState(false);
   const [open, setOpen] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const main = useRef<HTMLElement>(null);
 
   return (
     <NotificationsProvider initial={unread}>
@@ -35,8 +37,18 @@ export function ShellFrame({
           Skip to content
         </a>
         <aside
+          onKeyDown={(event) => {
+            if (
+              event.key === "Escape" &&
+              open &&
+              menuButton.current?.offsetParent !== null
+            ) {
+              setOpen(false);
+              menuButton.current?.focus();
+            }
+          }}
           className={cn(
-            "flex flex-col gap-4 border-b border-line bg-surface p-4 transition-[width] duration-300 md:sticky md:top-0 md:h-screen md:shrink-0 md:overflow-y-auto md:border-r md:border-b-0 md:p-5",
+            "flex flex-col gap-4 border-b border-line bg-surface p-4 transition-[width] duration-300 md:sticky md:top-0 md:h-dvh md:shrink-0 md:overflow-y-auto md:border-r md:border-b-0 md:p-5",
             collapsed ? "md:w-20 md:px-3" : "md:w-64",
           )}
         >
@@ -62,10 +74,11 @@ export function ShellFrame({
             </div>
             <button
               type="button"
+              ref={menuButton}
               aria-expanded={open}
               aria-controls="dashboard-menu"
               onClick={() => setOpen((v) => !v)}
-              className="rounded-control p-2 hover:bg-tint md:hidden"
+              className="flex size-11 shrink-0 items-center justify-center rounded-control hover:bg-tint md:hidden"
             >
               {open ? (
                 <X aria-hidden="true" className="size-5" />
@@ -97,7 +110,15 @@ export function ShellFrame({
               open ? "flex" : "hidden",
             )}
           >
-            <Sidebar collapsed={collapsed} onNavigate={() => setOpen(false)} />
+            <Sidebar
+              collapsed={collapsed}
+              onNavigate={() => {
+                if (open) {
+                  setOpen(false);
+                  main.current?.focus();
+                }
+              }}
+            />
             <div
               className={cn(
                 "px-4",
@@ -131,7 +152,12 @@ export function ShellFrame({
             </div>
           </div>
         </aside>
-        <main id="main" className="min-w-0 flex-1 p-4 sm:p-8 lg:p-10">
+        <main
+          ref={main}
+          id="main"
+          tabIndex={-1}
+          className="min-w-0 flex-1 p-4 sm:p-8 lg:p-10"
+        >
           <div className="mx-auto w-full max-w-6xl">{children}</div>
         </main>
       </div>

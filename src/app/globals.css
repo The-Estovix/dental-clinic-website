@@ -156,3 +156,17 @@ h3 {
     animation-delay: 0s !important;
   }
 }
+
+/* A fixed quick-contact bar must not cover keyboard focus or the home
+ * indicator on phones. Reserve space only when confirmed contact is present. */
+@media (max-width: 1023px) {
+  body:has([aria-label="Quick contact"]) footer {
+    padding-bottom: calc(7rem + env(safe-area-inset-bottom, 0px));
+  }
+  [aria-label="Quick contact"] {
+    padding-bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
+  }
+  html:has([aria-label="Quick contact"]) {
+    scroll-padding-bottom: calc(5rem + env(safe-area-inset-bottom, 0px));
+  }
+}

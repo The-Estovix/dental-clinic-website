@@ -19,7 +19,7 @@ export function Treatments({ services }: { services: Service[] }) {
       <Stagger className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {services.map((service) => (
           <StaggerItem key={service.id}>
-            <div className="group relative flex h-full flex-col overflow-hidden rounded-card bg-surface shadow-card transition duration-300 hover:-translate-y-0.5 hover:shadow-lift motion-reduce:transform-none">
+            <div className="group relative flex h-full min-w-0 flex-col overflow-hidden rounded-card bg-surface shadow-card transition duration-300 hover:-translate-y-0.5 hover:shadow-lift focus-within:shadow-lift motion-reduce:transform-none">
               {service.imageUrl ? (
                 <div className="relative aspect-[3/2] bg-gradient-to-br from-tint to-tint-strong">
                   <Image
@@ -31,8 +31,8 @@ export function Treatments({ services }: { services: Service[] }) {
                   />
                 </div>
               ) : null}
-              <div className="flex flex-1 flex-col p-6">
-                <h3 className="text-2xl">
+              <div className="flex min-w-0 flex-1 flex-col p-5 sm:p-6">
+                <h3 className="wrap-anywhere text-2xl">
                   <Link
                     href={`/treatments/${service.slug}`}
                     className="after:absolute after:inset-0"
@@ -40,7 +40,9 @@ export function Treatments({ services }: { services: Service[] }) {
                     {service.title}
                   </Link>
                 </h3>
-                <p className="mt-2 text-navy/80">{service.shortDescription}</p>
+                <p className="mt-2 wrap-anywhere text-navy/80">
+                  {service.shortDescription}
+                </p>
                 <span
                   aria-hidden="true"
                   className="mt-auto flex items-center gap-1.5 pt-5 text-sm font-medium text-accent"

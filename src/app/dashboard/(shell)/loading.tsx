@@ -3,16 +3,24 @@ export default function Loading() {
   return (
     <div
       aria-busy="true"
-      aria-label="Loading"
+      role="status"
+      aria-label="Loading dashboard"
       className="flex flex-col gap-8 motion-safe:animate-pulse"
     >
-      <div className="h-9 w-64 rounded-control bg-tint" />
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <span className="sr-only">Loading dashboard…</span>
+      <div
+        aria-hidden="true"
+        className="h-9 w-64 max-w-full rounded-control bg-tint"
+      />
+      <div
+        aria-hidden="true"
+        className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
+      >
         {[0, 1, 2, 3].map((i) => (
           <div key={i} className="h-28 rounded-card bg-tint" />
         ))}
       </div>
-      <div className="h-48 rounded-card bg-tint" />
+      <div aria-hidden="true" className="h-48 rounded-card bg-tint" />
     </div>
   );
 }
