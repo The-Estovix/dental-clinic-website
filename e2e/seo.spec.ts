@@ -32,3 +32,24 @@ test("unapproved deployments are excluded from search", async ({
     /noindex/,
   );
 });
+
+test("booking FAQ clarifies requests without promising appointment availability", async ({
+  page,
+}) => {
+  await page.goto("/book-appointment");
+  const section = page.locator("#booking-faq");
+  await expect(
+    section.getByRole("heading", { name: "Appointment questions" }),
+  ).toBeVisible();
+  await section
+    .getByText("Is submitting this form a confirmed appointment?")
+    .click();
+  await expect(
+    section.getByText(
+      "No. This form sends an appointment request. The clinic will contact you to confirm the date and time.",
+    ),
+  ).toBeVisible();
+  await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(
+    0,
+  );
+});

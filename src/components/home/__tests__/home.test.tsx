@@ -6,12 +6,18 @@ import { Hero } from "../hero";
 import { HeroMedia } from "../hero-media";
 import { Highlights } from "../highlights";
 
-function mockBrowser({ reduceMotion = false, saveData = false }) {
+function mockBrowser({
+  reduceMotion = false,
+  saveData = false,
+  desktop = true,
+}) {
   vi.stubGlobal(
     "matchMedia",
     (query: string) =>
       ({
-        matches: query.includes("prefers-reduced-motion") ? reduceMotion : true,
+        matches: query.includes("prefers-reduced-motion")
+          ? reduceMotion
+          : desktop,
         media: query,
         addEventListener: () => {},
         removeEventListener: () => {},
@@ -64,6 +70,14 @@ describe("HeroMedia", () => {
     expect(document.querySelector("video")).toHaveAttribute("src", "/big.mp4");
   });
 
+  it("does not request mobile video before explicit playback", () => {
+    mockBrowser({ desktop: false });
+    render(<HeroMedia {...media} />);
+    expect(document.querySelector("video")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Play video" }));
+    expect(document.querySelector("video")).toHaveAttribute("src", "/big.mp4");
+  });
+
   it("plays several videos in turn and starts over after the last", () => {
     mockBrowser({});
     render(<HeroMedia {...media} videoUrls={["/a.mp4", "/b.mp4"]} />);
@@ -112,6 +126,8 @@ describe("HeroMedia", () => {
         videoUrls={["https://www.youtube.com/watch?v=AbCdEf12345"]}
       />,
     );
+    expect(document.querySelector("iframe")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Play video" }));
     expect(document.querySelector("iframe")).not.toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Pause video" }));
     expect(document.querySelector("iframe")).toBeNull();
@@ -120,9 +136,9 @@ describe("HeroMedia", () => {
   it("takes a video off the page when the motion preference changes", () => {
     let reduced = false;
     const listeners = new Set<() => void>();
-    vi.stubGlobal("matchMedia", () => ({
+    vi.stubGlobal("matchMedia", (query: string) => ({
       get matches() {
-        return reduced;
+        return query.includes("prefers-reduced-motion") ? reduced : true;
       },
       addEventListener: (_event: string, callback: () => void) =>
         listeners.add(callback),

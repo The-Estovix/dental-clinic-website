@@ -5,7 +5,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ButtonLink } from "@/components/ui/button";
 import { Section } from "@/components/ui/section";
-import { pageMetadata } from "@/lib/site/seo";
+import {
+  breadcrumbStructuredData,
+  pageMetadata,
+  serializeJsonLd,
+} from "@/lib/site/seo";
 import { getServiceBySlug } from "@/lib/site/queries";
 
 // Pages are built on first visit, then cached until a dashboard save expires the site tag.
@@ -35,7 +39,12 @@ export default async function TreatmentPage(
   const { slug } = await props.params;
   const found = await getServiceBySlug(slug);
   if (!found) notFound();
-  const { service, details, branches } = found;
+  const { service, details, branches, settings } = found;
+  const breadcrumbs = breadcrumbStructuredData(settings, {
+    path: `/treatments/${service.slug}`,
+    title: service.title,
+    isPlaceholder: service.isPlaceholder,
+  });
   const paragraphs = details.longDescription
     .split(/\n{2,}/)
     .map((p) => p.trim())
@@ -43,6 +52,12 @@ export default async function TreatmentPage(
 
   return (
     <main id="main" className="flex-1">
+      {breadcrumbs && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbs) }}
+        />
+      )}
       <Section tone="cloud">
         <Link
           href="/#treatments"

@@ -7,6 +7,7 @@ import { Section } from "@/components/ui/section";
 import { telHref } from "@/data";
 import {
   branchStructuredData,
+  breadcrumbStructuredData,
   pageMetadata,
   serializeJsonLd,
 } from "@/lib/site/seo";
@@ -39,9 +40,20 @@ export default async function BranchPage(props: PageProps<"/branches/[slug]">) {
   if (!found) notFound();
   const { branch, services, doctors, settings } = found;
   const structuredData = branchStructuredData(settings, branch);
+  const breadcrumbs = breadcrumbStructuredData(settings, {
+    path: `/branches/${branch.slug}`,
+    title: branch.name,
+    isPlaceholder: branch.isPlaceholder,
+  });
 
   return (
     <main id="main" className="flex-1">
+      {breadcrumbs && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbs) }}
+        />
+      )}
       {structuredData && (
         <script
           type="application/ld+json"

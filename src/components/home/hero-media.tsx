@@ -11,7 +11,8 @@ type HeroMediaProps = Pick<Hero, "videoUrls" | "posterUrl" | "posterAlt">;
 type NetworkInformation = Partial<EventTarget> & { saveData?: boolean };
 
 // The poster is the default. Video is chosen only after the browser confirms motion is
-// welcome, so reduced-motion and data-saver visitors never download it.
+// welcome, so reduced-motion and data-saver visitors never download it. On narrow
+// viewports and for third-party embeds, playback requires a deliberate action.
 function pickVideos(videoUrls: string[]) {
   if (videoUrls.length === 0) return [];
   if (typeof window.matchMedia !== "function") return [];
@@ -28,14 +29,22 @@ export function HeroMedia(props: HeroMediaProps) {
   const { videoUrls, posterUrl, posterAlt } = props;
   const [videos, setVideos] = useState<string[]>([]);
   const [index, setIndex] = useState(0);
-  const [paused, setPaused] = useState(false);
+  const [paused, setPaused] = useState(true);
   const [failed, setFailed] = useState(false);
+  const [userStarted, setUserStarted] = useState(false);
   const failures = useRef(0);
 
   useEffect(() => {
     // Reads browser-only settings, so it can only run after mount.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setVideos(pickVideos(videoUrls));
+    // Phone and tablet visitors opt into video; desktop local clips may autoplay.
+    const desktop = window.matchMedia?.("(min-width: 1024px)");
+    const startsWithEmbed = Boolean(
+      videoUrls[0] && parseVideoEmbed(videoUrls[0]),
+    );
+    setPaused(!desktop?.matches || startsWithEmbed);
+    setUserStarted(false);
     setIndex(0);
     setFailed(false);
     failures.current = 0;
@@ -44,18 +53,25 @@ export function HeroMedia(props: HeroMediaProps) {
       navigator as Navigator & { connection?: NetworkInformation }
     ).connection;
     const update = () => setVideos(pickVideos(videoUrls));
+    const pauseOnNarrow = () => {
+      if (!desktop?.matches) setPaused(true);
+    };
+    desktop?.addEventListener?.("change", pauseOnNarrow);
     motion?.addEventListener?.("change", update);
     connection?.addEventListener?.("change", update);
     return () => {
+      desktop?.removeEventListener?.("change", pauseOnNarrow);
       motion?.removeEventListener?.("change", update);
       connection?.removeEventListener?.("change", update);
     };
   }, [videoUrls]);
 
+  const selectedVideo = videos[index % Math.max(videos.length, 1)];
+  const requiresPlay = Boolean(
+    selectedVideo && parseVideoEmbed(selectedVideo) && !userStarted,
+  );
   const videoSrc =
-    paused || failed
-      ? null
-      : (videos[index % Math.max(videos.length, 1)] ?? null);
+    paused || failed || requiresPlay ? null : (selectedVideo ?? null);
   // Next video when one ends or fails to load; after the last one it starts over.
   const next = () => {
     if (videos.length > 0) setIndex((i) => (i + 1) % videos.length);
@@ -135,7 +151,10 @@ export function HeroMedia(props: HeroMediaProps) {
             type="button"
             onClick={(event) => {
               event.stopPropagation();
-              if (failed) {
+              setUserStarted(true);
+              if (requiresPlay) {
+                setPaused(false);
+              } else if (failed) {
                 failures.current = 0;
                 setFailed(false);
                 setPaused(false);
@@ -145,7 +164,11 @@ export function HeroMedia(props: HeroMediaProps) {
             }}
             className="min-h-11 rounded-full bg-navy px-4 py-2 text-sm font-medium text-white hover:bg-ink"
           >
-            {failed ? "Retry video" : paused ? "Play video" : "Pause video"}
+            {failed
+              ? "Retry video"
+              : paused || requiresPlay
+                ? "Play video"
+                : "Pause video"}
           </button>
           {canSwitch && (
             <button

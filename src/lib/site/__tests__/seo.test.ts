@@ -6,6 +6,7 @@ import { settings } from "@/data/placeholder/settings";
 import robots from "@/app/robots";
 import {
   branchStructuredData,
+  breadcrumbStructuredData,
   buildSitemap,
   pageMetadata,
   indexingEnabled,
@@ -170,5 +171,49 @@ describe("sitemap and structured data", () => {
     const json = serializeJsonLd(data!);
     expect(json).not.toContain("<");
     expect(JSON.parse(json)).toEqual(data);
+  });
+});
+
+describe("breadcrumbs", () => {
+  it("lists only real navigable pages and their canonical URLs", () => {
+    expect(
+      breadcrumbStructuredData(liveSettings, {
+        path: "/treatments/general-dentistry",
+        title: "General dentistry",
+      }),
+    ).toMatchObject({
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { position: 1, item: "https://clinic.example/" },
+        {
+          position: 2,
+          item: "https://clinic.example/treatments/general-dentistry",
+          name: "General dentistry",
+        },
+      ],
+    });
+    expect(
+      breadcrumbStructuredData(liveSettings, {
+        path: "//bad.example",
+        title: "Bad",
+      }),
+    ).toBeNull();
+    expect(
+      breadcrumbStructuredData(liveSettings, {
+        path: "/branches/test",
+        title: "Test",
+        isPlaceholder: true,
+      }),
+    ).toBeNull();
+    expect(
+      branchStructuredData(liveSettings, { ...branch, address: "" }),
+    ).toBeNull();
+    vi.stubEnv("VERCEL_ENV", "preview");
+    expect(
+      breadcrumbStructuredData(liveSettings, {
+        path: "/book-appointment",
+        title: "Book",
+      }),
+    ).toBeNull();
   });
 });
