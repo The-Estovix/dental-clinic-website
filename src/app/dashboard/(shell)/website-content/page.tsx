@@ -38,6 +38,12 @@ export default async function WebsiteContentPage() {
             heroVideoUrls: s.hero_video_urls,
             heroPosterUrl: s.hero_poster_url,
             highlights: formatHighlights(s.highlights as Highlight[]),
+            clinicFeatures: (
+              (s.clinic_features ?? []) as { title: string; text: string }[]
+            )
+              .map((item) => `${item.title} | ${item.text}`)
+              .join("\n"),
+            whyChoosePoints: (s.why_choose_points ?? []).join("\n"),
             aboutHeading: s.about_heading,
             aboutText: s.about_paragraphs.join("\n\n"),
           }}

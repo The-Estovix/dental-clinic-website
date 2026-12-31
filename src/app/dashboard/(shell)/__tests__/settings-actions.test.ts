@@ -162,7 +162,7 @@ describe("saveWebsiteContent", () => {
     expect(remove).not.toHaveBeenCalled();
   });
 
-  it("removes only the ticked videos and deletes their files", async () => {
+  it("removes only the ticked video references and retains their files", async () => {
     current = {
       ...current,
       hero_video_urls: [`${store}one.mp4`, `${store}two.mp4`],
@@ -172,7 +172,7 @@ describe("saveWebsiteContent", () => {
     const r = await saveWebsiteContent({}, fd);
     expect(r.ok).toBe(true);
     expect(updates[0].hero_video_urls).toEqual([`${store}two.mp4`]);
-    expect(remove).toHaveBeenCalledWith(["hero/one.mp4"]);
+    expect(remove).not.toHaveBeenCalled();
   });
 
   it("refuses more than five videos", async () => {

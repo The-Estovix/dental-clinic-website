@@ -9,10 +9,18 @@ import {
   heroSchema,
   MAX_HERO_VIDEOS,
   parseHighlights,
+  parseClinicFeatures,
+  whyChooseSchema,
   splitParagraphs,
 } from "@/lib/cms/settings-schema";
 import type { CmsState } from "@/lib/cms/types";
-import { removeMedia, resolveMedia, resolveMediaList } from "@/lib/cms/upload";
+import {
+  clearStagedUploads,
+  confirmedSaveFailure,
+  removeMedia,
+  resolveMedia,
+  resolveMediaList,
+} from "@/lib/cms/upload";
 import { createClient } from "@/lib/supabase/server";
 
 export async function saveWebsiteContent(
@@ -35,6 +43,15 @@ export async function saveWebsiteContent(
     aboutText: text(formData, "aboutText"),
   });
   const highlights = parseHighlights(lines(formData, "highlights"));
+  const features = parseClinicFeatures(lines(formData, "clinicFeatures"));
+  const reasons = whyChooseSchema.safeParse(lines(formData, "whyChoosePoints"));
+  if (!features.ok)
+    return failure(formData, "", { clinicFeatures: features.error });
+  if (!reasons.success)
+    return failure(formData, "", {
+      whyChoosePoints:
+        "Enter up to 8 lines, each no longer than 160 characters.",
+    });
 
   if (!hero.success) return invalid(hero.error, formData);
   if (!about.success) return invalid(about.error, formData);
@@ -91,19 +108,19 @@ export async function saveWebsiteContent(
       hero_video_urls: video.urls,
       hero_poster_url: poster.url,
       highlights: highlights.data,
+      clinic_features: features.data,
+      why_choose_points: reasons.data,
       about_heading: about.data.aboutHeading,
       about_paragraphs: splitParagraphs(about.data.aboutText),
     })
     .eq("id", true);
   if (error) {
-    await removeMedia(supabase, [
-      ...video.added,
-      poster.url !== current.hero_poster_url ? poster.url : null,
-    ]);
+    if (confirmedSaveFailure(error))
+      await removeMedia(supabase, [...video.added, poster.added]);
     return failure(formData, "Could not save. Try again.");
   }
 
-  await removeMedia(supabase, [...video.stale, poster.stale]);
+  await clearStagedUploads(supabase, [...video.stages, poster.stage]);
   revalidatePath("/dashboard", "layout");
   revalidateSite();
   return { ok: true, message: "Saved." };

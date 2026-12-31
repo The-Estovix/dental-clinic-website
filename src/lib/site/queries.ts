@@ -53,8 +53,21 @@ function assemble(
 ): SiteData {
   const live = buildPreview(input, "live");
   return {
-    settings,
-    branches: live.branches,
+    // The public data boundary, not just one component, suppresses unverified
+    // contact actions (footer, mobile CTA, enquiry, booking and branch details).
+    settings: settings.isPlaceholder
+      ? {
+          ...settings,
+          email: "",
+          whatsappNumber: "",
+          social: { instagram: "", facebook: "" },
+        }
+      : settings,
+    branches: live.branches.map((branch) =>
+      branch.isPlaceholder
+        ? { ...branch, phones: [], email: "", mapUrl: "" }
+        : branch,
+    ),
     services: live.services,
     servicesByBranch: live.servicesByBranch,
     doctors: live.doctors,

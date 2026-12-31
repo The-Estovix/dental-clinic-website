@@ -24,6 +24,8 @@ export type WebsiteContentValues = {
   heroVideoUrls: string[];
   heroPosterUrl: string | null;
   highlights: string;
+  clinicFeatures: string;
+  whyChoosePoints: string;
   aboutHeading: string;
   aboutText: string;
 };
@@ -34,11 +36,13 @@ function HeroVideos({
   label,
   urls,
   error,
+  result,
 }: {
   name: string;
   label: string;
   urls: string[];
   error?: string;
+  result: CmsState;
 }) {
   return (
     <div className="flex flex-col gap-3">
@@ -83,6 +87,8 @@ function HeroVideos({
         </ul>
       )}
       <MediaField
+        result={result}
+        maxFiles={MAX_HERO_VIDEOS}
         name={name}
         label={`${label}, up to ${MAX_HERO_VIDEOS}`}
         kind="video"
@@ -153,12 +159,14 @@ export function WebsiteContentForm({ saved }: { saved: WebsiteContentValues }) {
           />
         </div>
         <HeroVideos
+          result={state}
           name="heroVideo"
           label="Hero videos"
           urls={saved.heroVideoUrls}
           error={e.heroVideo}
         />
         <MediaField
+          result={state}
           name="heroPoster"
           label="Poster image (shown while the video loads, and when video is off)"
           kind="image"
@@ -183,6 +191,28 @@ export function WebsiteContentForm({ saved }: { saved: WebsiteContentValues }) {
           defaultValue={val("highlights")}
           error={e.highlights}
           hint="One per line, like “15+ | Years of care”. Only add facts that are verified. Leave empty to hide the strip."
+        />
+      </Card>
+
+      <Card className="flex flex-col gap-5">
+        <h2 className="font-semibold tracking-tight text-2xl">
+          Clinic features and reasons to choose us
+        </h2>
+        <Textarea
+          label="Feature cards"
+          name="clinicFeatures"
+          rows={5}
+          defaultValue={val("clinicFeatures")}
+          error={e.clinicFeatures}
+          hint="One confirmed title | description per line (up to 6). Leave blank to hide. Do not enter unverified clinical or price claims."
+        />
+        <Textarea
+          label="Why choose us"
+          name="whyChoosePoints"
+          rows={5}
+          defaultValue={val("whyChoosePoints")}
+          error={e.whyChoosePoints}
+          hint="One confirmed fact per line (up to 8). Leave blank to hide."
         />
       </Card>
 

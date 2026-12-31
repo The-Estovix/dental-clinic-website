@@ -64,13 +64,162 @@ export async function validateUpload(
 }
 
 type Client = SupabaseClient<Database>;
+export const STAGING_BUCKET = "cms-staging";
+const STAGED_NAME =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export type UploadedMedia =
+  { ok: true; url: string; stage?: string } | { ok: false; error: string };
+
+/** Only these small references, never the bytes, are sent with the CMS form. */
+export function selectedUploads(
+  formData: FormData,
+  field: string,
+): (File | string)[] {
+  return [
+    ...formData
+      .getAll(field)
+      .filter((f): f is File => f instanceof File && f.size > 0),
+    ...formData
+      .getAll(`${field}Upload`)
+      .filter((v): v is string => typeof v === "string" && v !== ""),
+  ];
+}
+
+function stagedPath(userId: string, kind: MediaKind, path: string) {
+  const [owner, type, name, ...rest] = path.split("/");
+  return (
+    owner === userId &&
+    type === kind &&
+    STAGED_NAME.test(name ?? "") &&
+    rest.length === 0
+  );
+}
+
+/** The Storage range request may return 200 instead of 206; never buffer the whole video. */
+async function readHead(response: Response) {
+  if (!response.ok || !response.body)
+    throw new Error("Invalid staging response");
+  const reader = response.body.getReader();
+  const head = new Uint8Array(16);
+  let length = 0;
+  try {
+    while (length < head.length) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      const chunk = value.subarray(0, head.length - length);
+      head.set(chunk, length);
+      length += chunk.length;
+    }
+  } finally {
+    await reader.cancel().catch(() => {});
+  }
+  return head.subarray(0, length);
+}
+
+/** Validate staged bytes and copy inside Supabase; neither browser upload nor copy
+ * transports media through a Vercel server-action request. Never trust a supplied URL. */
+export async function finalizeUpload(
+  supabase: Client,
+  path: string,
+  kind: MediaKind,
+  folder: string,
+): Promise<UploadedMedia> {
+  const fail = {
+    ok: false as const,
+    error: "The staged upload could not be verified. Choose the file again.",
+  };
+  try {
+    const {
+      data: { user },
+      error: authError,
+    } = await supabase.auth.getUser();
+    if (authError || !user || !stagedPath(user.id, kind, path)) return fail;
+    const staging = supabase.storage.from(STAGING_BUCKET);
+    const { data: info, error: infoError } = await staging.info(path);
+    const rule = MEDIA_RULES[kind];
+    if (
+      infoError ||
+      !info ||
+      !info.size ||
+      info.size > rule.maxBytes ||
+      info.size < 0 ||
+      !info.contentType ||
+      !(rule.types as readonly string[]).includes(info.contentType) ||
+      (info.contentEncoding && info.contentEncoding !== "identity")
+    )
+      return fail;
+
+    const { data: signed, error: signError } = await staging.createSignedUrl(
+      path,
+      60,
+    );
+    if (signError || !signed) return fail;
+    const response = await fetch(signed.signedUrl, {
+      headers: { Range: "bytes=0-15" },
+      cache: "no-store",
+      redirect: "error",
+      signal: AbortSignal.timeout(15000),
+    });
+    const real = sniffType(await readHead(response));
+    if (real !== info.contentType) return fail;
+
+    const destination = `${folder}/${crypto.randomUUID()}.${EXTENSION[real]}`;
+    const { error: copyError } = await staging.copy(path, destination, {
+      destinationBucket: rule.bucket,
+    });
+    if (copyError) return fail;
+    return {
+      ok: true,
+      url: supabase.storage.from(rule.bucket).getPublicUrl(destination).data
+        .publicUrl,
+      stage: path,
+    };
+  } catch {
+    return fail;
+  }
+}
+
+export function storeSelectedUpload(
+  supabase: Client,
+  upload: File | string,
+  kind: MediaKind,
+  folder: string,
+) {
+  return typeof upload === "string"
+    ? finalizeUpload(supabase, upload, kind, folder)
+    : uploadMedia(supabase, upload, kind, folder);
+}
+
+export function uploadError(upload: File | string, message: string) {
+  return typeof upload === "string" ? message : `${upload.name}: ${message}`;
+}
+
+/** Once metadata has saved, consumed staging objects are no longer needed.
+ * Failed saves leave the source available for retry; abandoned stages are private. */
+export async function clearStagedUploads(
+  supabase: Client,
+  paths: (string | undefined)[],
+) {
+  const selected = paths.filter((path): path is string => Boolean(path));
+  if (selected.length) {
+    await supabase.storage
+      .from(STAGING_BUCKET)
+      .remove(selected)
+      .catch(() => {});
+  }
+}
+
+export function confirmedSaveFailure(error: { code?: string } | null) {
+  return !error || Boolean(error.code && /^[0-9A-Z]{5}$/.test(error.code));
+}
 
 export async function uploadMedia(
   supabase: Client,
   file: File,
   kind: MediaKind,
   folder: string,
-): Promise<{ ok: true; url: string } | { ok: false; error: string }> {
+): Promise<UploadedMedia> {
   const check = await validateUpload(file, kind);
   if (!check.ok) return check;
 
@@ -119,7 +268,9 @@ export function parseStorageUrl(url: string | null | undefined) {
   }
 }
 
-/** Deletes files we host. Links to other hosts are left alone. Failures are ignored: an orphan file is harmless. */
+/** Roll back ONLY newly created objects from a failed save. Never pass existing
+ * URLs (even if a row was deleted): users can paste/reuse URLs and drafts/cache
+ * may still reference them. Supabase also checks references before deletion. */
 export async function removeMedia(
   supabase: Client,
   urls: (string | null | undefined)[],
@@ -136,13 +287,22 @@ export async function removeMedia(
   }
   await Promise.all(
     [...byBucket].map(([bucket, paths]) =>
-      supabase.storage.from(bucket).remove(paths),
+      supabase.storage
+        .from(bucket)
+        .remove(paths)
+        .catch(() => {}),
     ),
   );
 }
 
 export type ResolvedMediaList =
-  | { ok: true; urls: string[]; added: string[]; stale: string[] }
+  | {
+      ok: true;
+      urls: string[];
+      added: string[];
+      stale: string[];
+      stages: string[];
+    }
   | { ok: false; error: string };
 
 // Sites whose links are web pages, not video files, and that we cannot embed either.
@@ -154,7 +314,7 @@ const PAGE_HOSTS =
  * Like resolveMedia, for a list of files (the hero videos).
  * Form fields: `field` (files, several allowed), `${field}Url` (one pasted https link),
  * `${field}Remove` (checkboxes whose value is the URL to drop). New items go after the kept ones.
- * `added` are files uploaded just now (delete them if the save fails); `stale` are removed ones to delete after it saves.
+ * `added` are newly uploaded files for rollback; removed (stale) public assets are retained.
  */
 export async function resolveMediaList(
   supabase: Client,
@@ -170,9 +330,7 @@ export async function resolveMediaList(
     .filter((v): v is string => typeof v === "string" && current.includes(v));
   const kept = current.filter((url) => !removed.includes(url));
 
-  const files = formData
-    .getAll(field)
-    .filter((f): f is File => f instanceof File && f.size > 0);
+  const files = selectedUploads(formData, field);
 
   const link = formData.get(`${field}Url`);
   const links: string[] = [];
@@ -209,13 +367,15 @@ export async function resolveMediaList(
   }
 
   const added: string[] = [];
+  const stages: string[] = [];
   for (const file of files) {
-    const result = await uploadMedia(supabase, file, kind, folder);
+    const result = await storeSelectedUpload(supabase, file, kind, folder);
     if (!result.ok) {
       await removeMedia(supabase, added);
-      return { ok: false, error: `${file.name}: ${result.error}` };
+      return { ok: false, error: uploadError(file, result.error) };
     }
     added.push(result.url);
+    if (result.stage) stages.push(result.stage);
   }
 
   return {
@@ -223,17 +383,24 @@ export async function resolveMediaList(
     urls: [...kept, ...links, ...added],
     added,
     stale: removed,
+    stages,
   };
 }
 
 export type ResolvedMedia =
-  | { ok: true; url: string | null; stale: string | null }
+  | {
+      ok: true;
+      url: string | null;
+      stale: string | null;
+      added?: string;
+      stage?: string;
+    }
   | { ok: false; error: string };
 
 /**
  * Works out the new value of one media field from the form:
  * a chosen file wins, then a pasted https link, then "remove", otherwise the current value stays.
- * `stale` is the old URL to delete once the row has saved.
+ * `added` identifies a new object eligible for rollback; `stale` is retained.
  */
 export async function resolveMedia(
   supabase: Client,
@@ -244,11 +411,23 @@ export async function resolveMedia(
   current: string | null,
   { allowLink = true }: { allowLink?: boolean } = {},
 ): Promise<ResolvedMedia> {
-  const file = formData.get(field);
-  if (file instanceof File && file.size > 0) {
-    const uploaded = await uploadMedia(supabase, file, kind, folder);
+  const files = selectedUploads(formData, field);
+  if (files.length > 1) return { ok: false, error: "Choose just one file." };
+  if (files.length === 1) {
+    const uploaded = await storeSelectedUpload(
+      supabase,
+      files[0],
+      kind,
+      folder,
+    );
     if (!uploaded.ok) return uploaded;
-    return { ok: true, url: uploaded.url, stale: current };
+    return {
+      ok: true,
+      url: uploaded.url,
+      stale: current,
+      added: uploaded.url,
+      stage: uploaded.stage,
+    };
   }
 
   const link = formData.get(`${field}Url`);

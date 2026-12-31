@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  finalizeUpload,
   parseStorageUrl,
   removeMedia,
   resolveMedia,
@@ -189,5 +190,116 @@ describe("removeMedia", () => {
       null,
     ]);
     expect(remove).toHaveBeenCalledWith(["a/1.jpg"]);
+  });
+});
+
+describe("finalizeUpload", () => {
+  const user = "11111111-1111-4111-8111-111111111111";
+  const path = `${user}/video/22222222-2222-4222-8222-222222222222`;
+  const staged = (size = 50 * 1024 * 1024, contentType = "video/mp4") => {
+    const copy = vi.fn().mockResolvedValue({ error: null });
+    const info = vi
+      .fn()
+      .mockResolvedValue({ data: { size, contentType }, error: null });
+    const createSignedUrl = vi
+      .fn()
+      .mockResolvedValue({
+        data: { signedUrl: "https://storage.example/staged" },
+        error: null,
+      });
+    const client = {
+      auth: {
+        getUser: vi
+          .fn()
+          .mockResolvedValue({ data: { user: { id: user } }, error: null }),
+      },
+      storage: {
+        from: (bucket: string) => ({
+          copy,
+          info,
+          createSignedUrl,
+          getPublicUrl: (p: string) => ({
+            data: {
+              publicUrl: `http://x/storage/v1/object/public/${bucket}/${p}`,
+            },
+          }),
+        }),
+      },
+    } as never;
+    return { client, copy, info };
+  };
+
+  it("copies a 50 MiB staged video after fetching only its signature", async () => {
+    const { client, copy } = staged();
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(new Response(new Uint8Array(MP4), { status: 206 }));
+    vi.stubGlobal("fetch", fetchMock);
+    try {
+      const result = await finalizeUpload(client, path, "video", "hero");
+      expect(result).toMatchObject({ ok: true, stage: path });
+      expect(result.ok && result.url).toMatch(/videos\/hero\/.+\.mp4$/);
+      expect(fetchMock).toHaveBeenCalledWith(
+        "https://storage.example/staged",
+        expect.objectContaining({ headers: { Range: "bytes=0-15" } }),
+      );
+      expect(copy).toHaveBeenCalledWith(
+        path,
+        expect.stringMatching(/hero\/.+\.mp4$/),
+        { destinationBucket: "videos" },
+      );
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("rejects forged paths and wrong kinds before looking at storage", async () => {
+    const { client, info, copy } = staged();
+    expect(
+      (
+        await finalizeUpload(
+          client,
+          path.replace(user, "another-user"),
+          "video",
+          "hero",
+        )
+      ).ok,
+    ).toBe(false);
+    expect((await finalizeUpload(client, path, "image", "hero")).ok).toBe(
+      false,
+    );
+    expect(
+      (
+        await finalizeUpload(
+          client,
+          `https://example.com/${path}`,
+          "video",
+          "hero",
+        )
+      ).ok,
+    ).toBe(false);
+    expect(info).not.toHaveBeenCalled();
+    expect(copy).not.toHaveBeenCalled();
+  });
+
+  it("does not publish a staged object above the limit or with the wrong signature", async () => {
+    const oversized = staged(50 * 1024 * 1024 + 1);
+    expect(
+      (await finalizeUpload(oversized.client, path, "video", "hero")).ok,
+    ).toBe(false);
+    expect(oversized.copy).not.toHaveBeenCalled();
+    const disguised = staged();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(new Response("this is not a video")),
+    );
+    try {
+      expect(
+        (await finalizeUpload(disguised.client, path, "video", "hero")).ok,
+      ).toBe(false);
+      expect(disguised.copy).not.toHaveBeenCalled();
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

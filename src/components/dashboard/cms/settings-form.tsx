@@ -48,6 +48,7 @@ export function SettingsForm({ saved }: { saved: SettingsValues }) {
           error={e.tagline}
         />
         <MediaField
+          result={state}
           name="logo"
           label="Logo"
           kind="image"
@@ -114,6 +115,7 @@ export function SettingsForm({ saved }: { saved: SettingsValues }) {
           hint="Up to 160 characters."
         />
         <MediaField
+          result={state}
           name="seoImage"
           label="Sharing image"
           kind="image"

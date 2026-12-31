@@ -7,6 +7,8 @@ import { BranchesSection } from "@/components/home/branches-section";
 import { Doctors } from "@/components/home/doctors";
 import { Gallery } from "@/components/home/gallery";
 import { Hero } from "@/components/home/hero";
+import { ClinicHighlights } from "@/components/home/clinic-highlights";
+import { WhyChooseUs } from "@/components/home/why-choose-us";
 import { Highlights } from "@/components/home/highlights";
 import { Testimonials } from "@/components/home/testimonials";
 import { Treatments } from "@/components/home/treatments";
@@ -140,7 +142,12 @@ export default async function PreviewPage(
       >
         <Hero hero={site.hero} />
         <Highlights highlights={site.highlights} />
+        <ClinicHighlights features={site.clinicFeatures} />
         <About about={site.about} />
+        <WhyChooseUs
+          clinicName={site.clinicName}
+          points={site.whyChoosePoints}
+        />
         <Treatments services={page.services} />
         <BranchesSection
           branches={page.branches}

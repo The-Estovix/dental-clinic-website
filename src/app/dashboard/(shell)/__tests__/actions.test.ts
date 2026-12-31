@@ -108,7 +108,7 @@ describe("shared actions", () => {
     expect(await reorderRows("doctors", [A])).toMatchObject({ ok: false });
   });
 
-  it("deletes the row and the files we hosted for it", async () => {
+  it("deletes the row without deleting possibly reused media", async () => {
     selectResult = {
       photo_urls: [
         "http://x/storage/v1/object/public/images/b/1.jpg",
@@ -119,6 +119,6 @@ describe("shared actions", () => {
     expect(calls).toEqual([
       { table: "branches", op: "delete", arg: undefined, id: A },
     ]);
-    expect(remove).toHaveBeenCalledWith(["b/1.jpg"]);
+    expect(remove).not.toHaveBeenCalled();
   });
 });

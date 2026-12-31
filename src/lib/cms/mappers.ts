@@ -37,6 +37,9 @@ export function toSettings(s: Row<"website_settings">): WebsiteSettings {
       posterAlt: s.hero_poster_alt,
     },
     highlights: s.highlights as WebsiteSettings["highlights"],
+    clinicFeatures: (s.clinic_features ??
+      []) as WebsiteSettings["clinicFeatures"],
+    whyChoosePoints: s.why_choose_points ?? [],
     about: { heading: s.about_heading, paragraphs: s.about_paragraphs },
     email: s.email,
     whatsappNumber: s.whatsapp_number,

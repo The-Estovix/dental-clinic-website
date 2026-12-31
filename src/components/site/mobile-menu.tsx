@@ -4,10 +4,12 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ButtonLink } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
-import { bookingHref, navLinks } from "./nav-links";
+import { bookingHref, navLinks, type NavLink } from "./nav-links";
 import { useActiveHref } from "./use-active-link";
 
-export function MobileMenu() {
+export function MobileMenu({
+  links = navLinks,
+}: { links?: readonly NavLink[] } = {}) {
   const [open, setOpen] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const active = useActiveHref();
@@ -43,7 +45,7 @@ export function MobileMenu() {
           className="absolute inset-x-0 top-full border-t border-line bg-surface px-4 py-6 shadow-lift sm:px-6"
         >
           <ul className="flex flex-col gap-1">
-            {navLinks.map((link) => (
+            {links.map((link) => (
               <li key={link.href}>
                 <Link
                   href={link.href}

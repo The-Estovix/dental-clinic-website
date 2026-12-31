@@ -19,6 +19,8 @@ export const settings: WebsiteSettings = {
   },
   // Empty on purpose: no achievements or statistics until the client verifies them.
   highlights: [],
+  clinicFeatures: [],
+  whyChoosePoints: [],
   about: {
     heading: "Care that takes its time",
     paragraphs: [

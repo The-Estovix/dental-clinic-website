@@ -8,7 +8,11 @@ import { assertAdmin } from "@/lib/auth/admin";
 import { checked, failure, ids, invalid, text } from "@/lib/cms/form";
 import { PERSON_LABELS, personSchema } from "@/lib/cms/people-schema";
 import type { CmsState } from "@/lib/cms/types";
-import { removeMedia, resolveMedia } from "@/lib/cms/upload";
+import {
+  clearStagedUploads,
+  removeMedia,
+  resolveMedia,
+} from "@/lib/cms/upload";
 import { createClient } from "@/lib/supabase/server";
 
 /** Saves a doctor or a staff member; the form's hidden `type` field says which. */
@@ -84,7 +88,7 @@ export async function savePerson(
     // Only discard newly uploaded files when the transaction is known to have failed.
     // An unconfirmed network response may have committed, so keep the file in that case.
     if (!saved.error || /^[0-9A-Z]{5}$/.test(saved.error.code)) {
-      if (photo.url !== currentPhoto) await removeMedia(supabase, [photo.url]);
+      await removeMedia(supabase, [photo.added]);
     }
     if (saved.error?.code === "23503") {
       return failure(
@@ -98,7 +102,7 @@ export async function savePerson(
     );
   }
 
-  await removeMedia(supabase, [photo.stale]);
+  await clearStagedUploads(supabase, [photo.stage]);
   revalidatePath("/dashboard", "layout");
   revalidateSite();
 

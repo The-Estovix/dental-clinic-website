@@ -1,11 +1,18 @@
 import { Footer } from "@/components/site/footer";
+import { visibleNavLinks } from "@/components/site/nav-links";
 import { Navbar } from "@/components/site/navbar";
 import { StickyContactBar } from "@/components/site/sticky-contact-bar";
 import { telHref, whatsappHref } from "@/data";
 import { getSiteData } from "@/lib/site/queries";
 
 export default async function PublicLayout({ children }: LayoutProps<"/">) {
-  const { settings, branches } = await getSiteData();
+  const { settings, branches, services, doctors, media } = await getSiteData();
+  const links = visibleNavLinks({
+    about: Boolean(settings.about.heading || settings.about.paragraphs.length),
+    treatments: services.length > 0,
+    doctors: doctors.length > 0,
+    gallery: media.length > 0,
+  });
   const primaryPhone = branches
     .flatMap((branch) => branch.phones)
     .find(Boolean);
@@ -18,9 +25,13 @@ export default async function PublicLayout({ children }: LayoutProps<"/">) {
       >
         Skip to content
       </a>
-      <Navbar clinicName={settings.clinicName} logoUrl={settings.logoUrl} />
+      <Navbar
+        clinicName={settings.clinicName}
+        logoUrl={settings.logoUrl}
+        links={links}
+      />
       {children}
-      <Footer settings={settings} branches={branches} />
+      <Footer settings={settings} branches={branches} links={links} />
       <StickyContactBar
         phone={primaryPhone ? telHref(primaryPhone) : undefined}
         whatsapp={

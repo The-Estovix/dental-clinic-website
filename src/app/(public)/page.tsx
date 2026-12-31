@@ -40,9 +40,12 @@ export default async function Home() {
       <Hero hero={settings.hero} />
       <Highlights highlights={settings.highlights} />
       <HelpSelector />
-      <ClinicHighlights />
+      <ClinicHighlights features={settings.clinicFeatures} />
       <About about={settings.about} />
-      <WhyChooseUs />
+      <WhyChooseUs
+        clinicName={settings.clinicName}
+        points={settings.whyChoosePoints}
+      />
       <Treatments services={services} />
       <BranchesSection
         branches={branches}

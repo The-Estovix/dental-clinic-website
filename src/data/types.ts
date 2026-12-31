@@ -27,6 +27,8 @@ export type WebsiteSettings = {
   seo: { title: string; description: string; imageUrl: string | null };
   hero: Hero;
   highlights: Highlight[];
+  clinicFeatures: { title: string; text: string }[];
+  whyChoosePoints: string[];
   about: About;
   email: string;
   whatsappNumber: string;

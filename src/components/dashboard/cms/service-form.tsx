@@ -98,6 +98,7 @@ export function ServiceForm({
           hint="One per line, like “Name | Short description”. The description is optional."
         />
         <MediaField
+          result={state}
           name="image"
           label="Image"
           kind="image"

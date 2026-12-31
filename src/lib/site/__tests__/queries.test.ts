@@ -137,6 +137,12 @@ describe("getSiteData", () => {
     configured = false;
     const site = await getSiteData();
     expect(site.settings.clinicName).toBe(placeholder.clinicName);
+    expect(site.settings.whatsappNumber).toBe("");
+    expect(site.settings.email).toBe("");
+    expect(site.settings.social).toEqual({ instagram: "", facebook: "" });
+    expect(
+      site.branches.every((b) => !b.phones.length && !b.mapUrl && !b.email),
+    ).toBe(true);
   });
 
   it("throws when a read fails so the failure is not cached", async () => {

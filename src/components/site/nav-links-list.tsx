@@ -2,16 +2,18 @@
 
 import Link from "next/link";
 import { cn } from "@/lib/cn";
-import { navLinks } from "./nav-links";
+import { navLinks, type NavLink } from "./nav-links";
 import { useActiveHref } from "./use-active-link";
 
 /** Desktop navigation links with the current one marked. */
-export function NavLinksList() {
+export function NavLinksList({
+  links = navLinks,
+}: { links?: readonly NavLink[] } = {}) {
   const active = useActiveHref();
 
   return (
     <ul className="flex items-center gap-8 text-sm font-medium">
-      {navLinks.map((link) => {
+      {links.map((link) => {
         const current = link.href === active;
         return (
           <li key={link.href}>
